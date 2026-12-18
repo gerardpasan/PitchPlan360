@@ -85,7 +85,6 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    <button class="btn" id="bOpt">Optimizar</button>
    <span class="sep"></span></span>
    <button class="btn" id="bUndo" disabled title="Deshacer">↶<span class="lgT">&nbsp;Deshacer</span></button>
-   <button class="btn" id="bApp">📲<span class="lgT">&nbsp;Descargar app</span></button>
    <details class="more"><summary class="btn" title="Más opciones">☰<span class="lgT">&nbsp;Más</span></summary><div class="menu">
     <button id="bImp">Cargar horario desde Excel</button>
     <button id="bXls">Exportar a Excel</button>
@@ -421,7 +420,7 @@ table.g{border-spacing:3px}
  .hin{display:block}
  .top{gap:8px}.lg{height:30px}.club{height:34px}
  .stats{display:flex;gap:10px;width:auto}.stat{flex-direction:column;align-items:center;gap:0}.stat b{font-size:16px;line-height:1.1}.stat span{font-size:9.5px;line-height:1.1;max-width:58px;white-space:normal;text-align:center}
- .bar{margin-top:6px;padding-bottom:6px;justify-content:flex-start}.bar .btn{min-height:36px;padding:0 10px;font-size:14px}#bApp{margin-left:auto}
+ .bar{margin-top:6px;padding-bottom:6px;justify-content:flex-start}.bar .btn{min-height:36px;padding:0 10px;font-size:14px}#bUndo{margin-right:auto}
  header nav{position:fixed;left:0;right:0;bottom:var(--fh);z-index:24;margin:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:0;height:var(--nh);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
  header nav button{border-radius:0;color:var(--mut);display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;padding:4px;min-height:var(--nh);box-shadow:none!important;background:none!important}
  header nav .ti{margin:0;font-size:19px;line-height:1}
@@ -445,7 +444,7 @@ table.g{border-spacing:3px}
 
 <script>
 {
-const APPV='1.3.0';
+const APPV='1.3.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -556,7 +555,7 @@ function analyze(){
 const fmtN=n=>Number.isInteger(n)?String(n):String(n).replace('.',',');
 
 /* ---------- render ---------- */
-function render(){
+function render(){try{prewarm()}catch(_){};
  applySkin();
  const A=analyze();lastIss=A;
  let SL;if(tab==='w'){const W=computeWeek(wk),cf=weekConflicts(W).filter(c=>!c.kept).length,un=W.items.filter(i=>i.st==='prop'||i.st==='noprop').length,no=W.items.filter(i=>i.st==='cancel'||i.st==='match'||i.st==='fest'||i.st==='off').length;
@@ -1073,7 +1072,18 @@ $('#wchg').addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');
  if(e.target.closest('[data-wreset]')){snap();delete st.wov[wk];save();render();toast('Ajustes manuales quitados. Puedes deshacerlo.');return}
  const b=e.target.closest('[data-wsel]');if(b){selW=b.dataset.wsel;render();const el=wg.querySelector(`[data-wid="${CSS.escape(selW)}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}});
 $('#bPdf').addEventListener('click',e=>savePDF(e.currentTarget));
-$('#bWa').addEventListener('click',()=>{waOpen=true;render();if(isM())openSheet('wwa','Enviar por WhatsApp');else $('#wwa').scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('#bWa').addEventListener('click',e=>quickWa(e.currentTarget));
+const canFileShare=()=>{try{return !window.claude&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(_){return false}};
+function shareKey(){return wk+'|'+(tab==='w'&&focusT||'')+'|'+JSON.stringify(st).length+'|'+hist.length}
+async function prepShare(){const tm=tab==='w'&&focusT&&TM[focusT],key=shareKey();if(shareCache&&shareCache.key===key)return shareCache.file;
+ const buf=tm?await buildTeamPDF(focusT):await buildPDF();shareCache={key,file:new File([buf],tm?pdfName().replace('Entrenos ','Entrenos '+tm.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'')+' '):pdfFileName(),{type:'application/pdf'})};return shareCache.file}
+let preT=0;function prewarm(){if(!canFileShare()||tab!=='w')return;clearTimeout(preT);preT=setTimeout(()=>prepShare().catch(()=>{}),2500)}
+async function quickWa(btn){const tm=tab==='w'&&focusT&&TM[focusT],txt=tm?waTeam(focusT):waText();
+ if(canFileShare()){const old=btn.innerHTML;try{const fresh=shareCache&&shareCache.key===shareKey();if(!fresh)btn.textContent='Preparando…';const f=await prepShare();btn.innerHTML=old;
+   await navigator.share({files:[f],text:txt})}
+  catch(e){btn.innerHTML=old;if(e&&e.name==='NotAllowedError')toast('PDF listo. Pulsa otra vez 💬 para elegir WhatsApp.');else if(!e||e.name!=='AbortError')toast('No se pudo compartir.')}return}
+ window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
+ toast((tm?'Mensaje de '+tm.name:'Mensaje de la semana')+' listo en WhatsApp. Para adjuntar el PDF, usa el botón PDF.')}
 $('#wwa').addEventListener('change',e=>{if(e.target.id==='waT'){focusT=e.target.value;render()}});
 $('#wwa').addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(!b)return;const a=b.dataset.wa;
  if(a==='pdf')savePDF(b);if(a==='share')sharePDF(b);if(a==='close'){waOpen=false;if(sheetId==='wwa')closeSheet(true);render()}
@@ -1484,9 +1494,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(moving||sel||addin
 setTab('w');
 {let dp=null;const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),isAnd=/Android/.test(ua),
   inApp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//.test(ua),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,inClaude=!!window.claude||/claude\.ai|claudeusercontent/.test(location.hostname);
- if(standalone)$('#bApp').classList.add('hide');
+ 
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=document.querySelector('[data-ins=now]');if(b)b.classList.remove('hide')});
- addEventListener('appinstalled',()=>{dp=null;$('#bApp').classList.add('hide');closeIns();toast('App instalada. Ya la tienes en tu pantalla de inicio.')});
+ addEventListener('appinstalled',()=>{dp=null;closeIns();toast('App instalada. Ya la tienes en tu pantalla de inicio.')});
  const step=(n,t)=>`<li><b>${n}</b><span>${t}</span></li>`;
  function guide(){let w='',h='';
   if(standalone)return '<div class="allok">Ya estás usando la app instalada. ✅</div>';
@@ -1510,8 +1520,7 @@ setTab('w');
    if(b.dataset.ins==='now'&&dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome!=='accepted')toast('Instalación cancelada.')}
    if(b.dataset.ins==='copy')navigator.clipboard.writeText(location.href).then(()=>toast('Dirección copiada. Pégala en Chrome.'),()=>toast(location.href))}}
  function closeIns(){const e=$('#dlgIns');if(e)e.remove()}
- $('#bApp').addEventListener('click',openIns);
- $('#appV').textContent=APPV;
+  $('#appV').textContent=APPV;
  const ro=new ResizeObserver(()=>{const r=document.documentElement.style;r.setProperty('--hh',document.querySelector('header').offsetHeight+'px');r.setProperty('--fh',$('#ftr').offsetHeight+'px')});ro.observe(document.querySelector('header'));ro.observe($('#ftr'));
  $('#bInst').addEventListener('click',()=>{$('.more').open=false;openIns()});
  if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});}
