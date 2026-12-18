@@ -89,12 +89,17 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
     <button id="bImp">Cargar horario desde Excel</button>
     <button id="bXls">Exportar a Excel</button>
     <hr>
+    <button id="bOn">☁️ Online y equipo</button>
+    <button id="bBak">💾 Guardar copia de seguridad</button>
+    <button id="bRes">♻️ Restaurar copia de seguridad</button>
+    <hr>
     <button id="bInst">Cómo instalar la app</button>
     <button id="bLogo">Subir escudo del club</button>
     <button id="bLogoDel" class="hide">Quitar escudo del club</button>
     <div class="skn"><span>Colores</span><button data-skin="clasico">Clásico</button><button data-skin="deportivo">Deportivo</button><button data-skin="suave">Suave</button></div>
    </div></details>
    <input type="file" id="fl" accept="image/*" hidden>
+   <input type="file" id="fbk" accept=".json,application/json" hidden>
    <input type="file" id="fx" accept=".xls,.xlsx,.ods,.csv" hidden>
   </div>
   <nav role="tablist">
@@ -372,7 +377,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1180px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;max-width:min(92vw,560px);box-shadow:0 8px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 </style>
-<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978</span><span class="fv">v<span id="appV"></span></span><span id="save"></span></div></footer>
+<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978</span><span class="fv">v<span id="appV"></span></span><span id="onl"></span><span id="save"></span></div></footer>
 <style id="compact">
 /* ===== Cabecera compacta y fija ===== */
 :root{--hh:64px;--fh:30px;--nh:0px}
@@ -448,6 +453,13 @@ table.g{border-spacing:3px}
 .capn{margin-top:auto;align-self:flex-end;font-size:10px;color:#A4B0BF;line-height:1}.capn.full{color:var(--mut)}.capn.ov{color:var(--bad);font-weight:700;font-size:11px}
 .g td.over{background:#FFF6F3}
 .lc{position:relative;display:inline-grid;place-items:center;font:700 9px/1 "DM Sans",sans-serif;font-style:normal;color:#fff;background:#F2F5F9;border-left:3px solid #9DB1C8}.lc.chg{background:#FFEEDC;border-left-color:#E4893A}.lc.pr{background:#E4893A;outline:none}.lc.err{background:var(--bad);box-shadow:none}.lc.ll{background:#FFF6F3;border:2px solid var(--bad)}
+/* ===== Online ===== */
+#onl{font-weight:600}#onl.on{color:#9FE0B5}#onl.off{color:#FFB4A2}
+.okl{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.okl li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
+.okl small{display:block;color:var(--mut);font-size:12px}.okl .ab2{display:flex;gap:4px;flex-wrap:wrap}.okl .ab2 button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13px}.okl .ab2 .r{color:var(--bad)}
+body.ro #optCtl,body.ro #bUndo,body.ro nav [data-tab=e],body.ro nav [data-tab=c],body.ro #modeBar [data-mode=h],body.ro .wact [data-inc],body.ro .wact [data-reset],body.ro .wact [data-closew],body.ro .wact [data-reopen],body.ro .wact [data-sh=winc],body.ro .wact .wa-r,body.ro .ab,body.ro #bImp,body.ro #bRes,body.ro #bLogo,body.ro #bLogoDel,body.ro .skn,body.ro #wed .eb,body.ro #wed label.ml,body.ro #wed .pcf .ab2,body.ro #wchg .ab2,body.ro #wchg .eb,body.ro #wchg [data-asel],body.ro .tplnote{display:none!important}
+body.ro .chip{cursor:pointer}body.ro #modeBar{display:none}body.ro .more{margin-left:auto}
+@media(max-width:760px){body.ro header nav{display:none}body.ro{--nh:0px}}
 /* ===== Selector de vista ===== */
 .vsel{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:var(--mut)}.vsel .seg button{min-height:34px;padding:0 14px;font-size:14px}
 .dtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:8px;max-width:560px}
@@ -484,7 +496,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.5.0';
+const APPV='1.6.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -548,10 +560,11 @@ function horTxt(t,f){const F=fld(f)||st.fields[0];const sl=F.slots.filter((_,i)=
 function outMsg(t,d,s,f){return t.name+' queda fuera de su horario asignado ('+horTxt(t,f)+')'}
 function reTM(){TM=Object.fromEntries(st.teams.map(t=>[t.id,t]));st.ses=st.ses.filter(x=>TM[x.t])}
 
-function snap(){if(pv)pv=null;hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();$('#bUndo').disabled=false;edited=true}
+function snap(){if(typeof isRO==='function'&&isRO())return;if(pv)pv=null;hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();$('#bUndo').disabled=false;edited=true}
 function commit(){save();render()}
-function save(){
+function save(){if(typeof isRO==='function'&&isRO())return;
  try{localStorage.setItem(KEY,JSON.stringify(st));if(!db){const e=document.getElementById('save');if(e)e.textContent='Guardado en este dispositivo'}}catch(e){}
+ try{onSaved()}catch(_){}
  if(db&&dbOk){clearTimeout(saveT);$('#save').textContent='Guardando…';saveT=setTimeout(async()=>{try{await db.doc('plan/main').set({json:JSON.stringify(st),at:Date.now()});$('#save').textContent='Guardado'}catch(e){$('#save').textContent='Sin guardar en la nube'}},700)}
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),4200)}
@@ -801,7 +814,7 @@ function aoa(){reTM();const R=[['TEMPORADA 2026/2027']];
  R.push([]);R.push(['* excepción permitida · sem A/B = viernes quincenal · S/V = sin vestuario']);return R}
 function loadXLSX(){return new Promise((ok,ko)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function saver(){let dl=null;try{dl=window.claude?await claude.use('downloads'):null}catch(e){}if(dl)return dl;
- return{save:async({filename,data})=>{const b=new Blob([data],{type:/\.pdf$/.test(filename)?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);return{status:'saved'}}}}
+ return{save:async({filename,data})=>{const b=new Blob([data],{type:/\.pdf$/.test(filename)?'application/pdf':/\.json$/.test(filename)?'application/json':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);return{status:'saved'}}}}
 async function exportXlsx(){
  const dl=await saver();
  try{await loadXLSX()}catch(e){toast('No se pudo cargar el generador de Excel.');return}
@@ -1106,7 +1119,7 @@ function fromNow(id,pos){snap();const x=st.ses.find(y=>y.id===id);if(!x)return;c
  for(const k in st.wov)if(k>=wk){delete st.wov[k][id];if(!Object.keys(st.wov[k]).length)delete st.wov[k]}
  if(!pos.del)assignVests(new Set([y.id]));selW=pos.del?null:y.id;save();render();
  toast(pos.del?t.name+': entreno quitado a partir de esta semana.':t.name+': cambio aplicado a partir de esta semana.'+(isOut(t,y.d,y.s)?' Queda fuera de su horario.':''))}
-wg.addEventListener('click',e=>{const vmb=e.target.closest('[data-vm]');if(vmb){try{localStorage.setItem('pp-view',vmb.dataset.vm)}catch(_){}selW=null;render();return}const dt=e.target.closest('[data-dt]');if(dt){const d=+dt.dataset.dt;dayM=viewMode()==='3'?Math.max(0,Math.min(2,d-1)):d;render();return}
+wg.addEventListener('click',e=>{if(document.body.classList.contains('ro')&&!e.target.closest('[data-vm],[data-dt],[data-wid],summary'))return;const vmb=e.target.closest('[data-vm]');if(vmb){try{localStorage.setItem('pp-view',vmb.dataset.vm)}catch(_){}selW=null;render();return}const dt=e.target.closest('[data-dt]');if(dt){const d=+dt.dataset.dt;dayM=viewMode()==='3'?Math.max(0,Math.min(2,d-1)):d;render();return}
  if(isClosed()&&!e.target.closest('summary')){if(e.target.closest('[data-wid]'))toast('Semana cerrada: pulsa «Reabrir» para hacer cambios.');return}
  const td=e.target.closest('[data-f][data-s]'),ch=e.target.closest('[data-wid]');
  if(movW&&td&&!(ch&&ch.dataset.wid===movW)){const id=movW;movW=null;document.body.classList.remove('moving');askScope(id,{f:td.dataset.f,d:+td.dataset.d,s:+td.dataset.s});return}
@@ -1115,8 +1128,8 @@ wg.addEventListener('click',e=>{const vmb=e.target.closest('[data-vm]');if(vmb){
 wg.addEventListener('dragstart',e=>{const ch=e.target.closest('[data-wid]');if(ch)e.dataTransfer.setData('text/plain',ch.dataset.wid)});
 wg.addEventListener('dragover',e=>{const td=e.target.closest('td[data-f]');if(!td)return;e.preventDefault();wg.querySelectorAll('td.drop').forEach(x=>x!==td&&x.classList.remove('drop'));td.classList.add('drop')});
 wg.addEventListener('dragleave',e=>{const td=e.target.closest('td[data-f]');if(td&&!td.contains(e.relatedTarget))td.classList.remove('drop')});
-wg.addEventListener('drop',e=>{if(isClosed())return;const td=e.target.closest('td[data-f]');if(!td)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(id)askScope(id,{f:td.dataset.f,d:+td.dataset.d,s:+td.dataset.s})});
-$('#wkbar').addEventListener('change',e=>{if(e.target.id==='wTeam'){focusT=e.target.value;render();if(focusT)toast('Mostrando '+TM[focusT].name+'. PDF y WhatsApp enviarán solo su plan.')}});
+wg.addEventListener('drop',e=>{if(isClosed()||document.body.classList.contains('ro'))return;const td=e.target.closest('td[data-f]');if(!td)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(id)askScope(id,{f:td.dataset.f,d:+td.dataset.d,s:+td.dataset.s})});
+$('#wkbar').addEventListener('change',e=>{if(e.target.id==='wTeam'){focusT=e.target.value;try{localStorage.setItem('pp-team',focusT)}catch(_){};render();if(focusT)toast('Mostrando '+TM[focusT].name+'. PDF y WhatsApp enviarán solo su plan.')}});
 $('#wkbar').addEventListener('click',e=>{const b=e.target.closest('[data-w]');
  if(b){const n=+b.dataset.w;wk=n?dkey(addD(dparse(wk),7*n)):dkey(monOf(new Date()));selW=null;movW=null;wUnsel.clear();render();return}
  if(e.target.closest('[data-reset]')){resetOpen=true;render();if(isM())openSheet('wdlg','Volver al horario tipo');else $('#wdlg').scrollIntoView({block:'nearest',behavior:'smooth'});return}
@@ -1420,6 +1433,13 @@ function applyImport(){const S=impData.sheets[impData.si].r,T=impData.target,m=i
 document.body.addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;if(b.dataset.imp==='no'){impData=null;renderImp()}else applyImport()});
 document.body.addEventListener('change',e=>{if(!impData)return;if(e.target.name==='impT')impData.target=e.target.value;
  if(e.target.dataset.unk!=null){impData.map[e.target.dataset.unk]=e.target.value;renderImp()}if(e.target.id==='impS'){impData.si=+e.target.value;renderImp()}});
+$('#bBak').addEventListener('click',async()=>{$('.more').open=false;try{const dl=await saver(),d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const js=JSON.stringify({app:'PitchPlan360',ver:APPV,at:d.toISOString(),data:st},null,1);await dl.save({filename:'PitchPlan360 copia '+ds+'.json',data:new TextEncoder().encode(js)});try{localStorage.setItem('pp-lastbak',String(Date.now()))}catch(_){}toast('Copia de seguridad guardada. Guárdala en un sitio seguro (Drive, correo…).')}catch(e){if(!e||e.code!=='declined')toast('No se pudo guardar la copia.')}});
+$('#bRes').addEventListener('click',()=>{$('.more').open=false;$('#fbk').value='';$('#fbk').click()});
+$('#fbk').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(_){toast('Ese archivo no es una copia de PitchPlan360.');return}
+ const d=o&&o.app==='PitchPlan360'&&o.data;if(!d||!Array.isArray(d.teams)||!Array.isArray(d.ses)){toast('Ese archivo no es una copia de PitchPlan360.');return}
+ let el=document.createElement('div');el.className='dlg';el.innerHTML=`<div role="dialog" aria-label="Restaurar copia"><h3>Restaurar copia de seguridad</h3><p>Copia del <b>${esc(new Date(o.at).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'}))}</b> · ${d.teams.length} equipos · ${d.ses.filter(x=>!x.to).length} entrenos en el horario tipo · ${Object.keys(d.wov||{}).length} semanas con cambios.</p><div class="pbox">Se sustituirá todo lo que tienes ahora por esta copia. Si te equivocas, puedes pulsar <b>Deshacer</b>.</div><div class="eb"><button class="p" data-r="ok">Restaurar</button><button data-r="no">Cancelar</button></div></div>`;document.body.appendChild(el);
+ el.addEventListener('click',ev=>{const b=ev.target.closest('[data-r]');if(ev.target===el||b&&b.dataset.r==='no'){el.remove();return}if(b&&b.dataset.r==='ok'){snap();st=d;norm();reTM();selW=null;movW=null;save();applySkin();render();el.remove();toast('Copia restaurada.')}})});
 $('#bImp').addEventListener('click',()=>{$('.more').open=false;$('#fx').value='';$('#fx').click()});
 $('#fx').addEventListener('change',e=>{const f=e.target.files[0];if(f)readExcel(f)});
 document.addEventListener('click',e=>{const m=$('.more');if(m&&m.open&&!m.contains(e.target))m.open=false});
@@ -1623,6 +1643,80 @@ setTab('w');
  const sn=await db.doc('plan/main').get();
  if(sn.exists){const d=sn.data();if(!edited&&d&&d.json){st=JSON.parse(d.json);norm();render()}}
  dbOk=true;$('#save').textContent='Guardado en la nube';if(edited)save()}catch(e){}})();
+
+/* ================= ONLINE (Supabase) ================= */
+const SB='https://zobjhumhowmgisnkkebr.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvYmpodW1ob3dtZ2lzbmtrZWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTY1OTUsImV4cCI6MjExMTg3MjU5NX0.6XX6AhomXWSsoqeheSanFeyqI0hjpQpSwDh78EasyKk',APP_URL='https://gerardpasan.github.io/PitchPlan360/';
+var ON=null,onT=0,onBusy=false,onErr='';
+function onLoad(){try{ON=JSON.parse(localStorage.getItem('pp-online')||'null')}catch(_){ON=null}}
+function onStore(){try{if(ON)localStorage.setItem('pp-online',JSON.stringify(ON));else localStorage.removeItem('pp-online')}catch(_){}}
+function isRO(){return !!(ON&&ON.role==='reader')}
+async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(args)});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}if(!r.ok){const m=(j&&(j.message||j.hint))||t||('HTTP '+r.status);const e=new Error(m);e.pp=(m.match(/PP_[A-Z]+/)||[''])[0];throw e}return j}
+function appLink(tok){const base=(!window.claude&&location.protocol==='https:')?location.origin+location.pathname:APP_URL;return base+'#k='+tok}
+function onStatus(){const e=$('#onl');if(!e)return;if(!ON){e.textContent='';e.className='';return}
+ e.className=onErr?'off':'on';e.textContent=isRO()?'👁 Solo lectura · '+ON.club:(onErr?'☁️ Sin conexión':ON.dirty?'☁️ Guardando…':'☁️ Online · '+ON.club)}
+function takeRemote(o,why){st=o.data;norm();reTM();ON.rev=o.rev;ON.dirty=false;ON.club=o.club;ON.role=o.role;ON.me=o.me;onStore();
+ try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}selW=null;movW=null;pendMove=null;hist=[];$('#bUndo').disabled=true;
+ if(isRO()){try{const t=localStorage.getItem('pp-team');if(t&&TM[t])focusT=t}catch(_){}}
+ applyRO();applySkin();render();if(why)toast(why)}
+function applyRO(){document.body.classList.toggle('ro',isRO());if(isRO()&&tab!=='w')setTab('w');const n=$('#wNotes');if(n)n.readOnly=isRO();onStatus()}
+async function onlineInit(){onLoad();let tok=null;const m=location.hash.match(/[#&]k=([A-Za-z0-9_-]{10,})/);
+ if(m){tok=m[1];history.replaceState(null,'',location.pathname+location.search)}
+ if(tok&&(!ON||ON.token!==tok)){try{const o=await rpc('pp_open',{p_token:tok});
+   if(!ON){try{localStorage.setItem('pp-localbak',JSON.stringify({at:Date.now(),data:st}))}catch(_){}}
+   ON={token:tok,role:o.role,club:o.club,me:o.me,rev:o.rev};takeRemote(o,o.role==='reader'?'Estás viendo el calendario de '+o.club+' (solo lectura).':'Conectado a '+o.club+' como organizador ('+o.me+').');startPoll();return}
+  catch(e){toast(e.pp==='PP_BADKEY'?'Ese enlace ya no es válido. Pide uno nuevo al organizador.':'No se pudo conectar. Revisa tu conexión.');if(!ON)return}}
+ if(!ON)return;applyRO();
+ try{const o=await rpc('pp_open',{p_token:ON.token});onErr='';
+  if(ON.dirty&&o.rev===ON.rev)onPush();else if(ON.dirty&&o.rev!==ON.rev)onConflict(o);else if(o.rev!==ON.rev||isRO())takeRemote(o,o.rev!==ON.rev?'Calendario actualizado con los últimos cambios'+(o.updated_by?' de '+o.updated_by:'')+'.':'');}
+ catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();toast('Tu acceso online ha sido anulado. Sigues con la copia de este dispositivo.');return}onErr='x';onStatus()}
+ startPoll()}
+function startPoll(){clearInterval(onT);onT=setInterval(onPoll,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPoll()})}
+async function onPoll(){if(!ON||onBusy||document.hidden)return;try{const p=await rpc('pp_poll',{p_token:ON.token});onErr='';
+  if(p.rev!==ON.rev){if(ON.dirty){const o=await rpc('pp_open',{p_token:ON.token});onConflict(o)}else{const o=await rpc('pp_open',{p_token:ON.token});takeRemote(o,'Calendario actualizado'+(o.updated_by?': cambios de '+o.updated_by:'')+'.')}}
+  else if(ON.dirty)onPush();onStatus()}
+ catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();clearInterval(onT);toast('Tu acceso online ha sido anulado.');return}onErr='x';onStatus()}}
+function onSaved(){if(!ON||isRO()||onLoading)return;ON.dirty=true;onStore();onStatus();clearTimeout(onSaved._t);onSaved._t=setTimeout(onPush,1500)}
+var onLoading=false;
+async function onPush(force){if(!ON||isRO()||onBusy)return;onBusy=true;try{const r=await rpc('pp_save',{p_token:ON.token,p_data:st,p_base_rev:force?null:ON.rev});onErr='';
+  if(r.ok){ON.rev=r.rev;ON.dirty=false;onStore()}else if(r.conflict){onBusy=false;const o=await rpc('pp_open',{p_token:ON.token});onConflict(o);return}}
+ catch(e){if(e.pp==='PP_READONLY'){ON.role='reader';onStore();applyRO()}onErr='x'}finally{onBusy=false;onStatus()}}
+function onConflict(o){if($('#dlgCf'))return;const el=document.createElement('div');el.className='dlg';el.id='dlgCf';
+ el.innerHTML=`<div role="dialog" aria-label="Cambios a la vez"><h3>Otra persona ha guardado cambios</h3><p><b>${esc(o.updated_by||'Otro organizador')}</b> ha guardado el calendario mientras tú también hacías cambios.</p><div class="eb col"><button class="p" data-cf="theirs">Cargar sus cambios (pierdo mis últimos cambios)</button><button data-cf="mine">Guardar los míos encima (se pierden los suyos)</button></div><p class="note">Si dudas, carga los suyos y repite tu cambio: es lo más seguro.</p></div>`;
+ document.body.appendChild(el);el.addEventListener('click',ev=>{const b=ev.target.closest('[data-cf]');if(!b)return;el.remove();if(b.dataset.cf==='theirs')takeRemote(o,'Cargados los cambios de '+(o.updated_by||'otro organizador')+'.');else onPush(true)})}
+/* ---- diálogo Online y equipo ---- */
+async function openOnline(){$('.more').open=false;let e=$('#dlgOn');if(!e){e=document.createElement('div');e.id='dlgOn';e.className='dlg';document.body.appendChild(e);e.addEventListener('click',onDlgClick)}
+ e.innerHTML=`<div role="dialog" aria-label="Online y equipo"><button class="xb2" data-on="x" aria-label="Cerrar" style="float:right">×</button><h3>☁️ Online y equipo</h3><div id="onB"><p class="note">Cargando…</p></div></div>`;await renderOnline()}
+async function renderOnline(){const b=$('#onB');if(!b)return;
+ if(!ON){b.innerHTML=`<p>Guarda el calendario en internet para que <b>varios organizadores</b> lo puedan editar desde su móvil u ordenador, y para que los <b>entrenadores</b> lo vean siempre actualizado con un enlace de solo lectura.</p>
+  <label class="ml">Nombre del club<input type="text" id="onClub" placeholder="Ej.: CF La Salle"></label><label class="ml">Tu nombre (organizador)<input type="text" id="onMe" placeholder="Ej.: Gerard"></label>
+  <div class="eb"><button class="p" data-on="create">Activar online con mis datos</button></div><p class="note">Se sube lo que tienes ahora en este dispositivo. ¿Te han pasado un enlace de organizador? Ábrelo y entrarás directamente.</p>`;return}
+ if(isRO()){b.innerHTML=`<p>Estás viendo <b>${esc(ON.club)}</b> en <b>modo lectura</b>. El calendario se actualiza solo cuando el organizador hace cambios.</p><div class="eb"><button data-on="leave">Salir de este calendario</button></div>`;return}
+ let K=[],B=[];try{[K,B]=await Promise.all([rpc('pp_keys_list',{p_token:ON.token}),rpc('pp_backups_list',{p_token:ON.token})]);onErr=''}catch(err){b.innerHTML='<p>No hay conexión. Prueba otra vez en un momento.</p>';return}
+ const row=k=>`<li><div><b>${esc(k.name)}</b>${k.me?' <span class="kd">tú</span>':''}<small>${k.last_seen?'Última vez: '+esc(new Date(k.last_seen).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})):'Aún no ha entrado'}</small></div>${k.me?'':`<span class="ab2"><button data-on="copy" data-t="${esc(k.token)}">Copiar enlace</button><button data-on="wa" data-t="${esc(k.token)}" data-r="${k.role}">WhatsApp</button><button class="r" data-on="rev" data-t="${esc(k.token)}">Quitar</button></span>`}</li>`;
+ const R=K.filter(k=>k.role==='reader'),O=K.filter(k=>k.role==='org');
+ b.innerHTML=`<p>Conectado a <b>${esc(ON.club)}</b> como <b>${esc(ON.me)}</b> (organizador). ${ON.dirty?'Hay cambios guardándose…':'Todo guardado online.'}</p>
+ <h4>👀 Entrenadores (solo pueden ver)</h4><ul class="okl">${R.map(row).join('')||'<li><small>No hay enlaces de lectura.</small></li>'}</ul>
+ <div class="eb"><button data-on="newr">Crear enlace nuevo para entrenadores</button></div><p class="note">Pásales el enlace por WhatsApp. Si se filtra, quítalo y crea otro: el anterior deja de funcionar.</p>
+ <h4>✏️ Organizadores (pueden editar)</h4><ul class="okl">${O.map(row).join('')}</ul>
+ <div class="ml" style="display:flex;gap:6px;align-items:end"><label class="ml" style="flex:1;margin:0">Añadir organizador<input type="text" id="onNew" placeholder="Nombre"></label><button class="btn pri" data-on="newo" style="min-height:42px">Crear enlace</button></div>
+ <h4>🗂 Copias automáticas online</h4><p class="note">Se guarda una copia como mucho cada hora mientras se trabaja (las 60 últimas).</p><ul class="okl bk">${B.slice(0,12).map(x=>`<li><div><b>${esc(new Date(x.at).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'}))}</b><small>${esc(x.by||'')}</small></div><span class="ab2"><button data-on="bres" data-id="${x.id}">Restaurar</button></span></li>`).join('')||'<li><small>Aún no hay copias.</small></li>'}</ul>
+ <div class="eb" style="margin-top:14px"><button data-on="leave">Desconectar este dispositivo</button></div>`}
+async function onDlgClick(ev){const e=$('#dlgOn'),b=ev.target.closest('[data-on]');if(ev.target===e||b&&b.dataset.on==='x'){e.remove();return}if(!b)return;const a=b.dataset.on;
+ try{if(a==='create'){const club=($('#onClub').value||'').trim(),me=($('#onMe').value||'').trim();if(!club||!me){toast('Escribe el nombre del club y el tuyo.');return}b.textContent='Activando…';
+   const r=await rpc('pp_create_club',{p_name:club,p_org_name:me,p_data:st});ON={token:r.org_token,role:'org',club,me,rev:r.rev};onStore();applyRO();startPoll();toast('¡Online activado! Ahora comparte el enlace con los entrenadores.');await renderOnline();return}
+  if(a==='copy'){await navigator.clipboard.writeText(appLink(b.dataset.t)).then(()=>toast('Enlace copiado.'),()=>prompt('Copia este enlace:',appLink(b.dataset.t)));return}
+  if(a==='wa'){const ro=b.dataset.r==='reader',t=ro?`⚽ *${ON.club}* · Horario de entrenos\n\nAquí tienes el calendario de entrenos siempre actualizado (solo lectura):\n${appLink(b.dataset.t)}\n\n📲 Ábrelo en Chrome o Safari y, si quieres, instálalo como app.`:`✏️ Te doy acceso de organizador al calendario de entrenos de *${ON.club}* en PitchPlan360:\n${appLink(b.dataset.t)}\n\nNo lo compartas: con este enlace se puede editar.`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');return}
+  if(a==='rev'){if(!confirm('¿Quitar este acceso? El enlace dejará de funcionar.'))return;await rpc('pp_key_revoke',{p_token:ON.token,p_target:b.dataset.t});toast('Acceso quitado.');await renderOnline();return}
+  if(a==='newr'){await rpc('pp_key_create',{p_token:ON.token,p_role:'reader',p_name:'Entrenadores'});toast('Enlace nuevo creado.');await renderOnline();return}
+  if(a==='newo'){const n=($('#onNew').value||'').trim();if(!n){toast('Escribe el nombre del organizador.');return}const t=await rpc('pp_key_create',{p_token:ON.token,p_role:'org',p_name:n});await renderOnline();await navigator.clipboard.writeText(appLink(t)).catch(()=>{});toast('Enlace de '+n+' creado y copiado. Envíaselo por WhatsApp.');return}
+  if(a==='bres'){if(!confirm('¿Restaurar esta copia? Sustituye el calendario para todos. Podrás deshacerlo.'))return;const d=await rpc('pp_backup_get',{p_token:ON.token,p_id:+b.dataset.id});if(!d)return;snap();st=d;norm();reTM();save();applySkin();render();toast('Copia restaurada para todos.');$('#dlgOn').remove();return}
+  if(a==='leave'){if(!confirm(isRO()?'¿Salir de este calendario?':'¿Desconectar este dispositivo? Los datos online siguen ahí y podrás volver con tu enlace.'))return;
+   const wasRO=isRO();ON=null;onStore();clearInterval(onT);applyRO();if(wasRO){try{const l=JSON.parse(localStorage.getItem('pp-localbak')||'null');if(l&&l.data){st=l.data;norm();reTM();localStorage.setItem(KEY,JSON.stringify(st))}}catch(_){}render()}
+   toast('Desconectado.');$('#dlgOn').remove();return}}
+ catch(err){toast(err.pp==='PP_SELF'?'No puedes quitarte a ti mismo.':'No se pudo completar. Revisa la conexión.')}}
+$('#bOn').addEventListener('click',openOnline);
+onlineInit();
 }
 </script>
 </body>
