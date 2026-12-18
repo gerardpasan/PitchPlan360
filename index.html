@@ -76,7 +76,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    <div class="stats" id="stats"></div>
   </div>
   <div class="bar">
-   <span id="wkCtl" style="display:contents"><button class="btn pri" id="bPdf"><span class="lgT">Descargar&nbsp;</span>PDF</button><button class="btn" id="bWa"><span class="lgT">Enviar por&nbsp;</span>WhatsApp</button><span class="sep"></span></span><span id="optCtl" style="display:contents"><button class="btn pri" id="bFill" title="Coloca los entrenos que faltan sin mover los que ya están">Completar pendientes</button>
+   <span id="wkCtl" style="display:contents"><button class="btn pri" id="bPdf">PDF</button><button class="btn" id="bWa" title="Enviar por WhatsApp">💬<span class="lgT">&nbsp;WhatsApp</span></button><span class="sep"></span></span><span id="optCtl" style="display:contents"><button class="btn pri" id="bFill" title="Coloca los entrenos que faltan sin mover los que ya están">Completar pendientes</button>
    <select id="mode" aria-label="Modo de optimización">
     <option value="min">Reoptimizar moviendo lo mínimo</option>
     <option value="bal">Reoptimizar equilibrado</option>
@@ -84,9 +84,9 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    </select>
    <button class="btn" id="bOpt">Optimizar</button>
    <span class="sep"></span></span>
-   <button class="btn" id="bUndo" disabled>Deshacer</button>
+   <button class="btn" id="bUndo" disabled title="Deshacer">↶<span class="lgT">&nbsp;Deshacer</span></button>
    <button class="btn" id="bApp">📲<span class="lgT">&nbsp;Descargar app</span></button>
-   <details class="more"><summary class="btn">Más<span class="lgT">&nbsp;opciones</span></summary><div class="menu">
+   <details class="more"><summary class="btn" title="Más opciones">☰<span class="lgT">&nbsp;Más</span></summary><div class="menu">
     <button id="bImp">Cargar horario desde Excel</button>
     <button id="bXls">Exportar a Excel</button>
     <button id="bCopy">Copiar tabla</button>
@@ -98,12 +98,11 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    </div></details>
    <input type="file" id="fl" accept="image/*" hidden>
    <input type="file" id="fx" accept=".xls,.xlsx,.ods,.csv" hidden>
-   <span id="save"></span>
   </div>
   <nav role="tablist">
-   <button role="tab" data-tab="w" aria-selected="true">Horario</button>
-   <button role="tab" data-tab="e" aria-selected="false">Equipos</button>
-   <button role="tab" data-tab="c" aria-selected="false">Campos y franjas</button>
+   <button role="tab" data-tab="w" aria-selected="true"><i class="ti">📅</i>Horario</button>
+   <button role="tab" data-tab="e" aria-selected="false"><i class="ti">👥</i>Equipos</button>
+   <button role="tab" data-tab="c" aria-selected="false"><i class="ti">⚙️</i>Campos<span class="lgT">&nbsp;y franjas</span></button>
   </nav>
  </div>
 </header>
@@ -375,12 +374,78 @@ table.t{border-collapse:collapse;width:100%;min-width:1180px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;max-width:min(92vw,560px);box-shadow:0 8px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 </style>
+<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978</span><span class="fv">v<span id="appV"></span></span><span id="save"></span></div></footer>
+<style id="compact">
+/* ===== Cabecera compacta y fija ===== */
+:root{--hh:64px;--fh:30px;--nh:0px}
+header{position:sticky;top:0;padding:8px 16px 0;z-index:25;border-bottom-width:3px}
+header::before,header::after{display:none}
+.top{flex-wrap:nowrap;align-items:center;gap:16px}
+.top>div:first-child{flex:none}
+.sub{display:none}
+.lg{height:40px}.club{height:44px;max-width:80px;padding:2px}h1{gap:10px}
+.stats{gap:16px;flex-wrap:nowrap;margin-left:auto}
+.stat{display:flex;align-items:baseline;gap:5px}.stat b{display:inline;font-size:20px}.stat span{font-size:12px;white-space:nowrap}
+.hin{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"top top" "nav bar";column-gap:16px;align-items:end}
+.top{grid-area:top}.bar{grid-area:bar;margin-top:6px;justify-content:flex-end;padding-bottom:6px;gap:6px}
+header nav{grid-area:nav;margin-top:6px}
+.bar .btn,header select{min-height:38px;font-size:14px;padding:0 12px}
+nav button{padding:8px 14px;min-height:38px;font-size:14px}nav .ti{font-style:normal;margin-right:6px}
+/* ===== Pie fijo ===== */
+#ftr{position:fixed;left:0;right:0;bottom:0;z-index:24;background:var(--hd);color:var(--hdMut);border-top:2px solid var(--acc);font-size:12px}
+#ftr .fin{max-width:1440px;margin:0 auto;display:flex;gap:6px 14px;align-items:center;padding:6px 16px calc(6px + env(safe-area-inset-bottom));flex-wrap:wrap}
+#ftr b{color:var(--hdInk)}#ftr .fv{background:color-mix(in srgb,var(--hdInk) 14%,transparent);color:var(--hdInk);border-radius:10px;padding:0 7px;font-weight:600}
+#ftr #save{margin-left:auto;font-size:12px}
+body{padding-bottom:calc(var(--fh) + var(--nh))}
+#toast{bottom:calc(var(--fh) + var(--nh) + 12px)}
+@media(min-width:1061px){aside{top:calc(var(--hh) + 10px);max-height:calc(100vh - var(--hh) - var(--fh) - 20px)}}
+/* ===== Rejilla más compacta ===== */
+main{padding:12px 16px}
+.mode{margin-bottom:8px;gap:8px}.seg button{min-height:36px;padding:0 12px;font-size:14px}
+.wkbar{margin-bottom:8px;gap:6px}.wkbar h2{font-size:clamp(19px,2vw,24px)}.wkbar button{min-height:36px;min-width:36px;padding:0 10px;font-size:14px}
+.wact{margin-top:2px}.wact button{min-height:34px;padding:0 10px;font-size:13px}.wsel{min-height:34px;font-size:14px}
+.field{margin-bottom:12px}.field h2{font-size:19px;margin-bottom:2px}
+table.g{border-spacing:3px}
+.g th{font-size:13px;padding:4px 6px;border-radius:5px}.g th.hr{width:80px;font-size:12px}
+.g td{padding:3px;border-radius:6px}
+.cell{min-height:40px;gap:2px}
+.chip{padding:2px 6px;font-size:12.5px;border-left-width:3px;border-radius:4px;line-height:1.25}.chip.f11{padding-block:4px}
+.chip .tg{font-size:9.5px;padding:0 3px}
+.meter{font-size:10px;padding-top:1px}.meter i{height:3px}
+.panel{padding:12px}.panel h3{font-size:18px}
+.legend,.leg2{font-size:12px}
+/* ===== Móvil ===== */
+@media(max-width:760px){
+ :root{--nh:56px}
+ header{padding:6px 10px 0}
+ .hin{display:block}
+ .top{gap:8px}.lg{height:30px}.club{height:34px}
+ .stats{display:flex;gap:10px;width:auto}.stat{flex-direction:column;align-items:center;gap:0}.stat b{font-size:16px;line-height:1.1}.stat span{font-size:9.5px;line-height:1.1;max-width:58px;white-space:normal;text-align:center}
+ .bar{margin-top:6px;padding-bottom:6px;justify-content:flex-start}.bar .btn{min-height:36px;padding:0 10px;font-size:14px}#bApp{margin-left:auto}
+ header nav{position:fixed;left:0;right:0;bottom:var(--fh);z-index:24;margin:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:0;height:var(--nh);box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+ header nav button{border-radius:0;color:var(--mut);display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;padding:4px;min-height:var(--nh);box-shadow:none!important;background:none!important}
+ header nav .ti{margin:0;font-size:19px;line-height:1}
+ header nav button[aria-selected=true]{color:var(--pri);font-weight:700;box-shadow:inset 0 3px 0 var(--pri)!important}
+ #ftr .fin{padding:4px 10px calc(4px + env(safe-area-inset-bottom));gap:4px 10px;font-size:11px;justify-content:center}#ftr #save{display:none}#ftr .fg{opacity:.85}
+ main{padding:8px 10px}
+ .wkbar{top:var(--hh);padding:6px 10px;margin-bottom:6px}.wkbar h2{font-size:17px}.wkbar>button{min-height:36px;min-width:36px}
+ .wact button{min-height:34px}.wsel{min-height:34px}
+ .dtabs{margin-bottom:6px;gap:3px}.dtabs button{min-height:40px;padding:3px 0;border-radius:8px;gap:0}.dtabs button span{font-size:11px}.dtabs button b{font-size:15px}
+ .mf{margin-bottom:8px}.mf h2{font-size:16px;margin:2px 0 4px}
+ .mrow{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:4px;margin-bottom:4px;border-radius:8px}
+ .mt0{padding:3px 2px;border-radius:6px}.mt0 b{font-size:13px}.mt0 small{font-size:10px}.mt0 .ld{margin-top:1px}
+ .mc{gap:3px}.mc .chip{min-height:30px;font-size:13px}
+ .sheet{z-index:40}.sh{max-height:calc(100vh - var(--hh) - 10px)}
+}
+@media(max-width:370px){.stat span{display:none}.bar .btn{padding:0 8px}}
+</style>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="sheet" class="sheet hide"><div class="sh" role="dialog" aria-modal="true"><div class="shh"><b id="shT"></b><button class="xb2" data-shx="1" aria-label="Cerrar">×</button></div><div id="shB"></div></div></div>
 <div id="hold" class="hide"><div class="panel" id="wnote"><h3>Notas de la semana</h3><textarea id="wNotes" rows="4" placeholder="Avisos para entrenadores y familias: cambios, material, horarios especiales…" aria-label="Notas de la semana"></textarea><p class="note" style="margin:6px 0 0">Se ven aquí, en el PDF y en el mensaje de WhatsApp.</p></div><div class="panel" id="winc"></div></div>
 
 <script>
 {
+const APPV='1.3.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1446,6 +1511,8 @@ setTab('w');
    if(b.dataset.ins==='copy')navigator.clipboard.writeText(location.href).then(()=>toast('Dirección copiada. Pégala en Chrome.'),()=>toast(location.href))}}
  function closeIns(){const e=$('#dlgIns');if(e)e.remove()}
  $('#bApp').addEventListener('click',openIns);
+ $('#appV').textContent=APPV;
+ const ro=new ResizeObserver(()=>{const r=document.documentElement.style;r.setProperty('--hh',document.querySelector('header').offsetHeight+'px');r.setProperty('--fh',$('#ftr').offsetHeight+'px')});ro.observe(document.querySelector('header'));ro.observe($('#ftr'));
  $('#bInst').addEventListener('click',()=>{$('.more').open=false;openIns()});
  if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
