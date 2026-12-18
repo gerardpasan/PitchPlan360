@@ -85,12 +85,13 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    <button class="btn" id="bOpt">Optimizar</button>
    <span class="sep"></span></span>
    <button class="btn" id="bUndo" disabled>Deshacer</button>
+   <button class="btn" id="bApp">📲<span class="lgT">&nbsp;Descargar app</span></button>
    <details class="more"><summary class="btn">Más<span class="lgT">&nbsp;opciones</span></summary><div class="menu">
     <button id="bImp">Cargar horario desde Excel</button>
     <button id="bXls">Exportar a Excel</button>
     <button id="bCopy">Copiar tabla</button>
     <hr>
-    <button id="bInst" class="hide">Instalar la app en este dispositivo</button>
+    <button id="bInst">Cómo instalar la app</button>
     <button id="bLogo">Subir escudo del club</button>
     <button id="bLogoDel" class="hide">Quitar escudo del club</button>
     <div class="skn"><span>Colores</span><button data-skin="clasico">Clásico</button><button data-skin="deportivo">Deportivo</button><button data-skin="suave">Suave</button></div>
@@ -183,6 +184,8 @@ body.moving .g td{cursor:copy}
 #shB #winc.typed .itb,#shB #winc.typed .ift{display:none}
 html{overflow-x:hidden}
 .ift{font-weight:700;font-size:15px}
+.dlg h4{font-size:16px;margin:14px 0 6px}.ist{list-style:none;padding:0;margin:0;display:grid;gap:8px}.ist li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4}.ist li>b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:13px}
+.trb{margin:14px 0 6px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.trb summary{cursor:pointer;font-weight:700}.trb ul{margin:8px 0 0;padding-left:18px;font-size:14px}.trb li{margin-bottom:5px}
 .leg2{margin:6px 0 14px;font-size:13px;color:var(--mut)}.leg2 summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:36px;display:flex;align-items:center}.leg2>div{display:flex;flex-wrap:wrap;gap:8px 16px;padding:6px 0}.leg2 span{display:inline-flex;align-items:center;gap:6px}
 .lc{width:26px;height:14px;border-radius:3px;border-left:4px solid #9DB1C8;background:#EEF3F8;display:inline-block}.lc.pr{background:#FFF7D1;outline:2px dashed var(--chgb);outline-offset:-2px;border-left-color:#E9B949}.lc.chg{background:var(--chg);border-left-color:var(--chgb)}.lc.err{box-shadow:inset 0 0 0 2px var(--bad)}.lc.lp{background:#fff;border:0;box-shadow:inset 0 4px 0 var(--bad)}.lc.lo{background:#fff;border:0;box-shadow:inset 0 4px 0 #3D9A62}.lc.lf{background:#E3E8EE;border:0}.lc.ll{background:#fff;border:2px solid var(--bad)}
 .tgx{font-size:10px;font-weight:700;padding:1px 5px;border-radius:3px;color:#fff}.tgx.mn{background:#7C6FB0}.tgx.o{background:var(--sel)}
@@ -1414,8 +1417,36 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(moving||sel||addin
  if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('#bUndo').click()}});
 
 setTab('w');
-{let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#bInst').classList.remove('hide')});
- $('#bInst').addEventListener('click',async()=>{$('.more').open=false;if(dp){dp.prompt();await dp.userChoice;dp=null;$('#bInst').classList.add('hide')}});
+{let dp=null;const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),isAnd=/Android/.test(ua),
+  inApp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//.test(ua),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone,inClaude=!!window.claude||/claude\.ai|claudeusercontent/.test(location.hostname);
+ if(standalone)$('#bApp').classList.add('hide');
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=document.querySelector('[data-ins=now]');if(b)b.classList.remove('hide')});
+ addEventListener('appinstalled',()=>{dp=null;$('#bApp').classList.add('hide');closeIns();toast('App instalada. Ya la tienes en tu pantalla de inicio.')});
+ const step=(n,t)=>`<li><b>${n}</b><span>${t}</span></li>`;
+ function guide(){let w='',h='';
+  if(standalone)return '<div class="allok">Ya estás usando la app instalada. ✅</div>';
+  if(inClaude)w=`<div class="hint"><b>Estás viendo la versión de prueba dentro de Claude.</b> Desde aquí no se puede instalar. Abre en el navegador la dirección donde está publicada (GitHub Pages, por ejemplo <i>https://tu-usuario.github.io/pitchplan360/</i>) y sigue estos pasos allí.</div>`;
+  else if(inApp)w=`<div class="hint"><b>Estás dentro de otra app</b> (WhatsApp, Instagram, Gmail…). Desde ahí no se puede instalar. Pulsa los tres puntos ⋮ o el icono de compartir y elige <b>«Abrir en Chrome»</b> (o en Safari en iPhone).<div class="eb" style="margin-top:6px"><button data-ins="copy">Copiar la dirección</button></div></div>`;
+  const and=`<h4>📱 Android (Chrome)</h4><ol class="ist">${step(1,'Abre la dirección de la app en <b>Google Chrome</b>.')}${step(2,'Si arriba en esta ventana aparece <b>«Instalar ahora»</b>, púlsalo y listo. Si no, pulsa los <b>tres puntos ⋮</b> de Chrome, arriba a la derecha.')}${step(3,'Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b> → <b>Instalar</b>.')}${step(4,'Busca el icono <b>PitchPlan360</b> en tu pantalla de inicio y ábrela desde ahí.')}</ol>`;
+  const ios=`<h4>🍎 iPhone / iPad (Safari)</h4><ol class="ist">${step(1,'Abre la dirección de la app en <b>Safari</b> (no funciona desde Chrome ni desde WhatsApp).')}${step(2,'Pulsa el botón <b>Compartir</b> (cuadrado con flecha hacia arriba) en la barra de abajo.')}${step(3,'Baja y elige <b>«Añadir a pantalla de inicio»</b> → <b>Añadir</b>.')}${step(4,'Abre <b>PitchPlan360</b> desde el icono de tu pantalla de inicio.')}</ol>`;
+  const pc=`<h4>💻 Ordenador (Chrome o Edge)</h4><ol class="ist">${step(1,'Abre la dirección de la app en Chrome o Edge.')}${step(2,'Pulsa <b>«Instalar ahora»</b> (arriba en esta ventana), o el icono de instalar (pantalla con flecha) a la derecha de la barra de direcciones.')}${step(3,'Confirma con <b>Instalar</b>. Se abrirá en su propia ventana.')}</ol>`;
+  h=isIOS?ios+and+pc:isAnd?and+ios+pc:pc+and+ios;
+  const tr=`<details class="trb"><summary>¿Te dice «no se puede instalar» o no aparece la opción?</summary><ul>
+   <li>Comprueba que estás en <b>Chrome</b> (Android) o <b>Safari</b> (iPhone), no dentro de WhatsApp u otra app.</li>
+   <li>Usa la dirección publicada (empieza por <b>https://</b>). La versión de prueba dentro de Claude no se puede instalar.</li>
+   <li>Espera unos segundos con la página abierta y vuelve a probar: la primera vez tarda en preparar la app.</li>
+   <li>Si ya la instalaste antes, búscala en tu pantalla de inicio o en el cajón de aplicaciones.</li>
+   <li>Actualiza Chrome desde Google Play y recarga la página.</li>
+   <li>Aunque no se instale, puedes usarla igual: en Chrome ⋮ → <b>«Añadir a pantalla de inicio»</b> crea un acceso directo.</li></ul></details>`;
+  return w+`<div class="eb"><button class="p${dp?'':' hide'}" data-ins="now">📲 Instalar ahora</button></div>`+h+tr+`<p class="note">Una vez instalada se abre a pantalla completa, con su icono, y funciona sin conexión. Tus datos se guardan en el propio dispositivo.</p>`}
+ function openIns(){let e=$('#dlgIns');if(!e){e=document.createElement('div');e.id='dlgIns';e.className='dlg';document.body.appendChild(e)}
+  e.innerHTML=`<div role="dialog" aria-label="Cómo instalar la app"><button class="xb2" data-ins="x" aria-label="Cerrar" style="float:right">×</button><h3>Instalar PitchPlan360</h3>${guide()}</div>`;
+  e.onclick=async ev=>{const b=ev.target.closest('[data-ins]');if(ev.target===e||b&&b.dataset.ins==='x'){closeIns();return}if(!b)return;
+   if(b.dataset.ins==='now'&&dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r.outcome!=='accepted')toast('Instalación cancelada.')}
+   if(b.dataset.ins==='copy')navigator.clipboard.writeText(location.href).then(()=>toast('Dirección copiada. Pégala en Chrome.'),()=>toast(location.href))}}
+ function closeIns(){const e=$('#dlgIns');if(e)e.remove()}
+ $('#bApp').addEventListener('click',openIns);
+ $('#bInst').addEventListener('click',()=>{$('.more').open=false;openIns()});
  if(!window.claude&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});}
 
 (async()=>{try{if(!window.claude)return;db=await claude.use('db');if(!db)return;
