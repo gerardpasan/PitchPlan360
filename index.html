@@ -88,7 +88,6 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    <details class="more"><summary class="btn" title="Más opciones">☰<span class="lgT">&nbsp;Más</span></summary><div class="menu">
     <button id="bImp">Cargar horario desde Excel</button>
     <button id="bXls">Exportar a Excel</button>
-    <button id="bCopy">Copiar tabla</button>
     <hr>
     <button id="bInst">Cómo instalar la app</button>
     <button id="bLogo">Subir escudo del club</button>
@@ -449,6 +448,14 @@ table.g{border-spacing:3px}
 .capn{margin-top:auto;align-self:flex-end;font-size:10px;color:#A4B0BF;line-height:1}.capn.full{color:var(--mut)}.capn.ov{color:var(--bad);font-weight:700;font-size:11px}
 .g td.over{background:#FFF6F3}
 .lc{position:relative;display:inline-grid;place-items:center;font:700 9px/1 "DM Sans",sans-serif;font-style:normal;color:#fff;background:#F2F5F9;border-left:3px solid #9DB1C8}.lc.chg{background:#FFEEDC;border-left-color:#E4893A}.lc.pr{background:#E4893A;outline:none}.lc.err{background:var(--bad);box-shadow:none}.lc.ll{background:#FFF6F3;border:2px solid var(--bad)}
+/* ===== Selector de vista ===== */
+.vsel{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:var(--mut)}.vsel .seg button{min-height:34px;padding:0 14px;font-size:14px}
+.dtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:8px;max-width:560px}
+.dtabs button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 0;display:grid;justify-items:center;gap:0;min-height:40px;position:relative}
+.dtabs button span{font-size:11px;color:var(--mut)}.dtabs button b{font-size:15px}.dtabs button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}.dtabs button[aria-pressed=true] span{color:#fff}
+.dtabs .dot{position:absolute;top:5px;right:7px}.dtabs .fst{font-size:10px;font-style:normal;color:var(--bad)}
+table.g.v1 .cell{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));align-content:start;gap:3px 6px}table.g.v1 .cell .mtl,table.g.v1 .capn{grid-column:1/-1}
+@media(max-width:760px){.dtabs{max-width:none}.g th.hr{width:52px;font-size:11px;white-space:normal;padding:4px 2px}.g th{font-size:12px;padding:4px 2px}.g .chip{font-size:11.5px;padding:2px 4px}.vsel{margin-bottom:6px}.vsel .seg{flex:1;display:grid;grid-template-columns:repeat(3,1fr)}}
 /* ===== Pop-up sobre el calendario ===== */
 #wed.pop{position:fixed;z-index:35;max-height:calc(100vh - var(--hh) - var(--fh) - 20px);overflow:auto;box-shadow:0 14px 40px rgba(15,30,50,.22),0 0 0 1px var(--line);border:0;border-radius:14px;padding:14px 14px 12px;animation:popin .14s ease-out}
 #wed.pop.pophide{display:none}
@@ -477,7 +484,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.4.0';
+const APPV='1.5.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -868,17 +875,22 @@ function renderWeek(){const W=computeWeek(wk);wErr=new Set();weekConflicts(W).fi
  $('#wkbar').innerHTML=`<button data-w="-1" aria-label="Semana anterior">‹</button><h2><span class="lgT">${weekRange(wk)}</span><span class="smT">${(()=>{const m=dparse(wk),f=addD(m,4);return m.getDate()+'–'+fmtD(f)})()}</span></h2><button data-w="1" aria-label="Semana siguiente">›</button>${wk!==today?'<button data-w="0">Esta semana</button>':''}
  ${(()=>{const n=weekConflicts(W).filter(c=>!c.kept).length;return n?`<span class="cfb">${n} problema${n>1?'s':''}</span>`:''})()}<span class="ab">Viernes <b>Sem. ${W.L}</b> <button data-ab="1" style="min-height:36px">Cambiar a ${W.L==='A'?'B':'A'}</button></span>`;
  $('#wkbar').insertAdjacentHTML('beforeend',weekActions(W));
- if(isM()){$('#wgrid').innerHTML=mobileWeek(W)+legendHTML()}else
- $('#wgrid').innerHTML=st.fields.map(F=>{
-  const head=DAYS.map((d,i)=>{const ds=dparse(W.dates[i]);return `<th class="${W.fest[i]?'fe':''}">${d} ${ds.getDate()}${W.fest[i]?'<br><small>Festivo</small>':''}</th>`}).join('');
-  const rows=F.slots.map((sl,s)=>`<tr><th class="hr">${esc(sl)}</th>${DAYS.map((_,d)=>{
+ const vm=viewMode();if(dayM==null){const t=dkey(new Date()),k=W.dates.indexOf(t);dayM=k>=0?k:0}
+ const VIS=vm==='1'?[dayM]:vm==='3'?[0,1,2].map(j=>Math.min(dayM,2)+j):[0,1,2,3,4];
+ if(isM()&&vm==='1'){$('#wgrid').innerHTML=viewSel(vm)+mobileWeek(W)+legendHTML()}else
+ $('#wgrid').innerHTML=viewSel(vm)+(vm!=='5'?dTabs(W,VIS):'')+st.fields.map(F=>{
+  const head=VIS.map(i=>{const d=DAYS[i],ds=dparse(W.dates[i]);return `<th class="${W.fest[i]?'fe':''}">${d} ${ds.getDate()}${W.fest[i]?'<br><small>Festivo</small>':''}</th>`}).join('');
+  const rows=F.slots.map((sl,s)=>`<tr><th class="hr">${esc(sl)}</th>${VIS.map(d=>{
    if(W.fest[d])return s===0?`<td class="fe" rowspan="${F.slots.length}">${esc(W.fest[d].note||'Sin entrenos')}</td>`:'';
    const key=F.id+'|'+d+'|'+s,L=W.items.filter(i=>ACT(i)&&i.f===F.id&&i.d===d&&i.s===s),red=W.red[key]||0;
    const l=red+L.filter(i=>!i.x.exc).reduce((a,i)=>a+U(i.x),0),pct=Math.min(100,l/F.cap*100);
    const ms=W.mstat[key]||{},mt=W.mnote[key]?`<span class="mtl ${ms.und?'pend':'ok'}">🏆 ${esc(W.mnote[key].map(mName).join(' · '))}${red<F.cap?' ('+fmtN(red)+' esp.)':''}${ms.und?' · '+ms.und+' por decidir':''}</span>`:'';
    const ov=l>F.cap+1e-9;return `<td class="${[W.mnote[key]?((W.mstat[key]||{}).und?'mt':'mt mtok'):'',ov?((st.wkeep||{})[wk]||{})['cap|'+key]?'kept':'over':'',st.blocked[F.id+'-'+d+'-'+s]?'blk':'',mvCls(W,F,d,s,l)].join(' ')}" data-f="${F.id}" data-d="${d}" data-s="${s}"><div class="cell">${mt}${L.map(i=>wchip(i)).join('')}<span class="capn${ov?' ov':l>=F.cap-1e-9?' full':''}">${ov?'⚠ ':''}${fmtN(l)}/${F.cap}</span></div></td>`}).join('')}</tr>`).join('');
-  return `<section class="field"><h2>${esc(F.name)}</h2><div class="scroll"><table class="g"><thead><tr><th class="hr">Horario</th>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>`}).join('')+legendHTML();
+  return `<section class="field"><h2>${esc(F.name)}</h2><div class="scroll"><table class="g v${VIS.length}" style="min-width:${{1:0,3:isM()?0:420,5:isM()?620:780}[VIS.length]}px"><thead><tr><th class="hr">Horario</th>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>`}).join('')+legendHTML();
  renderInc(W);$('#winc').classList.toggle('typed',!!incType);if(incType){const sel=$('#iT');sel.value=incType;sel.dispatchEvent(new Event('change',{bubbles:true}));$('#ift').textContent={match:'Nuevo partido',fest:'Nuevo festivo o vacaciones',off:'Equipo que no entrena'}[incType]}renderChg(W);renderWEd(W);renderMv(W);renderNotes();renderWa();renderReset(W)}
+function viewMode(){let v=null;try{v=localStorage.getItem('pp-view')}catch(_){}return v==='1'||v==='3'||v==='5'?v:(isM()?'1':'5')}
+function viewSel(vm){return `<div class="vsel" role="group" aria-label="Ver"><span>Ver:</span><div class="seg">${[['1','Día'],['3','3 días'],['5','Semana']].map(([k,t])=>`<button data-vm="${k}" aria-pressed="${vm===k}">${t}</button>`).join('')}</div></div>`}
+function dTabs(W,VIS){return `<div class="dtabs">${DAYS.map((d,i)=>{const n=W.items.filter(x=>x.d===i&&(x.st!=='base'&&x.st!=='fest')).length;return `<button data-dt="${i}" aria-pressed="${VIS.includes(i)}"><span>${d.slice(0,3)}</span><b>${dparse(W.dates[i]).getDate()}</b>${W.fest[i]?'<i class="fst">fest.</i>':n?'<i class="dot"></i>':''}</button>`}).join('')}</div>`}
 function wchip(i){const t=TM[i.x.t],bad=wErr.has(i.x.id),v=t.vest>0?(i.v.length?fmtV(i.v):'S/V'):'',pr=i.st==='prop';
  const cls=['chip',t.units>=2?'f11':'',!pr&&i.st!=='base'?'chg':'',pr?'pr':'',bad?'err':'',(selW===i.x.id||movW===i.x.id)?'sel':'',focusT?(focusT===i.x.t?'hl':'dim'):''].join(' ');
  const stx={prop:'Por decidir: propuesta de hueco',moved:'Cambiado (automático)',manual:'Cambiado a mano',extra:'Entreno extra'}[i.st]||'';
@@ -1094,7 +1106,7 @@ function fromNow(id,pos){snap();const x=st.ses.find(y=>y.id===id);if(!x)return;c
  for(const k in st.wov)if(k>=wk){delete st.wov[k][id];if(!Object.keys(st.wov[k]).length)delete st.wov[k]}
  if(!pos.del)assignVests(new Set([y.id]));selW=pos.del?null:y.id;save();render();
  toast(pos.del?t.name+': entreno quitado a partir de esta semana.':t.name+': cambio aplicado a partir de esta semana.'+(isOut(t,y.d,y.s)?' Queda fuera de su horario.':''))}
-wg.addEventListener('click',e=>{const dt=e.target.closest('[data-dt]');if(dt){dayM=+dt.dataset.dt;render();return}
+wg.addEventListener('click',e=>{const vmb=e.target.closest('[data-vm]');if(vmb){try{localStorage.setItem('pp-view',vmb.dataset.vm)}catch(_){}selW=null;render();return}const dt=e.target.closest('[data-dt]');if(dt){const d=+dt.dataset.dt;dayM=viewMode()==='3'?Math.max(0,Math.min(2,d-1)):d;render();return}
  if(isClosed()&&!e.target.closest('summary')){if(e.target.closest('[data-wid]'))toast('Semana cerrada: pulsa «Reabrir» para hacer cambios.');return}
  const td=e.target.closest('[data-f][data-s]'),ch=e.target.closest('[data-wid]');
  if(movW&&td&&!(ch&&ch.dataset.wid===movW)){const id=movW;movW=null;document.body.classList.remove('moving');askScope(id,{f:td.dataset.f,d:+td.dataset.d,s:+td.dataset.s});return}
@@ -1512,7 +1524,7 @@ $('#bFill').addEventListener('click',()=>{$('#bFill').textContent='Calculando…
 $('#bOpt').addEventListener('click',()=>{const m=$('#mode').value;$('#bOpt').textContent='Calculando…';setTimeout(()=>{solve(m);$('#bOpt').textContent='Optimizar'},30)});
 $('#bUndo').addEventListener('click',()=>{const j=hist.pop();if(!j)return;st=JSON.parse(j);norm();sel=null;adding=null;moving=null;selW=null;movW=null;document.body.classList.remove('moving');$('#bUndo').disabled=!hist.length;commit();toast('Cambio deshecho.')});
 $('#bXls').addEventListener('click',()=>{$('.more').open=false;exportXlsx()});
-$('#bCopy').addEventListener('click',()=>{const t=(tab==='w'?aoaWeek():aoa()).map(r=>r.join('\t')).join('\n');navigator.clipboard.writeText(t).then(()=>toast('Tabla copiada. Pégala en Excel.'),()=>toast('No se pudo copiar.'))});
+
 $('#fTeam').addEventListener('change',e=>{focusT=e.target.value;render()});
 
 function moveTo(id,f,d,s){const x=st.ses.find(y=>y.id===id);if(!x)return;snap();const o0={f:x.f,d:x.d,s:x.s};x.f=f;x.d=+d;x.s=+s;
