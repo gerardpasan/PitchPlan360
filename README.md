@@ -10,7 +10,7 @@ Planificador de entrenos de fútbol base: horario tipo de la temporada, ajustes 
 | `pdf-fonts.js` | Tipografía DM Sans para los PDF |
 | `manifest.webmanifest` | Permite instalarla como app en el móvil |
 | `sw.js` | Hace que funcione sin conexión |
-| `icons/` | Iconos de la app |
+| `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | Iconos de la app (todos en la raíz, sin carpetas) |
 | `.nojekyll` | Indica a GitHub Pages que publique los archivos tal cual |
 
 ## Publicar en GitHub Pages

@@ -8,7 +8,7 @@
 <meta name="claude:search" content="PitchPlan360, planificador de entrenamientos para un club de fútbol base con dos campos de césped. Muestra una cuadrícula semanal por campo y franja horaria con los equipos de fútbol 8 y fútbol 11, y la completa u optimiza automáticamente respetando capacidad del campo, vestuarios, entrenadores y días disponibles. Se parece a un cuadrante de horarios o a un gestor de reservas de pistas.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0E3A6B">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PitchPlan360">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -437,6 +437,39 @@ table.g{border-spacing:3px}
  .sheet{z-index:40}.sh{max-height:calc(100vh - var(--hh) - 10px)}
 }
 @media(max-width:370px){.stat span{display:none}.bar .btn{padding:0 8px}}
+/* ===== Colores simplificados ===== */
+.chip{background:#F2F5F9;border-left:3px solid hsl(var(--h) 38% 58%)}
+.chip.chg{background:#FFEEDC;border-left-color:#E4893A}
+.chip.pr{background:#FFF7DD;border-left-color:#E4893A;outline:2px dashed #E4893A;outline-offset:-2px}
+.chip.err{box-shadow:inset 0 0 0 2px var(--bad)}
+.chip .bd{flex:none;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;font:700 10px/1 "DM Sans",sans-serif;font-style:normal;color:#fff}.chip .bd.q{background:#E4893A}.chip .bd.x{background:var(--bad)}
+.chip .sw{font-size:10px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:3px;padding:0 3px}
+.g td.mt,.g td.mtok,.mrow.mt,.mrow.mtok{box-shadow:none}
+.mtl,.mtl.ok{color:var(--mut);font-weight:600}.mtl.pend{color:#C2621A;font-weight:700}
+.capn{margin-top:auto;align-self:flex-end;font-size:10px;color:#A4B0BF;line-height:1}.capn.full{color:var(--mut)}.capn.ov{color:var(--bad);font-weight:700;font-size:11px}
+.g td.over{background:#FFF6F3}
+.lc{position:relative;display:inline-grid;place-items:center;font:700 9px/1 "DM Sans",sans-serif;font-style:normal;color:#fff;background:#F2F5F9;border-left:3px solid #9DB1C8}.lc.chg{background:#FFEEDC;border-left-color:#E4893A}.lc.pr{background:#E4893A;outline:none}.lc.err{background:var(--bad);box-shadow:none}.lc.ll{background:#FFF6F3;border:2px solid var(--bad)}
+/* ===== Pop-up sobre el calendario ===== */
+#wed.pop{position:fixed;z-index:35;max-height:calc(100vh - var(--hh) - var(--fh) - 20px);overflow:auto;box-shadow:0 14px 40px rgba(15,30,50,.22),0 0 0 1px var(--line);border:0;border-radius:14px;padding:14px 14px 12px;animation:popin .14s ease-out}
+#wed.pop.pophide{display:none}
+@keyframes popin{from{opacity:0;transform:translateY(4px)}}
+#wed .pcx{float:right;width:34px;height:34px;font-size:20px;margin:-6px -6px 0 6px}
+#wed h3{font-size:18px;margin-bottom:4px}
+.impl{background:#F4F8FC;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0 4px;font-size:13.5px}
+.impl .ih{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin-bottom:4px}
+.impl ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.impl li{display:grid;grid-template-columns:20px 1fr;gap:4px;line-height:1.35}
+.pcf{display:grid;gap:6px;margin:8px 0}.pcf>div{border:1px solid #EBC3B8;background:#FFF6F3;border-radius:10px;padding:8px 10px;font-size:13.5px}.pcf b{color:var(--bad);display:block}.pcf small{display:block;color:var(--mut);margin:2px 0 6px}
+.pcf .ab2{display:flex;gap:6px}.pcf .ab2 .g{background:var(--pri)!important;color:#fff!important;border-color:var(--pri)!important}.pcf .ab2 button{min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.g td.src,.mrow.src{outline:2px dashed var(--mut);outline-offset:-3px}
+.g td.tgt,.mrow.tgt{outline:3px solid var(--pri);outline-offset:-3px;background:#EEF4FB}
+body.moving .g td{opacity:.45}body.moving .mrow{opacity:.45;outline:0}
+body.moving .g td.fit,body.moving .mrow.fit{opacity:1;background:#E9F6EE;outline:2px dashed #3D9A62;outline-offset:-3px;cursor:pointer}
+body.moving .g td.fitout,body.moving .mrow.fitout{background:#F6F3E6;outline-color:#B59A45}
+body.moving .g td.src,body.moving .mrow.src{opacity:1}
+#mvbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--fh) + var(--nh) + 10px);z-index:36;background:var(--ink);color:#fff;border-radius:12px;padding:8px 8px 8px 14px;display:flex;gap:12px;align-items:center;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 20px)}
+#mvbar button{min-height:36px;border:0;border-radius:8px;padding:0 12px;font-weight:700;background:#fff;color:var(--ink);flex:none}
+.fk{display:inline-block;width:14px;height:10px;border-radius:2px;background:#E9F6EE;outline:2px dashed #3D9A62;outline-offset:-2px;vertical-align:middle}.fk.o{background:#F6F3E6;outline-color:#B59A45}
+@media(max-width:760px){#sheet:has(#wed){background:rgba(15,25,40,.12)}#shB #wed{padding:12px}.sh:has(#wed){max-height:62vh}#shB #wed .pcx,#shB #wed h3{display:none}}
 </style>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="sheet" class="sheet hide"><div class="sh" role="dialog" aria-modal="true"><div class="shh"><b id="shT"></b><button class="xb2" data-shx="1" aria-label="Cerrar">×</button></div><div id="shB"></div></div></div>
@@ -444,7 +477,7 @@ table.g{border-spacing:3px}
 
 <script>
 {
-const APPV='1.3.1';
+const APPV='1.4.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -842,15 +875,20 @@ function renderWeek(){const W=computeWeek(wk);wErr=new Set();weekConflicts(W).fi
    if(W.fest[d])return s===0?`<td class="fe" rowspan="${F.slots.length}">${esc(W.fest[d].note||'Sin entrenos')}</td>`:'';
    const key=F.id+'|'+d+'|'+s,L=W.items.filter(i=>ACT(i)&&i.f===F.id&&i.d===d&&i.s===s),red=W.red[key]||0;
    const l=red+L.filter(i=>!i.x.exc).reduce((a,i)=>a+U(i.x),0),pct=Math.min(100,l/F.cap*100);
-   const ms=W.mstat[key]||{},mt=W.mnote[key]?`<span class="mtl ${ms.und?'pend':'ok'}">${ms.und?ms.und+' por decidir · ':ms.n?'✓ resuelto · ':''}${esc(W.mnote[key].map(mName).join(' · '))}${red<F.cap?' ('+fmtN(red)+' esp.)':''}</span>`:'';
-   return `<td class="${[W.mnote[key]?((W.mstat[key]||{}).und?'mt':'mt mtok'):'',l>F.cap+1e-9?((st.wkeep||{})[wk]||{})['cap|'+key]?'kept':'over':'',st.blocked[F.id+'-'+d+'-'+s]?'blk':''].join(' ')}" data-f="${F.id}" data-d="${d}" data-s="${s}"><div class="cell">${mt}${L.map(i=>wchip(i)).join('')}<div class="meter"><i><b style="width:${pct}%"></b></i><span>${fmtN(l)}/${F.cap}</span></div></div></td>`}).join('')}</tr>`).join('');
+   const ms=W.mstat[key]||{},mt=W.mnote[key]?`<span class="mtl ${ms.und?'pend':'ok'}">🏆 ${esc(W.mnote[key].map(mName).join(' · '))}${red<F.cap?' ('+fmtN(red)+' esp.)':''}${ms.und?' · '+ms.und+' por decidir':''}</span>`:'';
+   const ov=l>F.cap+1e-9;return `<td class="${[W.mnote[key]?((W.mstat[key]||{}).und?'mt':'mt mtok'):'',ov?((st.wkeep||{})[wk]||{})['cap|'+key]?'kept':'over':'',st.blocked[F.id+'-'+d+'-'+s]?'blk':'',mvCls(W,F,d,s,l)].join(' ')}" data-f="${F.id}" data-d="${d}" data-s="${s}"><div class="cell">${mt}${L.map(i=>wchip(i)).join('')}<span class="capn${ov?' ov':l>=F.cap-1e-9?' full':''}">${ov?'⚠ ':''}${fmtN(l)}/${F.cap}</span></div></td>`}).join('')}</tr>`).join('');
   return `<section class="field"><h2>${esc(F.name)}</h2><div class="scroll"><table class="g"><thead><tr><th class="hr">Horario</th>${head}</tr></thead><tbody>${rows}</tbody></table></div></section>`}).join('')+legendHTML();
- renderInc(W);$('#winc').classList.toggle('typed',!!incType);if(incType){const sel=$('#iT');sel.value=incType;sel.dispatchEvent(new Event('change',{bubbles:true}));$('#ift').textContent={match:'Nuevo partido',fest:'Nuevo festivo o vacaciones',off:'Equipo que no entrena'}[incType]}renderChg(W);renderWEd(W);renderNotes();renderWa();renderReset(W)}
-function wchip(i){const t=TM[i.x.t],bad=wErr.has(i.x.id),v=t.vest>0?(i.v.length?fmtV(i.v):'S/V'):'';
- const tag=(isOut(t,i.d,i.s)?'<span class="tg o">Fuera de horario</span>':'')+(i.st==='prop'?'<span class="tg m">Propuesta</span>':i.st==='moved'?'<span class="tg m">Automático</span>':i.st==='manual'?'<span class="tg mn">Manual</span>':i.st==='extra'?'<span class="tg mn">Extra</span>':'');
- const cls=['chip',t.units>=2?'f11':'',i.st!=='base'&&i.st!=='prop'?'chg':'',i.st==='prop'?'pr':'',bad?'err':'',(selW===i.x.id||movW===i.x.id)?'sel':'',focusT?(focusT===i.x.t?'hl':'dim'):''].join(' ');
- const ti=(i.from?t.name+' · horario tipo: '+posTxt(i.from):t.name)+(i.mot?' · Motivo: '+i.mot:'');
- return `<button class="${cls}" draggable="true" data-wid="${i.x.id}" style="--h:${hue(t)}" title="${esc(ti)}"><span class="nm">${esc(t.name)}</span>${tag}${isX(i.x)?'<span class="tg">Sem '+(i.x.w||'A')+'</span>':''}<span class="v">${esc(v)}</span></button>`}
+ renderInc(W);$('#winc').classList.toggle('typed',!!incType);if(incType){const sel=$('#iT');sel.value=incType;sel.dispatchEvent(new Event('change',{bubbles:true}));$('#ift').textContent={match:'Nuevo partido',fest:'Nuevo festivo o vacaciones',off:'Equipo que no entrena'}[incType]}renderChg(W);renderWEd(W);renderMv(W);renderNotes();renderWa();renderReset(W)}
+function wchip(i){const t=TM[i.x.t],bad=wErr.has(i.x.id),v=t.vest>0?(i.v.length?fmtV(i.v):'S/V'):'',pr=i.st==='prop';
+ const cls=['chip',t.units>=2?'f11':'',!pr&&i.st!=='base'?'chg':'',pr?'pr':'',bad?'err':'',(selW===i.x.id||movW===i.x.id)?'sel':'',focusT?(focusT===i.x.t?'hl':'dim'):''].join(' ');
+ const stx={prop:'Por decidir: propuesta de hueco',moved:'Cambiado (automático)',manual:'Cambiado a mano',extra:'Entreno extra'}[i.st]||'';
+ const ti=[t.name,stx,i.from&&i.st!=='base'?'Horario tipo: '+posTxt(i.from):'',isOut(t,i.d,i.s)?'Fuera de su horario':'',i.mot?'Motivo: '+i.mot:'',bad?'Tiene un problema: toca para verlo':''].filter(Boolean).join(' · ');
+ return `<button class="${cls}" draggable="true" data-wid="${i.x.id}" style="--h:${hue(t)}" title="${esc(ti)}">${pr?'<i class="bd q" aria-label="Por decidir">?</i>':bad?'<i class="bd x" aria-label="Problema">!</i>':''}<span class="nm">${esc(t.name)}</span>${isX(i.x)?'<span class="sw">'+(i.x.w||'A')+'</span>':''}<span class="v">${esc(v)}</span></button>`}
+function mvCls(W,F,d,s,l){const o=[];const it=movW&&W.items.find(i=>i.x.id===movW);
+ if(it){const t=TM[it.x.t];if(it.f===F.id&&it.d===d&&it.s===s)o.push('src');else if(st.blocked[F.id+'-'+d+'-'+s]||l+U(it.x)>F.cap+1e-9)o.push('nofit');else o.push(isOut(t,d,s)?'fit fitout':'fit')}
+ else if(selW){const i=W.items.find(j=>j.x.id===selW);if(i){const fr=i.from||i.x;if(i.st!=='base'&&fr&&fr.f===F.id&&fr.d===d&&fr.s===s&&!(i.f===F.id&&i.d===d&&i.s===s))o.push('src');
+  if(pendMove&&pendMove.id===selW&&pendMove.f===F.id&&pendMove.d===d&&pendMove.s===s)o.push('tgt')}}
+ return o.join(' ')}
 function incWeek(i,W){return i.type!=='match'?(i.from<=W.dates[4]&&(i.to||i.from)>=W.dates[0]):W.dates.includes(i.date)}
 function renderInc(W){const L=st.inc.filter(i=>incWeek(i,W)).sort((a,b)=>(a.date||a.from).localeCompare(b.date||b.from));
  const others=st.inc.filter(i=>!incWeek(i,W)&&(i.date||i.to||i.from)>=W.dates[0]).sort((a,b)=>(a.date||a.from).localeCompare(b.date||b.from)).slice(0,6);
@@ -978,7 +1016,8 @@ function optimizeWeek(extra){const W=computeWeek(wk);snap();const ov=st.wov[wk]=
  for(const id of ch){const i=W2.items.find(j=>j.x.id===id);if(!i||!ACT(i))continue;const v=pickVest(i,i,W2.items.filter(j=>j!==i&&ACT(j)));i.v=v;ov[id].v=v}
  if(!Object.keys(ov).length)delete st.wov[wk];
  save();startPv(extra?'Propuesta para arreglar los problemas':'Propuesta de huecos para los equipos marcados',diffWeekLists(W,computeWeek(wk)));render()}
-function renderWEd(W){const e=$('#wed'),i=W.items.find(j=>j.x.id===selW);if(!i){e.classList.add('hide');pendMove=null;if(sheetId==='wed')closeSheet(true);return}
+function renderWEd(W){renderWEd0(W);postWEd(W)}
+function renderWEd0(W){const e=$('#wed'),i=W.items.find(j=>j.x.id===selW);if(!i){e.classList.add('hide');pendMove=null;if(sheetId==='wed')closeSheet(true);return}
  if(i.extra){const t=TM[i.x.t];e.classList.remove('hide');e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">Entreno extra solo esta semana: ${esc(posTxt(i))}</p><div class="eb"><button class="p" data-wact="move">${movW?'Toca la celda de destino…':'Mover'}</button><button class="r" data-xdel="${i.x.id}">Quitar</button></div>`;return}
  const t=TM[i.x.t],o=(st.wov[wk]||{})[i.x.id];e.classList.remove('hide');
  if(pendMove&&pendMove.id===i.x.id){const p=pendMove,out=isOut(t,p.d,p.s);
@@ -995,6 +1034,47 @@ function renderWEd(W){const e=$('#wed'),i=W.items.find(j=>j.x.id===selW);if(!i){
  const est={base:'Como en el horario tipo',moved:'Recolocado automáticamente',manual:'Ajustado a mano',cancel:'No entrena esta semana',fest:'Festivo',match:'Juega partido',off:'No entrena (aviso)',prop:'Afectado, pendiente de decidir',noprop:'Afectado, sin hueco libre'}[i.st];
  e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">Horario tipo: ${esc(posTxt(i.x))}<br>Esta semana: ${esc(est)}${ACT(i)&&i.st!=='base'?' → '+esc(posTxt(i)):''}</p>
  <div class="eb"><button class="p" data-wact="move">${movW?'Toca la celda de destino…':'Mover'}</button>${i.st!=='cancel'?'<button class="r" data-wact="cancel">No entrena este día</button>':''}${o?'<button data-wact="auto">Volver a su horario tipo</button>':''}</div>${ACT(i)&&t.vest>0?`<label class="ml" style="margin-top:10px">Vestuario esta semana (habitual: ${esc(fmtV(i.x.v)||'S/V')}${t.vfix?' · 🔒 fijo':''})<input type="text" id="wVest" value="${esc(fmtV(i.v))}" placeholder="S/V" inputmode="numeric"></label>`:''}${o?`<label class="ml" style="margin-top:10px">Motivo del cambio<input type="text" id="wMot" value="${esc(o.why||'')}" placeholder="Ej.: exámenes, falta de campo, viaje"></label>`:''}<div class="eb" style="margin-top:6px"><button class="r" data-wact="delfrom">Quitar este entreno a partir de esta semana</button></div>`}
+function simWeek(id,ov){const had=Object.prototype.hasOwnProperty.call(st.wov,wk),bak=st.wov[wk];st.wov[wk]=Object.assign({},bak||{});if(ov)st.wov[wk][id]=ov;else delete st.wov[wk][id];
+ try{return computeWeek(wk)}finally{if(had)st.wov[wk]=bak;else delete st.wov[wk]}}
+function implHTML(id,ov,title){const W0=computeWeek(wk),W1=simWeek(id,ov),C0=weekConflicts(W0).filter(c=>!c.kept),C1=weekConflicts(W1).filter(c=>!c.kept),k0=new Set(C0.map(c=>c.k)),k1=new Set(C1.map(c=>c.k));
+ const L=[],i1=W1.items.find(j=>j.x.id===id),i0=W0.items.find(j=>j.x.id===id),t=TM[(i1||i0).x.t];
+ if(i1&&ACT(i1)){const F=fld(i1.f),key=i1.f+'|'+i1.d+'|'+i1.s,l=(W1.red[key]||0)+W1.items.filter(j=>ACT(j)&&j.f===i1.f&&j.d===i1.d&&j.s===i1.s&&!j.x.exc).reduce((a,j)=>a+U(j.x),0);
+  L.push(['📍',esc(posTxt(i1))+` · ocupación <b>${fmtN(l)}/${F.cap}</b>`+(l>F.cap+1e-9?' (se pasa)':l>=F.cap-1e-9?' (queda llena)':'')]);
+  if(t.vest>0&&i0&&fmtV(i0.v)!==fmtV(i1.v))L.push(['🚪','Vestuario '+esc(fmtV(i0.v)||'S/V')+' → <b>'+esc(fmtV(i1.v)||'S/V')+'</b>']);
+  if(isOut(t,i1.d,i1.s))L.push(['⏱','Fuera de su horario ('+esc(horTxt(t,i1.f))+')'])}
+ else L.push(['❌','<b>'+esc(t.name)+'</b> no entrena '+esc(posTxt((i0&&(i0.from||i0))||i1.x))]);
+ W1.items.forEach(j=>{if(j.x.id===id)return;const o=W0.items.find(z=>z.x.id===j.x.id);if(!o)return;if(o.st!==j.st||o.f!==j.f||o.d!==j.d||o.s!==j.s)L.push(['↔','También cambia <b>'+esc(TM[j.x.t].name)+'</b>: '+esc(ACT(o)?posTxt(o):'sin hora')+' → '+esc(ACT(j)?posTxt(j):'sin hora')])});
+ C0.filter(c=>!k1.has(c.k)).forEach(c=>L.push(['✅','Resuelve: '+esc(c.txt)]));
+ C1.filter(c=>!k0.has(c.k)).forEach(c=>L.push(['⚠️','<b>Nuevo problema:</b> '+esc(c.txt)]));
+ return `<div class="impl"><div class="ih">${title||'Qué pasará'}</div><ul>${L.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul></div>`}
+function postWEd(W){const e=$('#wed');if(e.classList.contains('hide')){placePop();return}const i=W.items.find(j=>j.x.id===selW);if(!i)return;
+ if(!isClosed()&&!i.extra){const eb=e.querySelector('.eb');let h='',top=false;
+  if(pendMove&&pendMove.id===i.x.id)h=implHTML(i.x.id,{f:pendMove.f,d:pendMove.d,s:pendMove.s},'Qué pasará (solo esta semana)');
+  else if(loseAsk===i.x.id)h=implHTML(i.x.id,{x:1},'Qué pasará');
+  else if(i.aff&&i.st==='prop')h=implHTML(i.x.id,{f:i.f,d:i.d,s:i.s,v:i.v,auto:1},'Si aceptas');
+  else if(!(pendV&&pendV.w)){top=true;const cf=weekConflicts(W).filter(c=>!c.kept&&c.ids.includes(i.x.id));
+   if(cf.length)h=`<div class="pcf">${cf.map(c=>`<div><b>⚠ ${esc(c.txt)}</b><small>${esc(c.sub||'')}</small><span class="ab2"><button data-ckeep="${esc(c.k)}">Dejar así</button><button class="g" data-cfix="${esc(c.k)}">${c.vest?'Cambiar vestuario':'Arreglar'}</button></span></div>`).join('')}</div>`}
+  if(h){const h3=e.querySelector('h3');if(top&&h3)h3.insertAdjacentHTML('afterend',h);else if(eb)eb.insertAdjacentHTML('beforebegin',h);else e.insertAdjacentHTML('beforeend',h)}}
+ if(!e.querySelector('.pcx'))e.insertAdjacentHTML('afterbegin','<button class="xb2 pcx" data-wact="close" aria-label="Cerrar">×</button>');
+ if(isM()){e.classList.remove('pop');if(sheetId!=='wed'&&!movW){openSheet('wed',TM[i.x.t].name);chipToTop()}}
+ else placePop()}
+function chipToTop(){setTimeout(()=>{const c=wg.querySelector(`[data-wid="${CSS.escape(selW||'')}"]`);if(!c)return;const r=c.getBoundingClientRect(),hh=document.querySelector('header').offsetHeight+60;if(r.top<hh||r.bottom>innerHeight*.4)window.scrollBy(0,r.top-hh)},30)}
+function placePop(){const e=$('#wed');if(isM()){e.classList.remove('pop');return}
+ if(!selW||e.classList.contains('hide')){e.classList.remove('pop');return}
+ e.classList.add('pop');e.classList.toggle('pophide',!!movW);
+ const a=pendMove&&pendMove.id===selW?wg.querySelector(`td[data-f="${pendMove.f}"][data-d="${pendMove.d}"][data-s="${pendMove.s}"]`):wg.querySelector(`[data-wid="${CSS.escape(selW)}"]`);
+ const Wd=Math.min(360,innerWidth-24),hh=document.querySelector('header').offsetHeight,fh=($('#ftr')||{offsetHeight:0}).offsetHeight;e.style.width=Wd+'px';
+ const H=e.offsetHeight;let x,y;
+ if(a){const r=a.getBoundingClientRect();x=r.right+10;if(x+Wd>innerWidth-12)x=r.left-Wd-10;if(x<12){x=Math.max(12,Math.min(innerWidth-Wd-12,r.left));y=r.bottom+8;if(y+H>innerHeight-fh-8)y=r.top-H-8}else y=r.top-12}
+ else{x=innerWidth-Wd-16;y=hh+12}
+ y=Math.max(hh+8,Math.min(y,innerHeight-fh-H-8));e.style.left=x+'px';e.style.top=y+'px'}
+let ppRaf=0;addEventListener('scroll',()=>{if(!selW||isM())return;cancelAnimationFrame(ppRaf);ppRaf=requestAnimationFrame(placePop)},{passive:true,capture:true});
+addEventListener('resize',()=>{if(selW)placePop()});
+document.addEventListener('pointerdown',e=>{if(!selW||isM()||movW||tab!=='w')return;if(e.target.closest('#wed,#wgrid,#wchg,#sheet,.dlg,#mvbar,#toast,#pvbar,.more'))return;selW=null;loseAsk=null;pendMove=null;pendV=null;render()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||tab!=='w')return;if(movW){movW=null;document.body.classList.remove('moving');render()}else if(selW&&!isM()){selW=null;loseAsk=null;pendMove=null;pendV=null;render()}});
+function renderMv(W){let b=$('#mvbar');if(!b){b=document.createElement('div');b.id='mvbar';document.body.appendChild(b);b.addEventListener('click',ev=>{if(ev.target.closest('[data-mvx]')){movW=null;document.body.classList.remove('moving');render()}})}
+ const i=movW&&tab==='w'&&W.items.find(j=>j.x.id===movW);b.classList.toggle('hide',!i);if(!i)return;
+ b.innerHTML=`<span>Moviendo <b>${esc(TM[i.x.t].name)}</b>: toca una franja <i class="fk"></i> con sitio. <i class="fk o"></i> = fuera de su horario.</span><button data-mvx="1">Cancelar</button>`}
 function aoaWeek(){const W=computeWeek(wk);const R=[[weekRange(wk).toUpperCase()+' · VIERNES SEMANA '+W.L]];
  for(const F of st.fields){R.push([]);R.push([F.name.toUpperCase(),...DAYS.map((d,i)=>d.toUpperCase()+' '+dparse(W.dates[i]).getDate()+(W.fest[i]?' (FESTIVO)':''))]);
   F.slots.forEach((sl,s)=>{const C=DAYS.map((_,d)=>{if(W.fest[d])return s===0?['FESTIVO']:[];const key=F.id+'|'+d+'|'+s;
@@ -1006,7 +1086,7 @@ function aoaWeek(){const W=computeWeek(wk);const R=[[weekRange(wk).toUpperCase()
 function setOv(id,v){snap();const o=st.wov[wk]=st.wov[wk]||{};if(v)o[id]=v;else delete o[id];if(!Object.keys(o).length)delete st.wov[wk];save();render();
  if(v&&!v.x&&v.d!=null&&!v.auto){reTM();const x=st.ses.find(y=>y.id===id),t=x&&TM[x.t];if(t)toast('Cambio manual solo esta semana: '+t.name+' '+posTxt(x)+' → '+posTxt(v)+'.'+(isOut(t,v.d,v.s)?' Aviso: queda fuera de su horario.':''))}}
 const wg=$('#wgrid');
-function askScope(id,pos){{const it=computeWeek(wk).items.find(j=>j.x.id===id);if(it&&it.aff){setOv(id,{f:pos.f,d:pos.d,s:pos.s,v:it.v});selW=null;render();return}}if(isM())setTimeout(()=>{if(pendMove)openSheet('wed','Mover equipo')},0);const ex=((st.wextra||{})[wk]||[]).find(x=>x.id===id);if(ex){snap();Object.assign(ex,{f:pos.f,d:pos.d,s:pos.s});save();render();toast('Entreno extra movido a '+posTxt(ex)+'.');return}pendMove={id,...pos};selW=id;render();$('#wed').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function askScope(id,pos){{const it=computeWeek(wk).items.find(j=>j.x.id===id);if(it&&it.aff){setOv(id,{f:pos.f,d:pos.d,s:pos.s,v:it.v});selW=null;render();return}}if(isM())setTimeout(()=>{if(pendMove)openSheet('wed','Mover equipo')},0);const ex=((st.wextra||{})[wk]||[]).find(x=>x.id===id);if(ex){snap();Object.assign(ex,{f:pos.f,d:pos.d,s:pos.s});save();render();toast('Entreno extra movido a '+posTxt(ex)+'.');return}pendMove={id,...pos};selW=id;render()}
 function fromNow(id,pos){snap();const x=st.ses.find(y=>y.id===id);if(!x)return;const t=TM[x.t];let y=x;
  if(x.from!==wk){y=JSON.parse(JSON.stringify(x));y.id=uid();y.from=wk;delete y.nw;x.to=wk;st.ses.push(y)}
  if(pos.del){y.to=wk;if(y!==x)st.ses.splice(st.ses.indexOf(y),1)}
@@ -1018,7 +1098,7 @@ wg.addEventListener('click',e=>{const dt=e.target.closest('[data-dt]');if(dt){da
  if(isClosed()&&!e.target.closest('summary')){if(e.target.closest('[data-wid]'))toast('Semana cerrada: pulsa «Reabrir» para hacer cambios.');return}
  const td=e.target.closest('[data-f][data-s]'),ch=e.target.closest('[data-wid]');
  if(movW&&td&&!(ch&&ch.dataset.wid===movW)){const id=movW;movW=null;document.body.classList.remove('moving');askScope(id,{f:td.dataset.f,d:+td.dataset.d,s:+td.dataset.s});return}
- if(ch){if(selW===ch.dataset.wid&&!movW){selW=null;loseAsk=null;pendMove=null;render();return}selW=ch.dataset.wid;loseAsk=null;pendMove=null;render();if(isM()){const t=TM[(computeWeek(wk).items.find(i=>i.x.id===selW)||{x:{}}).x.t];openSheet('wed',t?t.name:'Equipo')}else if(innerWidth<=1060)$('#wed').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(ch){if(selW===ch.dataset.wid&&!movW){selW=null;loseAsk=null;pendMove=null;render();return}selW=ch.dataset.wid;loseAsk=null;pendMove=null;render();if(isM()){const t=TM[(computeWeek(wk).items.find(i=>i.x.id===selW)||{x:{}}).x.t];openSheet('wed',t?t.name:'Equipo')}else placePop();return}
  if(td&&selW&&!movW){selW=null;loseAsk=null;pendMove=null;render()}});
 wg.addEventListener('dragstart',e=>{const ch=e.target.closest('[data-wid]');if(ch)e.dataTransfer.setData('text/plain',ch.dataset.wid)});
 wg.addEventListener('dragover',e=>{const td=e.target.closest('td[data-f]');if(!td)return;e.preventDefault();wg.querySelectorAll('td.drop').forEach(x=>x!==td&&x.classList.remove('drop'));td.classList.add('drop')});
@@ -1038,9 +1118,12 @@ var pendV=null;
 function applyWV(id,v){const i=computeWeek(wk).items.find(j=>j.x.id===id);if(!i)return;const o=(st.wov[wk]||{})[i.x.id];snap();st.wov[wk]=st.wov[wk]||{};st.wov[wk][i.x.id]=Object.assign({},o&&!o.x?o:{f:i.f,d:i.d,s:i.s},{v});save();render();toast('Vestuario cambiado a '+(fmtV(v)||'S/V')+' esta semana.')}
 $('#wed').addEventListener('change',e=>{if(e.target.id==='wVest'){const W=computeWeek(wk),i=W.items.find(j=>j.x.id===selW);if(!i)return;const v=(e.target.value.match(/\d+/g)||[]).map(Number),o=(st.wov[wk]||{})[i.x.id];if(TM[i.x.t].vfix){pendV={id:i.x.id,v,w:1};render();return}snap();st.wov[wk]=st.wov[wk]||{};st.wov[wk][i.x.id]=Object.assign({},o&&!o.x?o:{f:i.f,d:i.d,s:i.s},{v});save();render();toast('Vestuario cambiado a '+(fmtV(v)||'S/V')+' esta semana.');return}
  if(e.target.id!=='wMot')return;const o=(st.wov[wk]||{})[selW];if(!o)return;snap();o.why=e.target.value.trim();save();render();toast('Motivo guardado.')});
-$('#wed').addEventListener('click',e=>{const xd=e.target.closest('[data-xdel]');if(xd){snap();const L=(st.wextra||{})[wk]||[];const k=L.findIndex(x=>x.id===xd.dataset.xdel);if(k>=0)L.splice(k,1);selW=null;save();render();return}const a=e.target.closest('[data-wact]');if(!a)return;const act=a.dataset.wact;
+$('#wed').addEventListener('click',e=>{{const k=e.target.closest('[data-ckeep]'),f=e.target.closest('[data-cfix]');
+ if(k){snap();st.wkeep=st.wkeep||{};(st.wkeep[wk]=st.wkeep[wk]||{})[k.dataset.ckeep]=1;save();render();toast('Marcado como «Dejar así».');return}
+ if(f){const c=weekConflicts(computeWeek(wk)).find(x=>x.k===f.dataset.cfix);if(!c)return;selW=null;if(sheetId==='wed')closeSheet(true);if(c.vest){fixVests(c);return}f.textContent='Calculando…';setTimeout(()=>optimizeWeek(new Set(c.ids)),30);return}}
+ const xd=e.target.closest('[data-xdel]');if(xd){snap();const L=(st.wextra||{})[wk]||[];const k=L.findIndex(x=>x.id===xd.dataset.xdel);if(k>=0)L.splice(k,1);selW=null;save();render();return}const a=e.target.closest('[data-wact]');if(!a)return;const act=a.dataset.wact;
  if(act==='close'){selW=null;movW=null;document.body.classList.remove('moving');render()}
- if(act==='move'){movW=movW?null:selW;document.body.classList.toggle('moving',!!movW);if(isM()&&movW&&sheetId==='wed'){const id=movW;closeSheet(true);selW=id;movW=id;document.body.classList.add('moving');toast('Toca la franja a la que quieres moverlo.')}render()}
+ if(act==='move'){movW=movW?null:selW;document.body.classList.toggle('moving',!!movW);if(isM()&&movW&&sheetId==='wed'){const id=movW;closeSheet(true);selW=id;movW=id;document.body.classList.add('moving');}render()}
  if(act==='cancel'){loseAsk=selW;render()}
  if(act==='loseok'){const w=(($('#wWhy')||{}).value||'').trim(),id=loseAsk;loseAsk=null;selW=null;setOv(id,{x:1,why:w})}
  if(act==='losecan'){loseAsk=null;render()}
@@ -1064,13 +1147,13 @@ $('#wchg').addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');
  if(q('data-cfix')){const c=weekConflicts(computeWeek(wk)).find(x=>x.k===q('data-cfix').dataset.cfix);if(!c)return;if(c.vest){fixVests(c);return}q('data-cfix').textContent='Calculando…';setTimeout(()=>optimizeWeek(new Set(c.ids)),30);return}
  if(q('data-cfixall')){const ids=new Set();weekConflicts(computeWeek(wk)).filter(c=>!c.kept&&!c.vest).forEach(c=>c.ids.forEach(i=>ids.add(i)));q('data-cfixall').textContent='Calculando…';setTimeout(()=>optimizeWeek(ids),30);return}
  if(q('data-aok')){const W=computeWeek(wk),i=W.items.find(j=>j.x.id===q('data-aok').dataset.aok);if(i)setOv(i.x.id,{f:i.f,d:i.d,s:i.s,v:i.v,auto:1});return}
- if(q('data-alo')){selW=loseAsk=q('data-alo').dataset.alo;render();$('#wed').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(q('data-alo')){selW=loseAsk=q('data-alo').dataset.alo;if(isM()){const it=computeWeek(wk).items.find(j=>j.x.id===selW);if(it&&it.d!=null)dayM=(it.from||it).d}render();const el=wg.querySelector(`[data-wid="${CSS.escape(selW)}"]`);if(el&&!isM())el.scrollIntoView({block:'center',behavior:'smooth'});return}
  if(q('data-are')){setOv(q('data-are').dataset.are,null);return}
  if(q('data-aacc')){const W=computeWeek(wk);snap();const o=st.wov[wk]=st.wov[wk]||{};let a=0,l=0;W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).forEach(i=>{if(wUnsel.has(i.x.id)){o[i.x.id]={x:1};l++}else if(i.st==='prop'){o[i.x.id]={f:i.f,d:i.d,s:i.s,v:i.v,auto:1};a++}});wUnsel.clear();save();render();toast(`${a} propuesta${a!==1?'s':''} aceptada${a!==1?'s':''}`+(l?`, ${l} entreno${l>1?'s':''} cancelado${l>1?'s':''}`:'')+'.');return}
  if(q('data-alose')){const W=computeWeek(wk);snap();const o=st.wov[wk]=st.wov[wk]||{};W.items.filter(i=>i.aff).forEach(i=>o[i.x.id]={x:1});save();render();toast('Los afectados pierden el entreno esta semana.');return}
  if(q('data-aopt')){const b=q('data-aopt');b.textContent='Calculando…';setTimeout(optimizeWeek,30);return}
  if(e.target.closest('[data-wreset]')){snap();delete st.wov[wk];save();render();toast('Ajustes manuales quitados. Puedes deshacerlo.');return}
- const b=e.target.closest('[data-wsel]');if(b){selW=b.dataset.wsel;render();const el=wg.querySelector(`[data-wid="${CSS.escape(selW)}"]`);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}});
+ const b=e.target.closest('[data-wsel]');if(b){selW=b.dataset.wsel;loseAsk=null;pendMove=null;if(isM()){const it=computeWeek(wk).items.find(j=>j.x.id===selW);if(it&&it.d!=null)dayM=it.d}render();const el=wg.querySelector(`[data-wid="${CSS.escape(selW)}"]`);if(el&&!isM())el.scrollIntoView({block:'center',behavior:'smooth'})}});
 $('#bPdf').addEventListener('click',e=>savePDF(e.currentTarget));
 $('#bWa').addEventListener('click',e=>quickWa(e.currentTarget));
 const canFileShare=()=>{try{return !window.claude&&!!navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(_){return false}};
@@ -1350,8 +1433,8 @@ function mobileWeek(W){if(dayM==null){const t=dkey(new Date()),k=W.dates.indexOf
  return tabs+st.fields.map(F=>{let b;
   if(W.fest[d])b=`<div class="mfe">${esc(W.fest[d].note||'Festivo')} · sin entrenos</div>`;
   else b=F.slots.map((sl,s)=>{const key=F.id+'|'+d+'|'+s,L=W.items.filter(i=>ACT(i)&&i.f===F.id&&i.d===d&&i.s===s),red=W.red[key]||0,l=red+L.filter(i=>!i.x.exc).reduce((a,i)=>a+U(i.x),0),ov=l>F.cap+1e-9;
-   const ms=W.mstat[key]||{},mt=W.mnote[key]?`<span class="mtl ${ms.und?'pend':'ok'}">${ms.und?ms.und+' por decidir · ':ms.n?'✓ resuelto · ':''}${esc(W.mnote[key].map(mName).join(' · '))}</span>`:'';
-   return `<div class="mrow${ov?' over':''}${W.mnote[key]?((W.mstat[key]||{}).und?' mt':' mt mtok'):''}${st.blocked[F.id+'-'+d+'-'+s]?' blk':''}" data-f="${F.id}" data-d="${d}" data-s="${s}"><div class="mt0"><b>${esc(sl.split('–')[0])}</b><small>${esc(sl.split('–')[1]||'')}</small><small class="ld">${fmtN(l)}/${F.cap}</small></div><div class="mc">${mt}${L.map(i=>wchip(i)).join('')||'<span class="emp">Libre</span>'}</div></div>`}).join('');
+   const ms=W.mstat[key]||{},mt=W.mnote[key]?`<span class="mtl ${ms.und?'pend':'ok'}">🏆 ${esc(W.mnote[key].map(mName).join(' · '))}${ms.und?' · '+ms.und+' por decidir':''}</span>`:'';
+   return `<div class="mrow${ov?' over':''}${W.mnote[key]?((W.mstat[key]||{}).und?' mt':' mt mtok'):''}${st.blocked[F.id+'-'+d+'-'+s]?' blk':''} ${mvCls(W,F,d,s,l)}" data-f="${F.id}" data-d="${d}" data-s="${s}"><div class="mt0"><b>${esc(sl.split('–')[0])}</b><small>${esc(sl.split('–')[1]||'')}</small><small class="ld">${fmtN(l)}/${F.cap}</small></div><div class="mc">${mt}${L.map(i=>wchip(i)).join('')||'<span class="emp">Libre</span>'}</div></div>`}).join('');
   return `<section class="mf"><h2>${esc(F.name)}</h2>${b}</section>`}).join('')}
 async function setLogo(f){const url=URL.createObjectURL(f),img=new Image();try{await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src=url})}catch(e){toast('No he podido abrir esa imagen.');return}
  const k=Math.min(1,320/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
@@ -1405,11 +1488,10 @@ async function buildTeamPDF(tid){await libs();const{jsPDF}=window.jspdf;const do
 window.ppBuildTeamPDF=buildTeamPDF;
 /* ---------- cerrar semana, leyenda ---------- */
 function isClosed(){return !!((st.wclosed||{})[wk])}
-function legendHTML(){const c=(cls,t)=>`<span><i class="lc ${cls}"></i>${t}</span>`;
+function legendHTML(){const c=(cls,t,b)=>`<span><i class="lc ${cls}">${b||''}</i>${t}</span>`;
  return `<details class="leg2"${isM()?'':' open'}><summary>Qué significa cada color</summary><div>
- ${c('','Entreno habitual')}${c('pr','Propuesta sin confirmar')}${c('chg','Cambio aprobado')}${c('err','Tiene un problema')}
- <span><b class="tgx mn">Manual</b>Cambio hecho a mano</span><span><b class="tgx o">Fuera de horario</b>Fuera de su franja habitual</span>
- ${c('lp','Partido con equipos por decidir')}${c('lo','Partido resuelto')}${c('lf','Festivo')}${c('ll','Franja llena (borde rojo)')}</div></details>`}
+ ${c('','Como siempre')}${c('chg','Cambiado esta semana')}${c('pr','Por decidir','?')}${c('err','Tiene un problema','!')}${c('ll','Franja pasada de capacidad')}<span>🏆 Partido</span>
+ <span class="note">Toca un equipo para ver qué le pasa y decidir ahí mismo.</span></div></details>`}
 function closeWeek(){snap();st.wclosed[wk]={at:Date.now()};selW=null;save();render();toast('Semana cerrada. Puedes descargar el PDF o enviarla por WhatsApp.')}
 function reopenWeek(){snap();delete st.wclosed[wk];save();render();toast('Semana reabierta.')}
 function summaryHTML(W){const c=st.wclosed[wk],dt=new Date(c.at),I=incLines(W),Ch=chgLines(W),No=noLines(W),nt=((st.wnotes||{})[wk]||'').trim();
