@@ -1645,7 +1645,7 @@ setTab('w');
  dbOk=true;$('#save').textContent='Guardado en la nube';if(edited)save()}catch(e){}})();
 
 /* ================= ONLINE (Supabase) ================= */
-const SB='https://zobjhumhowmgisnkkebr.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvYmpodW1ob3dtZ2lzbmtrZWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTY1OTUsImV4cCI6MjExMTg3MjU5NX0.6XX6AhomXWSsoqeheSanFeyqI0hjpQpSwDh78EasyKk',APP_URL='https://gerardpasan.github.io/PitchPlan360/';
+const SB='https://zobjhumhowmgisnkkebr.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvYmpodW1ob3dtZ2lzbmtrZWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTY1OTUsImV4cCI6MjExMTg3MjU5NX0.6XX6AhomXWSsoqeheSanFeyqI0hjpQpSwDh78EasyKk',APP_URL='https://pitchplan360.appsis360.com/';
 var ON=null,onT=0,onBusy=false,onErr='';
 function onLoad(){try{ON=JSON.parse(localStorage.getItem('pp-online')||'null')}catch(_){ON=null}}
 function onStore(){try{if(ON)localStorage.setItem('pp-online',JSON.stringify(ON));else localStorage.removeItem('pp-online')}catch(_){}}
