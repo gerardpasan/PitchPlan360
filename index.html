@@ -377,7 +377,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1180px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;max-width:min(92vw,560px);box-shadow:0 8px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 </style>
-<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978 · <a href="https://appsis360.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">appsis360.com</a></span><span class="fv">v<span id="appV"></span></span><span id="onl"></span><span id="save"></span></div></footer>
+<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978 · <a href="https://appsis360.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">appsis360.com</a> · <a href="https://appsis360.com/apps/pitchplan360/manual/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Manual</a> · <a href="#" onclick="verRecorrido();return false" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Recorrido</a></span><span class="fv">v<span id="appV"></span></span><span id="onl"></span><span id="save"></span></div></footer>
 <style id="compact">
 /* ===== Cabecera compacta y fija ===== */
 :root{--hh:64px;--fh:30px;--nh:0px}
@@ -1718,6 +1718,67 @@ async function onDlgClick(ev){const e=$('#dlgOn'),b=ev.target.closest('[data-on]
 $('#bOn').addEventListener('click',openOnline);
 onlineInit();
 }
+</script>
+
+<!-- Recorrido de bienvenida (Appsis360) -->
+<style>
+#a3t{position:fixed;inset:0;z-index:2147483000;background:rgba(3,8,18,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#a3t[hidden]{display:none}
+#a3t .a3bx{width:100%;max-width:420px;background:#0E3A6B;color:#F2F5FA;border:1px solid rgba(255,255,255,.12);border-top:4px solid #FFC400;border-radius:18px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#a3t .a3tp{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#AEB8C8}
+#a3t .a3sk{background:none;border:0;color:#AEB8C8;font:inherit;font-size:14px;cursor:pointer;padding:6px 0 6px 12px}
+#a3t .a3ic{font-size:40px;line-height:1;margin:14px 0 8px}
+#a3t h2{margin:0 0 8px;font-size:22px;line-height:1.2;color:#FFC400}
+#a3t p{margin:0 0 12px;font-size:15.5px;line-height:1.5;color:#DCE3EE}
+#a3t ul{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:7px}
+#a3t li{position:relative;padding-left:22px;font-size:14.5px;line-height:1.45;color:#DCE3EE}
+#a3t li::before{content:"";position:absolute;left:2px;top:7px;width:9px;height:9px;border-radius:50%;background:#FFC400}
+#a3t .a3dots{display:flex;gap:6px;justify-content:center;margin:16px 0 14px}
+#a3t .a3dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}
+#a3t .a3dots i.a3on{background:#FFC400;width:20px;border-radius:4px}
+#a3t .a3bt{display:flex;gap:10px}
+#a3t .a3bt button,#a3t .a3sk{all:unset;box-sizing:border-box;cursor:pointer}
+#a3t .a3bt button{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:12px;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center}
+#a3t .a3sk{color:#AEB8C8;font-size:14px;padding:6px 0 6px 12px}
+#a3t h2,#a3t p,#a3t ul,#a3t li{text-transform:none;letter-spacing:normal}
+#a3t #a3tB,#a3t #a3tX{all:unset!important;box-sizing:border-box!important;flex:1 1 0!important;display:flex!important;align-items:center!important;justify-content:center!important;height:48px!important;min-height:48px!important;padding:0 14px!important;border-radius:12px!important;font:700 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;cursor:pointer!important;text-align:center!important}
+#a3t #a3tB{color:#F2F5FA!important;border:1px solid rgba(255,255,255,.3)!important;background:transparent!important}
+#a3t #a3tX{background:#FFC400!important;color:#13253B!important}
+
+#a3t .a3pv{background:transparent;color:#F2F5FA;border:1px solid rgba(255,255,255,.25)}
+#a3t .a3nx{background:#FFC400;color:#13253B;border:0}
+#a3t .a3mn{display:block;text-align:center;margin-top:12px;font-size:14px;color:#FFC400}
+#a3t .a3no{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;font-size:13px;color:#AEB8C8}
+</style>
+<div id="a3t" hidden role="dialog" aria-modal="true" aria-labelledby="a3tT">
+  <div class="a3bx">
+    <div class="a3tp"><span id="a3tN"></span><button class="a3sk" type="button" id="a3tS">Saltar</button></div>
+    <div class="a3ic" id="a3tI" aria-hidden="true"></div>
+    <h2 id="a3tT"></h2>
+    <p id="a3tP"></p>
+    <ul id="a3tL"></ul>
+    <div class="a3dots" id="a3tD"></div>
+    <div class="a3bt"><button class="a3pv" type="button" id="a3tB">Atrás</button><button class="a3nx" type="button" id="a3tX">Siguiente</button></div>
+    <a class="a3mn" id="a3tM" href="https://appsis360.com/apps/pitchplan360/manual/" target="_blank" rel="noopener">Ver el manual completo</a>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='pitchplan360_recorrido_v1', STEPS=[{"i": "🗓️", "t": "Bienvenido a PitchPlan360", "p": "Organiza los entrenos y el uso de los campos de tu club durante toda la temporada.", "l": ["Un horario tipo para toda la temporada", "Ajustes semana a semana sin rehacerlo todo", "PDF y WhatsApp para compartirlo"]}, {"i": "⚙️", "t": "Configura tu club", "p": "Empieza por la estructura del club.", "l": ["Campos y franjas: tus campos, horarios y espacios", "Equipos: cuántos entrenos hace cada uno y cuándo puede entrenar", "Optimizar: la app propone una colocación que puedes ajustar"]}, {"i": "🧩", "t": "El horario tipo", "p": "Es el horario de una semana normal. Arrastra equipos entre celdas para ajustarlo.", "l": ["Reoptimizar moviendo lo mínimo recoloca solo lo necesario", "Resaltar equipo te ayuda a encontrar a cada uno", "La app avisa de los problemas y te propone arreglarlos"]}, {"i": "🔁", "t": "Cada semana", "p": "Cada semana parte del horario tipo. Solo añades lo que cambia.", "l": ["+ Partido, + Festivo o + No entrena", "Revisa lo que queda «por revisar» y confírmalo", "Al mover un equipo eliges: solo esta semana o a partir de ahora"]}, {"i": "📤", "t": "Compártelo", "p": "Cuando la semana esté lista, envíala a entrenadores y familias.", "l": ["PDF listo para imprimir o enviar", "Mensaje para WhatsApp con los entrenos y cambios", "↶ Deshacer si te equivocas"]}], i=0, $=function(x){return document.getElementById(x)};
+  function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return true}}
+  function draw(){var s=STEPS[i];$('a3tN').textContent=(i+1)+' de '+STEPS.length;$('a3tI').textContent=s.i;$('a3tT').textContent=s.t;$('a3tP').textContent=s.p;
+    $('a3tL').innerHTML='';(s.l||[]).forEach(function(x){var li=document.createElement('li');li.textContent=x;$('a3tL').appendChild(li)});
+    $('a3tD').innerHTML=STEPS.map(function(_,k){return '<i'+(k===i?' class="a3on"':'')+'></i>'}).join('');
+    $('a3tB').style.setProperty('visibility',i?'visible':'hidden','important');$('a3tX').textContent=i===STEPS.length-1?'Empezar':'Siguiente';}
+  function close(){$('a3t').hidden=true;try{localStorage.setItem(KEY,'1')}catch(e){}}
+  function open(){i=0;draw();$('a3t').hidden=false;$('a3tX').focus()}
+  $('a3tX').addEventListener('click',function(){if(i===STEPS.length-1)close();else{i++;draw()}});
+  $('a3tB').addEventListener('click',function(){if(i){i--;draw()}});
+  $('a3tS').addEventListener('click',close);
+  document.addEventListener('keydown',function(e){if($('a3t').hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')$('a3tX').click();if(e.key==='ArrowLeft')$('a3tB').click()});
+  window.verRecorrido=open;
+  if(!seen()) (document.readyState==='loading'?document.addEventListener('DOMContentLoaded',function(){setTimeout(open,300)}):setTimeout(open,300));
+})();
 </script>
 </body>
 </html>
