@@ -377,7 +377,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1180px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;max-width:min(92vw,560px);box-shadow:0 8px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 </style>
-<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978 · <a href="https://appsis360.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">appsis360.com</a> · <a href="https://appsis360.com/apps/pitchplan360/manual/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Manual</a> · <a href="#" onclick="verRecorrido();return false" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Recorrido</a></span><span class="fv">v<span id="appV"></span></span><span id="onl"></span><span id="save"></span></div></footer>
+<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978</span><span class="fv">v<span id="appV"></span></span><span id="onl"></span><span id="save"></span></div></footer>
 <style id="compact">
 /* ===== Cabecera compacta y fija ===== */
 :root{--hh:64px;--fh:30px;--nh:0px}
@@ -453,6 +453,19 @@ table.g{border-spacing:3px}
 .capn{margin-top:auto;align-self:flex-end;font-size:10px;color:#A4B0BF;line-height:1}.capn.full{color:var(--mut)}.capn.ov{color:var(--bad);font-weight:700;font-size:11px}
 .g td.over{background:#FFF6F3}
 .lc{position:relative;display:inline-grid;place-items:center;font:700 9px/1 "DM Sans",sans-serif;font-style:normal;color:#fff;background:#F2F5F9;border-left:3px solid #9DB1C8}.lc.chg{background:#FFEEDC;border-left-color:#E4893A}.lc.pr{background:#E4893A;outline:none}.lc.err{background:var(--bad);box-shadow:none}.lc.ll{background:#FFF6F3;border:2px solid var(--bad)}
+/* ===== Acciones de semana en móvil ===== */
+.wact.mw{display:grid!important;grid-template-columns:1fr;gap:6px;overflow:visible!important;flex-wrap:wrap!important;margin:4px 0 0!important;padding:0!important}
+.wact.mw .wsel{max-width:none;width:100%}
+.wact.mw .w4{display:flex;gap:6px}.wact.mw .w4 button{flex:1 1 0;justify-content:center;padding:0 6px;min-width:0;min-height:38px}.wact.mw .w4 [data-mm=more]{flex:0 0 46px;font-size:20px;line-height:1}
+.wact .wa-i{border-style:dashed;border-color:var(--pri);color:var(--pri)}
+.msh{position:fixed;inset:0;z-index:70;background:rgba(15,25,40,.35);display:flex;align-items:flex-end}
+.mshp{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:14px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px;animation:popin .15s ease-out}
+.mshp h3{font-size:17px;margin:0 4px 4px}
+.mshp [data-go]{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;min-height:56px;font-size:15px;color:var(--ink)}
+.mshp [data-go] small{display:block;color:var(--mut);font-size:12.5px;font-weight:400}.mshp .mi{font-size:22px;width:28px;text-align:center}
+.mshp .mx{min-height:46px;border:0;background:#EEF2F6;border-radius:12px;font-weight:700;font-size:15px;margin-top:4px}
+.wact:not(.mw){flex-wrap:wrap}
+body.ro [data-mm=inc]{display:none}.ifm .hide{display:none!important}
 /* ===== Online ===== */
 #onl{font-weight:600}#onl.on{color:#9FE0B5}#onl.off{color:#FFB4A2}
 .okl{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.okl li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
@@ -496,7 +509,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.6.0';
+const APPV='1.6.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1457,8 +1470,19 @@ function closeSheet(keep){if(!sheetId)return;const el=$('#'+sheetId);if(el&&el._
  sheetId=null;$('#sheet').classList.add('hide');document.body.classList.remove('noscroll');if(!keep)render()}
 function weekActions(W){if(isClosed())return `<div class="wact"><select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select><span class="lockb">🔒 Semana cerrada</span><button data-sh="wchg" class="wa-m">Ver resumen</button><button data-reopen="1">Reabrir</button></div>`;const CF=weekConflicts(W).filter(c=>!c.kept).length,und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length,
  chg=W.items.filter(i=>i.st!=='base'&&i.st!=='fest'||i.st==='fest'&&i.fe).length,inc=st.inc.filter(i=>incWeek(i,W)).length,nt=((st.wnotes||{})[wk]||'').trim();
- return `<div class="wact"><select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select>${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
+ const tsel=`<select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`;
+ const full=`${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
+ <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}${hasWeekChanges()?'<button data-reset="1">Volver al horario tipo</button>':''}${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}`;
+ if(isM())return `<div class="wact mw">${tsel}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div><div class="wh" hidden>${full}</div></div>`;
+ return `<div class="wact">${tsel}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}${hasWeekChanges()?'<button data-reset="1">Volver al horario tipo</button>':''}${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}</div>`}
+function mmOpen(k){const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept).length,und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length,inc=st.inc.filter(i=>incWeek(i,W)).length;
+ const it=(go,ic,t,sub)=>`<button data-go='${go}'><span class="mi">${ic}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
+ let h='';if(k==='inc')h=`<h3>Añadir incidencia</h3>`+it('[data-inc="match"]','🏆','Partido o campo ocupado','Bloquea franjas y propone hueco a los afectados')+it('[data-inc="fest"]','🎉','Festivo o día sin entrenos','Un día o varios')+it('[data-inc="off"]','🚫','Un equipo no entrena','Elige equipo, día y motivo')+(inc?it('[data-sh="winc"]','📋','Ver incidencias de esta semana',inc+' añadida'+(inc>1?'s':'')):'');
+ else h=`<h3>Esta semana</h3>`+it('[data-sh="wchg"]','📋','Cambios y pendientes',(CF+und?CF+und+' por revisar':'Nada por revisar'))+(!isRO()&&hasWeekChanges()?it('[data-reset="1"]','↩️','Volver al horario tipo','Quita los cambios de esta semana'):'')+(!isRO()?(CF+und?`<p class="note">Podrás cerrar la semana cuando no quede nada por revisar.</p>`:it('[data-closew="1"]','✅','Cerrar semana','Queda como definitiva (se puede reabrir)')):'');
+ const el=document.createElement('div');el.className='msh';el.innerHTML=`<div class="mshp" role="dialog">${h}<button class="mx" data-x="1">Cancelar</button></div>`;document.body.appendChild(el);
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-x]');if(e.target!==el&&!b)return;el.remove();if(b&&b.dataset.go){const t=document.querySelector('.wact .wh '+b.dataset.go);if(t)t.click()}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(b)mmOpen(b.dataset.mm)});
 function mobileWeek(W){if(dayM==null){const t=dkey(new Date()),k=W.dates.indexOf(t);dayM=k>=0?k:0}
  const tabs=`<div class="dtabs">${DAYS.map((d,i)=>{const n=W.items.filter(x=>x.d===i&&(x.st!=='base'&&x.st!=='fest')).length;return `<button data-dt="${i}" aria-pressed="${i===dayM}"><span>${d.slice(0,3)}</span><b>${dparse(W.dates[i]).getDate()}</b>${W.fest[i]?'<i class="fst">fest.</i>':n?'<i class="dot"></i>':''}</button>`}).join('')}</div>`;
  const d=dayM;
@@ -1645,7 +1669,7 @@ setTab('w');
  dbOk=true;$('#save').textContent='Guardado en la nube';if(edited)save()}catch(e){}})();
 
 /* ================= ONLINE (Supabase) ================= */
-const SB='https://zobjhumhowmgisnkkebr.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvYmpodW1ob3dtZ2lzbmtrZWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTY1OTUsImV4cCI6MjExMTg3MjU5NX0.6XX6AhomXWSsoqeheSanFeyqI0hjpQpSwDh78EasyKk',APP_URL='https://pitchplan360.appsis360.com/';
+const SB='https://zobjhumhowmgisnkkebr.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvYmpodW1ob3dtZ2lzbmtrZWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTY1OTUsImV4cCI6MjExMTg3MjU5NX0.6XX6AhomXWSsoqeheSanFeyqI0hjpQpSwDh78EasyKk',APP_URL='https://gerardpasan.github.io/PitchPlan360/';
 var ON=null,onT=0,onBusy=false,onErr='';
 function onLoad(){try{ON=JSON.parse(localStorage.getItem('pp-online')||'null')}catch(_){ON=null}}
 function onStore(){try{if(ON)localStorage.setItem('pp-online',JSON.stringify(ON));else localStorage.removeItem('pp-online')}catch(_){}}
@@ -1718,67 +1742,6 @@ async function onDlgClick(ev){const e=$('#dlgOn'),b=ev.target.closest('[data-on]
 $('#bOn').addEventListener('click',openOnline);
 onlineInit();
 }
-</script>
-
-<!-- Recorrido de bienvenida (Appsis360) -->
-<style>
-#a3t{position:fixed;inset:0;z-index:2147483000;background:rgba(3,8,18,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-#a3t[hidden]{display:none}
-#a3t .a3bx{width:100%;max-width:420px;background:#0E3A6B;color:#F2F5FA;border:1px solid rgba(255,255,255,.12);border-top:4px solid #FFC400;border-radius:18px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-#a3t .a3tp{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#AEB8C8}
-#a3t .a3sk{background:none;border:0;color:#AEB8C8;font:inherit;font-size:14px;cursor:pointer;padding:6px 0 6px 12px}
-#a3t .a3ic{font-size:40px;line-height:1;margin:14px 0 8px}
-#a3t h2{margin:0 0 8px;font-size:22px;line-height:1.2;color:#FFC400}
-#a3t p{margin:0 0 12px;font-size:15.5px;line-height:1.5;color:#DCE3EE}
-#a3t ul{margin:0 0 6px;padding:0;list-style:none;display:grid;gap:7px}
-#a3t li{position:relative;padding-left:22px;font-size:14.5px;line-height:1.45;color:#DCE3EE}
-#a3t li::before{content:"";position:absolute;left:2px;top:7px;width:9px;height:9px;border-radius:50%;background:#FFC400}
-#a3t .a3dots{display:flex;gap:6px;justify-content:center;margin:16px 0 14px}
-#a3t .a3dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.25)}
-#a3t .a3dots i.a3on{background:#FFC400;width:20px;border-radius:4px}
-#a3t .a3bt{display:flex;gap:10px}
-#a3t .a3bt button,#a3t .a3sk{all:unset;box-sizing:border-box;cursor:pointer}
-#a3t .a3bt button{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 14px;border-radius:12px;font:700 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center}
-#a3t .a3sk{color:#AEB8C8;font-size:14px;padding:6px 0 6px 12px}
-#a3t h2,#a3t p,#a3t ul,#a3t li{text-transform:none;letter-spacing:normal}
-#a3t #a3tB,#a3t #a3tX{all:unset!important;box-sizing:border-box!important;flex:1 1 0!important;display:flex!important;align-items:center!important;justify-content:center!important;height:48px!important;min-height:48px!important;padding:0 14px!important;border-radius:12px!important;font:700 16px/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;cursor:pointer!important;text-align:center!important}
-#a3t #a3tB{color:#F2F5FA!important;border:1px solid rgba(255,255,255,.3)!important;background:transparent!important}
-#a3t #a3tX{background:#FFC400!important;color:#13253B!important}
-
-#a3t .a3pv{background:transparent;color:#F2F5FA;border:1px solid rgba(255,255,255,.25)}
-#a3t .a3nx{background:#FFC400;color:#13253B;border:0}
-#a3t .a3mn{display:block;text-align:center;margin-top:12px;font-size:14px;color:#FFC400}
-#a3t .a3no{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:10px;font-size:13px;color:#AEB8C8}
-</style>
-<div id="a3t" hidden role="dialog" aria-modal="true" aria-labelledby="a3tT">
-  <div class="a3bx">
-    <div class="a3tp"><span id="a3tN"></span><button class="a3sk" type="button" id="a3tS">Saltar</button></div>
-    <div class="a3ic" id="a3tI" aria-hidden="true"></div>
-    <h2 id="a3tT"></h2>
-    <p id="a3tP"></p>
-    <ul id="a3tL"></ul>
-    <div class="a3dots" id="a3tD"></div>
-    <div class="a3bt"><button class="a3pv" type="button" id="a3tB">Atrás</button><button class="a3nx" type="button" id="a3tX">Siguiente</button></div>
-    <a class="a3mn" id="a3tM" href="https://appsis360.com/apps/pitchplan360/manual/" target="_blank" rel="noopener">Ver el manual completo</a>
-  </div>
-</div>
-<script>
-(function(){
-  var KEY='pitchplan360_recorrido_v1', STEPS=[{"i": "🗓️", "t": "Bienvenido a PitchPlan360", "p": "Organiza los entrenos y el uso de los campos de tu club durante toda la temporada.", "l": ["Un horario tipo para toda la temporada", "Ajustes semana a semana sin rehacerlo todo", "PDF y WhatsApp para compartirlo"]}, {"i": "⚙️", "t": "Configura tu club", "p": "Empieza por la estructura del club.", "l": ["Campos y franjas: tus campos, horarios y espacios", "Equipos: cuántos entrenos hace cada uno y cuándo puede entrenar", "Optimizar: la app propone una colocación que puedes ajustar"]}, {"i": "🧩", "t": "El horario tipo", "p": "Es el horario de una semana normal. Arrastra equipos entre celdas para ajustarlo.", "l": ["Reoptimizar moviendo lo mínimo recoloca solo lo necesario", "Resaltar equipo te ayuda a encontrar a cada uno", "La app avisa de los problemas y te propone arreglarlos"]}, {"i": "🔁", "t": "Cada semana", "p": "Cada semana parte del horario tipo. Solo añades lo que cambia.", "l": ["+ Partido, + Festivo o + No entrena", "Revisa lo que queda «por revisar» y confírmalo", "Al mover un equipo eliges: solo esta semana o a partir de ahora"]}, {"i": "📤", "t": "Compártelo", "p": "Cuando la semana esté lista, envíala a entrenadores y familias.", "l": ["PDF listo para imprimir o enviar", "Mensaje para WhatsApp con los entrenos y cambios", "↶ Deshacer si te equivocas"]}], i=0, $=function(x){return document.getElementById(x)};
-  function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return true}}
-  function draw(){var s=STEPS[i];$('a3tN').textContent=(i+1)+' de '+STEPS.length;$('a3tI').textContent=s.i;$('a3tT').textContent=s.t;$('a3tP').textContent=s.p;
-    $('a3tL').innerHTML='';(s.l||[]).forEach(function(x){var li=document.createElement('li');li.textContent=x;$('a3tL').appendChild(li)});
-    $('a3tD').innerHTML=STEPS.map(function(_,k){return '<i'+(k===i?' class="a3on"':'')+'></i>'}).join('');
-    $('a3tB').style.setProperty('visibility',i?'visible':'hidden','important');$('a3tX').textContent=i===STEPS.length-1?'Empezar':'Siguiente';}
-  function close(){$('a3t').hidden=true;try{localStorage.setItem(KEY,'1')}catch(e){}}
-  function open(){i=0;draw();$('a3t').hidden=false;$('a3tX').focus()}
-  $('a3tX').addEventListener('click',function(){if(i===STEPS.length-1)close();else{i++;draw()}});
-  $('a3tB').addEventListener('click',function(){if(i){i--;draw()}});
-  $('a3tS').addEventListener('click',close);
-  document.addEventListener('keydown',function(e){if($('a3t').hidden)return;if(e.key==='Escape')close();if(e.key==='ArrowRight')$('a3tX').click();if(e.key==='ArrowLeft')$('a3tB').click()});
-  window.verRecorrido=open;
-  if(!seen()) (document.readyState==='loading'?document.addEventListener('DOMContentLoaded',function(){setTimeout(open,300)}):setTimeout(open,300));
-})();
 </script>
 </body>
 </html>
