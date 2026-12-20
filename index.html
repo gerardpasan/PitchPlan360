@@ -31,6 +31,20 @@ button{cursor:pointer}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.hi{display:inline-grid;place-items:center;width:18px;height:18px;min-height:0;padding:0;margin-left:3px;border-radius:50%;border:1px solid currentColor;background:transparent;color:var(--mut);font:italic 700 11px/1 Georgia,serif;cursor:pointer;vertical-align:middle;opacity:.8}
+.hi:hover,.hi:focus-visible{opacity:1;color:var(--acc,#1f6feb)}
+#hiPop{position:absolute;z-index:3000;background:#1f2933;color:#fff;border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#hiPop b{color:#ffd54a}
+details.hlp{margin:0 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px}
+details.hlp summary{cursor:pointer;padding:8px 12px;font-weight:600;color:var(--mut);list-style:none}
+details.hlp summary::before{content:"? ";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:6px;border-radius:50%;background:var(--mut);color:var(--bg);font-size:12px}
+details.hlp[open] summary{border-bottom:1px solid var(--line)}
+details.hlp .hlpb{padding:4px 14px 10px}
+details.hlp ul{margin:6px 0;padding-left:18px}details.hlp li{margin:3px 0}
+details.hlp .lbtn{margin:2px 0}
+body.ro #bImpEC,body.ro [data-ecbtn=imp]{display:none}
+</style>
 </head>
 <body>
 <!-- Aviso de datos de ejemplo / versión de pruebas (Appsis360) -->
@@ -110,7 +124,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    <span class="sep"></span></span>
    <button class="btn" id="bUndo" disabled title="Deshacer">↶<span class="lgT">&nbsp;Deshacer</span></button>
    <details class="more"><summary class="btn" title="Más opciones">☰<span class="lgT">&nbsp;Más</span></summary><div class="menu">
-    <button id="bImp">Cargar horario desde Excel</button>
+    <button id="bImp">Cargar horario desde Excel</button> <button id="bTplEC">Descargar plantilla de equipos y campos</button> <button id="bImpEC">Cargar equipos y campos desde Excel</button>
     <button id="bXls">Exportar a Excel</button>
     <hr>
     <button id="bOn">☁️ Online y equipo</button>
@@ -124,7 +138,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    </div></details>
    <input type="file" id="fl" accept="image/*" hidden>
    <input type="file" id="fbk" accept=".json,application/json" hidden>
-   <input type="file" id="fx" accept=".xls,.xlsx,.ods,.csv" hidden>
+   <input type="file" id="fx" accept=".xls,.xlsx,.ods,.csv" hidden> <input type="file" id="fxEC" accept=".xlsx,.xls,.ods" hidden>
   </div>
   <nav role="tablist">
    <button role="tab" data-tab="w" aria-selected="true"><i class="ti">📅</i>Horario</button>
@@ -357,6 +371,14 @@ table.t{border-collapse:collapse;width:100%;min-width:1180px;font-size:14px}
 
  <section id="tE" class="hide">
   <div class="h2b"><h2>Equipos</h2><span class="note">Cada fila es un equipo. Los días y franjas marcados en verde son los que el optimizador puede usar. Equipos con el mismo entrenador nunca coinciden a la misma hora.</span></div>
+<details class="hlp" id="hlpE"><summary>Cómo rellenar esta tabla</summary><div class="hlpb">
+<p>Cada fila es un equipo. Toca <b>i</b> junto a cada columna para ver qué significa.</p>
+<ul><li><b>Formato y Espacios:</b> F8 ocupa 1 espacio y F11 ocupa 2; usa ½ si dos equipos comparten espacio.</li>
+<li><b>Entrenos/sem y 2+1:</b> entrenos fijos por semana y, si marcas 2+1, un viernes cada dos semanas.</li>
+<li><b>Vestuarios:</b> cuántos necesita (S/V = sin vestuario). «Vestuario fijo» impide que la app se lo cambie.</li>
+<li><b>Entrenador:</b> los equipos con el mismo entrenador no coinciden a la misma hora.</li>
+<li><b>Días y Franjas:</b> cuándo puede entrenar cada equipo (en verde, disponible).</li></ul>
+<p><b>¿Muchos equipos?</b> Descarga la plantilla Excel, rellénala y cárgala: <button type="button" class="lbtn" data-ecbtn="tpl">⬇ Descargar plantilla</button> <button type="button" class="lbtn" data-ecbtn="imp">⬆ Cargar equipos y campos</button> · <a href="https://appsis360.com/apps/pitchplan360/manual/#referencia" target="_blank" rel="noopener">Referencia completa</a></p></div></details>
   <div class="tw scroll"><table class="t" id="teams"></table></div>
   <button class="addt" id="bAddT">+ Añadir equipo</button>
  </section>
@@ -374,6 +396,12 @@ table.t{border-collapse:collapse;width:100%;min-width:1180px;font-size:14px}
 </style>
  <section id="tC" class="hide">
   <div class="h2b"><h2>Campos y franjas</h2><span class="note">La capacidad se mide en espacios de F8: un equipo de F11 ocupa 2.</span></div>
+<details class="hlp" id="hlpC"><summary>Cómo rellenar campos y franjas</summary><div class="hlpb">
+<ul><li><b>Capacidad:</b> cuántos equipos de F8 caben a la vez en el campo (un F11 ocupa 2).</li>
+<li><b>Franjas horarias:</b> inicio y fin de cada franja, por ejemplo 16:00–17:20. El orden importa: la franja 1 de los equipos es la primera de cada campo.</li>
+<li><b>Celdas no disponibles:</b> toca una celda para marcar que ese día y franja el campo no se puede usar.</li>
+<li><b>Vestuarios:</b> total del club; un vestuario acoge a un F11 o a dos F8 a la vez.</li></ul>
+<p>También puedes cargar campos y equipos desde Excel: <button type="button" class="lbtn" data-ecbtn="tpl">⬇ Descargar plantilla</button> <button type="button" class="lbtn" data-ecbtn="imp">⬆ Cargar equipos y campos</button> · <a href="https://appsis360.com/apps/pitchplan360/manual/#referencia" target="_blank" rel="noopener">Referencia completa</a></p></div></details>
   <div class="cg" id="cfg"></div>
  </section>
 </main>
@@ -533,7 +561,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.6.1';
+const APPV='1.7.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -721,8 +749,8 @@ function renderEd(){
 function stCell(t,A){const s=A.tst[t.id];if(!s)return'';const tot=s.reg+(t.bi?'+'+s.ext:'');
  return s.miss?`<span class="ko">${tot} · falta${s.miss>1?'n':''} ${s.miss}</span>`:s.extra?`<span class="ko">${tot} · sobra ${s.extra}</span>`:`<span class="ok">${tot} ✓</span>`}
 function renderTeams(A){
- const SL=['16h','17h','18h','19h','21h'];
- $('#teams').innerHTML=`<thead><tr><th>Equipo</th><th>Categoría</th><th>Formato</th><th>Espacios</th><th>Entrenos/sem</th><th>2+1</th><th>Femenino</th><th>Vestuarios</th><th title="La aplicación no le cambiará el vestuario por su cuenta">Vestuario fijo</th><th>Entrenador</th><th>Días</th><th>Franjas</th><th>Asignados</th><th></th></tr></thead><tbody>${st.teams.map(t=>`<tr data-id="${esc(t.id)}">
+ const SL=[0,1,2,3,4].map(i=>{const s=(st.fields[0]&&st.fields[0].slots[i])||'';const m=s.match(/^(\d{1,2})[:.h](\d{2})/);return m?(m[2]==='00'?(+m[1])+'h':(+m[1])+':'+m[2]):'F'+(i+1)});
+ $('#teams').innerHTML=`<thead><tr><th>Equipo ${hi('name')}</th><th>Categoría ${hi('cat')}</th><th>Formato ${hi('fmt')}</th><th>Espacios ${hi('units')}</th><th>Entrenos/sem ${hi('per')}</th><th>2+1 ${hi('bi')}</th><th>Femenino ${hi('fem')}</th><th>Vestuarios ${hi('vest')}</th><th>Vestuario fijo ${hi('vfix')}</th><th>Entrenador ${hi('coach')}</th><th>Días ${hi('days')}</th><th>Franjas ${hi('slots')}</th><th>Asignados ${hi('asg')}</th><th></th></tr></thead><tbody>${st.teams.map(t=>`<tr data-id="${esc(t.id)}">
  <td><input type="text" data-k="name" value="${esc(t.name)}" aria-label="Nombre"></td>
  <td><select data-k="cat" aria-label="Categoría">${Object.keys(CATS).map(c=>`<option${c===t.cat?' selected':''}>${c}</option>`).join('')}</select></td>
  <td><select data-k="fmt" aria-label="Formato"><option${t.fmt==='F8'?' selected':''}>F8</option><option${t.fmt==='F11'?' selected':''}>F11</option></select></td>
@@ -734,7 +762,7 @@ function renderTeams(A){
  <td><input type="checkbox" data-k="vfix"${t.vfix?' checked':''} aria-label="Vestuario fijo"></td>
  <td><input type="text" data-k="coach" value="${esc(t.coach)}" placeholder="—" aria-label="Entrenador"></td>
  <td><div class="tg5">${DS.map((d,i)=>`<button data-tg="days" data-i="${i}" aria-pressed="${!!t.days[i]}" title="${DAYS[i]}">${d}</button>`).join('')}</div></td>
- <td><div class="tg5">${SL.map((d,i)=>`<button data-tg="slots" data-i="${i}" aria-pressed="${!!t.slots[i]}" title="Franja ${i+1}">${d}</button>`).join('')}</div></td>
+ <td><div class="tg5">${SL.map((d,i)=>`<button data-tg="slots" data-i="${i}" aria-pressed="${!!t.slots[i]}" title="Franja ${i+1}: ${esc(st.fields.map(F=>F.name+' '+(F.slots[i]||'—')).join(' · '))}">${d}</button>`).join('')}</div></td>
  <td class="sc">${stCell(t,A)}</td>
  <td><button class="del" data-del="1">Borrar</button></td></tr>`).join('')}</tbody>`;
 }
@@ -746,12 +774,12 @@ function refreshTeamStats(){const A=analyze();lastIss=A;
 function renderCfg(){
  $('#cfg').innerHTML=st.fields.map((F,fi)=>`<div class="panel" data-fi="${fi}"><h3>${esc(F.name)}</h3>
  <label>Nombre</label><input type="text" data-k="name" value="${esc(F.name)}">
- <label>Capacidad (espacios de F8 a la vez)</label><input type="number" data-k="cap" min="1" max="8" value="${F.cap}">
- <label>Franjas horarias</label>${F.slots.map((s,i)=>`<input type="text" data-k="slot" data-i="${i}" value="${esc(s)}" style="margin-bottom:4px" aria-label="Franja ${i+1}">`).join('')}
- <label>Celdas no disponibles (toca para bloquear)</label>
+ <label>Capacidad (espacios de F8 a la vez) ${hi('cap')}</label><input type="number" data-k="cap" min="1" max="8" value="${F.cap}">
+ <label>Franjas horarias ${hi('fslots')}</label>${F.slots.map((s,i)=>`<input type="text" data-k="slot" data-i="${i}" value="${esc(s)}" style="margin-bottom:4px" aria-label="Franja ${i+1}">`).join('')}
+ <label>Celdas no disponibles (toca para bloquear) ${hi('blk')}</label>
  <div class="scroll"><table class="bk"><tr><th></th>${DS.map(d=>`<th>${d}</th>`).join('')}</tr>${F.slots.map((s,i)=>`<tr><th>${esc(s)}</th>${DS.map((_,d)=>{const on=!!st.blocked[F.id+'-'+d+'-'+i];return `<td><button data-blk="${F.id}-${d}-${i}" aria-pressed="${on}">${on?'No':''}</button></td>`}).join('')}</tr>`).join('')}</table></div></div>`).join('')+
  `<div class="panel"><h3>Vestuarios y datos</h3>
- <label>Número de vestuarios</label><input type="number" id="nV" min="1" max="20" value="${st.nVest}">
+ <label>Número de vestuarios ${hi('nvest')}</label><input type="number" id="nV" min="1" max="20" value="${st.nVest}">
  <p class="note">Un vestuario acoge a un equipo de F11 o a dos de F8 a la vez.</p>
  <label>Copia de seguridad</label>
  <div class="rowb"><button class="lbtn" id="bJson">Copiar datos (JSON)</button><button class="lbtn" id="bImpJ">Importar datos pegados</button><button class="lbtn" id="bReset">Restaurar horario del Excel</button></div>
@@ -1479,6 +1507,168 @@ $('#fbk').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)re
  el.addEventListener('click',ev=>{const b=ev.target.closest('[data-r]');if(ev.target===el||b&&b.dataset.r==='no'){el.remove();return}if(b&&b.dataset.r==='ok'){snap();st=d;norm();reTM();selW=null;movW=null;save();applySkin();render();el.remove();toast('Copia restaurada.')}})});
 $('#bImp').addEventListener('click',()=>{$('.more').open=false;$('#fx').value='';$('#fx').click()});
 $('#fx').addEventListener('change',e=>{const f=e.target.files[0];if(f)readExcel(f)});
+
+/* ---------- plantilla Excel de equipos y campos (Appsis360) ---------- */
+const EC_SN={yes:['SI','SÍ','S','X','1','TRUE','VERDADERO','YES'],no:['','NO','N','0','FALSE','FALSO']};
+const ecYes=v=>{const t=nrm(v);if(EC_SN.yes.includes(t))return true;if(EC_SN.no.includes(t))return false;return null};
+const ecNum=v=>{const s=String(v==null?'':v).trim().replace(',','.');if(s==='')return null;const n=+s;return isFinite(n)?n:NaN};
+const ecCat=v=>{const t=nrm(v);return Object.keys(CATS).find(c=>nrm(c)===t)||null};
+function ecDays(v){const s=nrm(v);if(!s)return null;if(/^(TODOS|L\s*-\s*V)$/.test(s))return[1,1,1,1,1];const out=[0,0,0,0,0];
+ const map={L:0,LU:0,LUNES:0,M:1,MA:1,MARTES:1,X:2,MI:2,MIERCOLES:2,J:3,JU:3,JUEVES:3,V:4,VI:4,VIERNES:4};
+ for(const w of s.split(/[\s,;\/]+/).filter(Boolean)){if(!(w in map))return 'bad';out[map[w]]=1}return out}
+function ecSlots(v){const s=String(v==null?'':v).trim();if(!s)return null;if(/^todas$/i.test(s))return[1,1,1,1,1];const out=[0,0,0,0,0];
+ for(const p of s.split(/[\s,;]+/).filter(Boolean)){const m=p.match(/^(\d)(?:-(\d))?$/);if(!m)return 'bad';const a=+m[1],b=m[2]?+m[2]:a;if(a<1||b>5||a>b)return 'bad';for(let i=a;i<=b;i++)out[i-1]=1}return out}
+const ecDaysTxt=a=>DS.filter((_,i)=>a[i]).join(' ');
+const ecSlotsTxt=a=>a.map((x,i)=>x?i+1:0).filter(Boolean).join(' ');
+const ecBlkTxt=F=>{const r=[];for(let s=0;s<F.slots.length;s++)for(let d=0;d<5;d++)if(st.blocked[F.id+'-'+d+'-'+s])r.push(DS[d]+(s+1));return r.join(' ')};
+
+async function downloadECTemplate(){
+ const dl=await saver();try{await loadXLSX()}catch(e){toast('No se pudo cargar el generador de Excel.');return}
+ const wb=XLSX.utils.book_new();
+ const C=[['Campo','Capacidad (espacios F8)','Franja 1','Franja 2','Franja 3','Franja 4','Franja 5','No disponible']]
+  .concat(st.fields.map(F=>[F.name,F.cap,...[0,1,2,3,4].map(i=>F.slots[i]||''),ecBlkTxt(F)]));
+ const wsC=XLSX.utils.aoa_to_sheet(C);wsC['!cols']=[{wch:24},{wch:22},{wch:14},{wch:14},{wch:14},{wch:14},{wch:14},{wch:22}];XLSX.utils.book_append_sheet(wb,wsC,'Campos');
+ const E=[['Equipo','Categoría','Formato','Espacios','Entrenos/semana','2+1','Femenino','Vestuarios','Vestuario fijo','Entrenador','Días','Franjas']]
+  .concat(st.teams.map(t=>[t.name,t.cat,t.fmt,t.units,t.per,t.bi?'Sí':'No',t.fem?'Sí':'No',t.vest?t.vest:'S/V',t.vfix?'Sí':'No',t.coach||'',ecDaysTxt(t.days),ecSlotsTxt(t.slots)]));
+ const wsE=XLSX.utils.aoa_to_sheet(E);wsE['!cols']=[{wch:22},{wch:13},{wch:8},{wch:9},{wch:15},{wch:6},{wch:9},{wch:11},{wch:14},{wch:18},{wch:12},{wch:10}];XLSX.utils.book_append_sheet(wb,wsE,'Equipos');
+ const wsK=XLSX.utils.aoa_to_sheet([['Número de vestuarios',st.nVest],['','Un vestuario acoge a un equipo de F11 o a dos de F8 a la vez.']]);wsK['!cols']=[{wch:22},{wch:60}];XLSX.utils.book_append_sheet(wb,wsK,'Club');
+ const I=[['PitchPlan360 · Plantilla de equipos y campos'],[''],
+ ['Cómo usarla','Rellena o corrige las hojas Campos, Equipos y Club y cárgala en la app: menú ☰ → Cargar equipos y campos desde Excel. Antes de aplicar nada verás un resumen y los errores.'],
+ ['','No cambies los títulos de las columnas ni el nombre de las hojas. Cada fila es un campo o un equipo.'],[''],
+ ['HOJA CAMPOS',''],
+ ['Campo','Nombre del campo. Los campos se reconocen por su orden: la primera fila es el primer campo de la app.'],
+ ['Capacidad (espacios F8)','Cuántos equipos de F8 caben a la vez (de 1 a 8). Un equipo de F11 ocupa 2 espacios.'],
+ ['Franja 1 … Franja 5','Horario de cada franja, con inicio y fin: 16:00–17:20. Cada campo tiene siempre 5 franjas.'],
+ ['No disponible','Días y franjas en que no se puede usar el campo: letra del día y número de franja. Ej.: L5 X5 (lunes y miércoles, franja 5).'],[''],
+ ['HOJA EQUIPOS',''],
+ ['Equipo','Nombre del equipo. Es como lo reconoce la app (también al cargar horarios). Si ya existe, se actualiza; si no, se crea.'],
+ ['Categoría','Una de: '+Object.keys(CATS).join(', ')+'. Decide el color del equipo.'],
+ ['Formato','F8 o F11. Si lo dejas vacío: F11 en Infantil, Cadete y Juvenil y F8 en el resto.'],
+ ['Espacios','Cuánto campo ocupa, en espacios de F8: 1 en F8, 2 en F11, 0,5 si comparte espacio con otro equipo. Vacío = según el formato.'],
+ ['Entrenos/semana','Entrenos fijos por semana que la app intentará colocar (de 0 a 5).'],
+ ['2+1','Sí si, además, entrena un viernes cada dos semanas (semanas A y B alternas).'],
+ ['Femenino','Sí para mostrarlo con el color de los equipos femeninos.'],
+ ['Vestuarios','Cuántos vestuarios necesita: 1, 2 o S/V (sin vestuario).'],
+ ['Vestuario fijo','Sí si la app no debe cambiarle el vestuario por su cuenta.'],
+ ['Entrenador','Opcional. Los equipos con el mismo entrenador nunca coinciden en el mismo día y franja.'],
+ ['Días','Días en que puede entrenar: L M X J V (separados por espacios). Vacío = todos.'],
+ ['Franjas','Franjas en que puede entrenar, por número: 1 2 3 o 1-3. Vacío = todas. El número es el orden de la franja en cada campo.'],[''],
+ ['HOJA CLUB',''],['Número de vestuarios','Total de vestuarios del club (de 1 a 20).']];
+ const wsI=XLSX.utils.aoa_to_sheet(I);wsI['!cols']=[{wch:26},{wch:110}];XLSX.utils.book_append_sheet(wb,wsI,'Instrucciones');
+ const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+ try{await dl.save({filename:'PitchPlan360 plantilla equipos y campos.xlsx',data:new Uint8Array(buf)});toast('Plantilla descargada. Rellénala y cárgala desde el menú ☰.')}
+ catch(e){if(!e||e.code!=='declined')toast('No se pudo descargar la plantilla.')}
+}
+
+let ecData=null;
+function ecSheet(wb,name){const n=wb.SheetNames.find(x=>nrm(x)===nrm(name));return n?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}):null}
+function ecCol(head,names){const H=head.map(nrm);for(const n of names){const i=H.findIndex(h=>h.startsWith(nrm(n)));if(i>=0)return i}return -1}
+async function readECExcel(file){
+ try{await loadXLSX()}catch(e){toast('No se pudo cargar el lector de Excel.');return}
+ let wb;try{wb=XLSX.read(await file.arrayBuffer(),{type:'array'})}catch(e){toast('No he podido leer ese archivo.');return}
+ const err=[],R={file:file.name,fields:null,teams:[],nVest:null,err,del:false};
+ // Campos
+ const C=ecSheet(wb,'Campos');
+ if(C&&C.length>1){const h=C[0],iN=ecCol(h,['Campo']),iC=ecCol(h,['Capacidad']),iB=ecCol(h,['No disponible']),iS=[1,2,3,4,5].map(n=>ecCol(h,['Franja '+n]));
+  if(iN<0||iC<0||iS[0]<0)err.push('Hoja Campos: faltan columnas (Campo, Capacidad, Franja 1…).');
+  else{R.fields=[];C.slice(1).forEach((row,ri)=>{const name=String(row[iN]||'').trim();if(!name&&!row.some(v=>String(v).trim()))return;const L='Campos, fila '+(ri+2)+': ';
+   if(!name){err.push(L+'falta el nombre del campo.');return}
+   const cap=ecNum(row[iC]);if(!Number.isInteger(cap)||cap<1||cap>8)err.push(L+'la capacidad debe ser un número entero de 1 a 8.');
+   const slots=iS.filter(i=>i>=0).map(i=>String(row[i]||'').trim()).filter(Boolean);
+   if(slots.length!==5)err.push(L+'cada campo necesita sus 5 franjas (Franja 1 a Franja 5, ej. 16:00–17:20).');
+   slots.forEach((s,i)=>{if(parseStart(s)==null)err.push(L+'la franja '+(i+1)+' («'+s+'») no tiene una hora de inicio válida (ej. 16:00–17:20).')});
+   const blk=[];const bt=iB>=0?nrm(row[iB]):'';if(bt)for(const w of bt.split(/[\s,;]+/).filter(Boolean)){const m=w.match(/^([LMXJV])(\d)$/);if(!m||+m[2]<1||+m[2]>slots.length)err.push(L+'«'+w+'» en No disponible no es válido (usa letra del día y número de franja, ej. L5).');else blk.push(DS.indexOf(m[1])+'-'+(+m[2]-1))}
+   R.fields.push({name,cap,slots,blk})});
+   if(!R.fields.length){err.push('Hoja Campos: no hay ningún campo.');R.fields=null}}}
+ // Club
+ const K=ecSheet(wb,'Club');if(K){const r=K.find(x=>nrm(x[0]).startsWith('NUMERO DE VESTUARIOS'));if(r){const n=ecNum(r[1]);if(!Number.isInteger(n)||n<1||n>20)err.push('Hoja Club: el número de vestuarios debe ser de 1 a 20.');else R.nVest=n}}
+ // Equipos
+ const E=ecSheet(wb,'Equipos');
+ if(E&&E.length>1){const h=E[0],c={n:ecCol(h,['Equipo']),cat:ecCol(h,['Categoria']),fmt:ecCol(h,['Formato']),u:ecCol(h,['Espacios']),per:ecCol(h,['Entrenos']),bi:ecCol(h,['2+1','2 + 1']),fem:ecCol(h,['Femenino']),v:ecCol(h,['Vestuarios']),vf:ecCol(h,['Vestuario fijo']),co:ecCol(h,['Entrenador']),d:ecCol(h,['Dias']),s:ecCol(h,['Franjas'])};
+  if(c.n<0||c.cat<0||c.per<0)err.push('Hoja Equipos: faltan columnas (Equipo, Categoría, Entrenos/semana…).');
+  else{const seen={};E.slice(1).forEach((row,ri)=>{const g=k=>c[k]>=0?row[c[k]]:'';const name=String(g('n')||'').trim();if(!name&&!row.some(v=>String(v).trim()))return;const L='Equipos, fila '+(ri+2)+(name?' ('+name+')':'')+': ';
+   if(!name){err.push(L+'falta el nombre del equipo.');return}
+   const key=canon(name);if(seen[key]){err.push(L+'el equipo está repetido (también en la fila '+seen[key]+').');return}seen[key]=ri+2;
+   const cat=ecCat(g('cat'));if(!cat){err.push(L+'categoría «'+String(g('cat')).trim()+'» no válida. Usa: '+Object.keys(CATS).join(', ')+'.');return}
+   let fmt=nrm(g('fmt'));if(!fmt)fmt=F11C.includes(cat)?'F11':'F8';if(fmt!=='F8'&&fmt!=='F11'){err.push(L+'el formato debe ser F8 o F11.');return}
+   let u=ecNum(g('u'));if(u==null)u=fmt==='F11'?2:1;if(isNaN(u)||u<.5||u>4||Math.round(u*2)!==u*2){err.push(L+'los espacios deben ir de 0,5 a 4, en saltos de 0,5.');return}
+   const per=ecNum(g('per'));if(!Number.isInteger(per)||per<0||per>5){err.push(L+'los entrenos por semana deben ser un número de 0 a 5.');return}
+   const yn={};for(const k of ['bi','fem','vf']){const y=ecYes(g(k));if(y==null){err.push(L+'en «'+{bi:'2+1',fem:'Femenino',vf:'Vestuario fijo'}[k]+'» pon Sí o No.');return}yn[k]=y}
+   const vt=nrm(g('v'));let vest;if(vt===''||vt==='1')vest=1;else if(vt==='2')vest=2;else if(vt==='0'||/^S ?\/ ?V$|^SV$/.test(vt))vest=0;else{err.push(L+'en «Vestuarios» pon 1, 2 o S/V.');return}
+   const days=ecDays(g('d'));if(days==='bad'){err.push(L+'en «Días» usa las letras L M X J V.');return}
+   const slots=ecSlots(g('s'));if(slots==='bad'){err.push(L+'en «Franjas» usa números del 1 al 5 (ej. 1 2 3 o 1-3).');return}
+   R.teams.push({name,cat,fmt,units:u,per,bi:yn.bi,fem:yn.fem,vest,vfix:yn.vf,coach:String(g('co')||'').trim(),days:days||[1,1,1,1,1],slots:slots||[1,1,1,1,1]})})}}
+ if(!R.fields&&!R.teams.length&&R.nVest==null&&!err.length){toast('No he encontrado las hojas Campos, Equipos o Club. Descarga la plantilla desde el menú ☰.');return}
+ // Comparación con lo que hay
+ reTM();const ex=new Map(st.teams.map(t=>[canon(t.name),t]));
+ R.tNew=R.teams.filter(t=>!ex.has(canon(t.name))).length;R.tUpd=R.teams.length-R.tNew;
+ const inFile=new Set(R.teams.map(t=>canon(t.name)));R.missing=R.teams.length?st.teams.filter(t=>!inFile.has(canon(t.name))):[];
+ if(R.fields){if(R.fields.length<st.fields.length)err.push('Hoja Campos: hay '+R.fields.length+' campo(s) y la app tiene '+st.fields.length+'. Desde la plantilla se pueden cambiar o añadir campos, pero no quitarlos.');
+  R.fields.forEach((F,i)=>{const old=st.fields[i];if(!old)return;const maxS=Math.max(-1,...st.ses.filter(x=>x.f===old.id).map(x=>x.s));if(F.slots.length<=maxS)err.push('Campos, fila '+(i+2)+': hay entrenos en la franja '+(maxS+1)+' de «'+old.name+'»; no se pueden quitar franjas que se están usando.')})}
+ ecData=R;renderEC()}
+function renderEC(){let e=$('#dlgEC');if(!ecData){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='dlgEC';e.className='dlg';document.body.appendChild(e)}
+ const R=ecData,bad=R.err.length;
+ e.innerHTML=`<div role="dialog" aria-label="Cargar equipos y campos"><h3>Cargar equipos y campos</h3><p class="note">${esc(R.file)}</p>
+ ${bad?`<div class="hint"><b>Hay ${bad} error${bad>1?'es':''}.</b> Corrígelos en el Excel y vuelve a cargarlo. No se ha cambiado nada.<ul style="margin:6px 0 0;padding-left:18px">${R.err.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}${bad>12?`<li>…y ${bad-12} más.</li>`:''}</ul></div>`:''}
+ <ul style="font-size:15px;line-height:1.6;padding-left:18px">
+ ${R.teams.length?`<li><b>${R.teams.length}</b> equipos: ${R.tNew} nuevo${R.tNew===1?'':'s'} y ${R.tUpd} actualizado${R.tUpd===1?'':'s'}.</li>`:''}
+ ${R.fields?`<li><b>${R.fields.length}</b> campo(s): ${R.fields.map(F=>esc(F.name)+' ('+F.slots.length+' franjas, capacidad '+F.cap+')').join(', ')}.</li>`:''}
+ ${R.nVest!=null?`<li>Vestuarios del club: <b>${R.nVest}</b>.</li>`:''}</ul>
+ ${R.missing.length&&!bad?`<label class="opt"><input type="checkbox" id="ecDel"${R.del?' checked':''}><span><b>Borrar ${R.missing.length} equipo(s) que no están en el Excel</b><br><span class="note">${esc(R.missing.slice(0,8).map(t=>t.name).join(', '))}${R.missing.length>8?'…':''}. Se borran también sus entrenos. Si no lo marcas, se quedan como están.</span></span></label>`:''}
+ <div class="eb" style="margin-top:14px">${bad?'':'<button class="p" data-ec="go">Aplicar</button>'}<button data-ec="no">${bad?'Cerrar':'Cancelar'}</button></div>
+ ${bad?'':'<p class="note">Los entrenos que ya tienes en el horario se mantienen. Después puedes usar «Completar pendientes» u «Optimizar», y deshacer si no te convence.</p>'}</div>`}
+function applyEC(){const R=ecData;if(!R||R.err.length)return;snap();
+ if(R.fields)R.fields.forEach((F,i)=>{let f=st.fields[i];if(!f){f={id:'F'+Date.now().toString(36)+i,name:F.name,cap:F.cap,slots:[]};st.fields.push(f)}
+  f.name=F.name;f.cap=F.cap;f.slots=F.slots.slice();for(const k of Object.keys(st.blocked))if(k.startsWith(f.id+'-'))delete st.blocked[k];F.blk.forEach(b=>st.blocked[f.id+'-'+b]=1)});
+ if(R.nVest!=null)st.nVest=R.nVest;
+ const ex=new Map(st.teams.map(t=>[canon(t.name),t]));
+ R.teams.forEach(n=>{const t=ex.get(canon(n.name));if(t)Object.assign(t,n);else st.teams.push(Object.assign(mk('T'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n.name,n.cat,n.per),n))});
+ if(R.del&&R.missing.length){const ids=new Set(R.missing.map(t=>t.id));st.teams=st.teams.filter(t=>!ids.has(t.id));st.ses=st.ses.filter(x=>!ids.has(x.t))}
+ delete st.demo;ecData=null;renderEC();reTM();commit();try{setTab('e')}catch(_){}
+ toast('Equipos y campos cargados. Puedes deshacerlo con ↶.')}
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-ec]');if(!b)return;if(b.dataset.ec==='no'){ecData=null;renderEC()}else applyEC()});
+document.body.addEventListener('change',e=>{if(e.target.id==='ecDel'&&ecData)ecData.del=e.target.checked});
+const ecRO=()=>typeof isRO==='function'&&isRO();
+$('#bTplEC').addEventListener('click',()=>{$('.more').open=false;downloadECTemplate()});
+$('#bImpEC').addEventListener('click',()=>{$('.more').open=false;if(ecRO()){toast('Tienes acceso de solo lectura.');return}$('#fxEC').value='';$('#fxEC').click()});
+$('#fxEC').addEventListener('change',e=>{const f=e.target.files[0];if(f)readECExcel(f)});
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-ecbtn]');if(!b)return;if(b.dataset.ecbtn==='tpl')$('#bTplEC').click();else $('#bImpEC').click()});
+
+
+/* ---------- ayudas ⓘ (Appsis360) ---------- */
+const HELP={
+ name:['Equipo','Nombre del equipo. Así lo reconoce la app al cargar horarios desde Excel.'],
+ cat:['Categoría','Decide el color del equipo en el horario.'],
+ fmt:['Formato','F8 o F11. Al cambiarlo se ajustan los espacios: F8 ocupa 1 y F11 ocupa 2.'],
+ units:['Espacios','Cuánto campo ocupa, en espacios de F8: 1 en F8, 2 en F11, ½ si comparte el espacio con otro equipo.'],
+ per:['Entrenos/semana','Entrenos fijos por semana que la app intentará colocar (de 0 a 5).'],
+ bi:['2+1','Marcado: además de sus entrenos fijos, entrena un viernes cada dos semanas (semanas A y B alternas).'],
+ fem:['Femenino','Lo muestra con el color de los equipos femeninos.'],
+ vest:['Vestuarios','Cuántos vestuarios necesita. S/V = sin vestuario.'],
+ vfix:['Vestuario fijo','Marcado: la app no le cambiará el vestuario por su cuenta.'],
+ coach:['Entrenador','Opcional. Los equipos con el mismo entrenador nunca coinciden el mismo día y franja.'],
+ days:['Días','Días en que puede entrenar. En verde, los que la app puede usar.'],
+ slots:['Franjas','Franjas en que puede entrenar, por orden (1.ª, 2.ª…). Cada campo tiene sus horas; mantén el dedo o el ratón sobre un botón para verlas.'],
+ asg:['Asignados','Entrenos colocados en el horario tipo frente a los que necesita.'],
+ cap:['Capacidad','Cuántos equipos de F8 caben a la vez en el campo. Un equipo de F11 ocupa 2.'],
+ fslots:['Franjas horarias','Inicio y fin de cada franja (ej. 16:00–17:20). También sirven para reconocer las horas al cargar un horario desde Excel.'],
+ blk:['Celdas no disponibles','Toca una celda para marcar que el campo no se puede usar ese día y franja.'],
+ nvest:['Número de vestuarios','Total de vestuarios del club. Un vestuario acoge a un equipo de F11 o a dos de F8 a la vez.']};
+function hi(k){return `<button type="button" class="hi" data-hi="${k}" aria-label="Qué es ${esc(HELP[k][0])}">i</button>`}
+function hiClose(){const p=document.getElementById('hiPop');if(p)p.remove()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hi]');
+ if(!b){if(!e.target.closest('#hiPop'))hiClose();return}
+ e.preventDefault();e.stopPropagation();const open=document.getElementById('hiPop');if(open&&open.dataset.k===b.dataset.hi){hiClose();return}hiClose();
+ const [t,x]=HELP[b.dataset.hi]||['',''];const p=document.createElement('div');p.id='hiPop';p.dataset.k=b.dataset.hi;p.setAttribute('role','tooltip');
+ p.innerHTML=`<b>${esc(t)}</b><br>${esc(x)}`;document.body.appendChild(p);
+ const r=b.getBoundingClientRect(),w=Math.min(280,window.innerWidth-16);p.style.width=w+'px';
+ let l=r.left+r.width/2-w/2;l=Math.max(8,Math.min(l,window.innerWidth-w-8));p.style.left=(l+window.scrollX)+'px';
+ const below=r.bottom+8+p.offsetHeight<window.innerHeight;p.style.top=((below?r.bottom+8:r.top-8-p.offsetHeight)+window.scrollY)+'px'},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hiClose()});
+window.addEventListener('scroll',hiClose,{passive:true});
+document.querySelectorAll('details.hlp').forEach(d=>{const k='pp-help-'+d.id;try{if(localStorage.getItem(k)==='1')d.open=true}catch(_){}
+ d.addEventListener('toggle',()=>{try{localStorage.setItem(k,d.open?'1':'0')}catch(_){}})});
+
 document.addEventListener('click',e=>{const m=$('.more');if(m&&m.open&&!m.contains(e.target))m.open=false});
 /* ---------- tema, escudo, hoja inferior y vista móvil ---------- */
 function isM(){return matchMedia('(max-width:760px)').matches}
