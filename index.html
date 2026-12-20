@@ -518,6 +518,9 @@ table.g{border-spacing:3px}
 .mshp .mx{min-height:46px;border:0;background:#EEF2F6;border-radius:12px;font-weight:700;font-size:15px;margin-top:4px}
 .wact:not(.mw){flex-wrap:wrap}
 body.ro [data-mm=inc]{display:none}.ifm .hide{display:none!important}
+/* ===== Diálogos de semana ===== */
+#dlgWk .wkl{display:grid;gap:6px;max-height:44vh;overflow:auto;margin:8px 0}
+.wact button:disabled{opacity:.45;cursor:not-allowed}
 /* ===== Online ===== */
 #onl{font-weight:600}#onl.on{color:#9FE0B5}#onl.off{color:#FFB4A2}
 .okl{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.okl li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
@@ -561,7 +564,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.7.0';
+const APPV='1.8.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1197,7 +1200,8 @@ wg.addEventListener('drop',e=>{if(isClosed()||document.body.classList.contains('
 $('#wkbar').addEventListener('change',e=>{if(e.target.id==='wTeam'){focusT=e.target.value;try{localStorage.setItem('pp-team',focusT)}catch(_){};render();if(focusT)toast('Mostrando '+TM[focusT].name+'. PDF y WhatsApp enviarán solo su plan.')}});
 $('#wkbar').addEventListener('click',e=>{const b=e.target.closest('[data-w]');
  if(b){const n=+b.dataset.w;wk=n?dkey(addD(dparse(wk),7*n)):dkey(monOf(new Date()));selW=null;movW=null;wUnsel.clear();render();return}
- if(e.target.closest('[data-reset]')){resetOpen=true;render();if(isM())openSheet('wdlg','Volver al horario tipo');else $('#wdlg').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+ if(e.target.closest('[data-reset]')){weekDlg('reset');return}
+ if(e.target.closest('[data-copyw]')){weekDlg('copy');return}
  if(e.target.closest('[data-closew]')){closeWeek();return}
  if(e.target.closest('[data-reopen]')){reopenWeek();return}
  const sh=e.target.closest('[data-sh]');if(sh){const id=sh.dataset.sh;openSheet(id,{wchg:'Esta semana',wnote:'Notas de la semana',winc:'Incidencias'}[id]);if(id==='winc'){incType=null;render()}return}
@@ -1429,6 +1433,28 @@ function renderReset(W){const e=$('#wdlg');if(!resetOpen){e.classList.add('hide'
 function doReset(all){snap();delete st.wov[wk];if(st.wextra)delete st.wextra[wk];if(st.wkeep)delete st.wkeep[wk];
  if(all){const W=computeWeek(wk);st.inc=st.inc.filter(i=>!(incWeek(i,W)&&(i.type==='match'||(i.from>=W.dates[0]&&(i.to||i.from)<=W.dates[4]))))}
  resetOpen=false;selW=null;wUnsel.clear();save();render();toast('La semana vuelve al horario tipo. Puedes deshacerlo.')}
+/* ---------- volver al horario tipo / copiar de otra semana ---------- */
+function wkChanges(k){const o=st.wov[k]||{},ex=((st.wextra||{})[k]||[]).length,mv=Object.values(o).filter(v=>!v.x).length,cn=Object.values(o).filter(v=>v.x).length;return{mv,cn,ex,n:mv+cn+ex}}
+function wkAdd(k,n){const d=dparse(k);d.setDate(d.getDate()+7*n);return dkey(d)}
+function weekDlg(kind){let e=document.createElement('div');e.className='dlg';e.id='dlgWk';const W=computeWeek(wk),cur=wkChanges(wk);
+ const nInc=st.inc.filter(i=>incWeek(i,W)).length;
+ if(kind==='reset'){e.innerHTML=`<div role="dialog" aria-label="Volver al horario tipo"><h3>↩ Volver al horario tipo</h3><p>La <b>${esc(weekRange(wk).toLowerCase())}</b> quedará exactamente como el horario tipo de la temporada.</p>
+  <div class="impl"><div class="ih">Qué se quita</div><ul>${cur.mv?`<li><span>🔄</span><span>${cur.mv} equipo${cur.mv>1?'s':''} movido${cur.mv>1?'s':''} vuelve${cur.mv>1?'n':''} a su hora</span></li>`:''}${cur.cn?`<li><span>✅</span><span>${cur.cn} entreno${cur.cn>1?'s':''} cancelado${cur.cn>1?'s':''} se recupera${cur.cn>1?'n':''}</span></li>`:''}${cur.ex?`<li><span>➖</span><span>${cur.ex} entreno${cur.ex>1?'s':''} extra se quita${cur.ex>1?'n':''}</span></li>`:''}${!cur.n?'<li><span>ℹ️</span><span>No hay cambios hechos a mano.</span></li>':''}</ul></div>
+  ${nInc?`<label class="ck"><input type="checkbox" id="rsAll"> Quitar también los partidos y festivos de esta semana (${nInc})</label><p class="note">Si los dejas, los equipos afectados volverán a tener una propuesta para decidir.</p>`:''}
+  <div class="eb"><button class="p" data-wk="reset">Volver al horario tipo</button><button data-wk="no">Cancelar</button></div><p class="note">Se puede deshacer.</p></div>`}
+ else{const keys=new Set([wkAdd(wk,-1),wkAdd(wk,1),...Object.keys(st.wov||{}),...Object.keys(st.wextra||{})]);keys.delete(wk);
+  const L=[...keys].filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)).sort().map(k=>({k,c:wkChanges(k)}));
+  e.innerHTML=`<div role="dialog" aria-label="Copiar de otra semana"><h3>⧉ Copiar de otra semana</h3><p>Copia en la <b>${esc(weekRange(wk).toLowerCase())}</b> los cambios hechos en otra semana (equipos movidos, entrenos cancelados y extras). Los partidos y festivos no se copian: van por fecha.</p>
+  <div class="wkl">${L.map(x=>`<label class="opt"><input type="radio" name="wkSrc" value="${x.k}"${x.k===wkAdd(wk,-1)?' checked':''}><span><b>${esc(weekRange(x.k))}</b>${x.k===wkAdd(wk,-1)?' · semana anterior':x.k===wkAdd(wk,1)?' · semana siguiente':''}<br><span class="note">${x.c.n?[x.c.mv?x.c.mv+' movido'+(x.c.mv>1?'s':''):'',x.c.cn?x.c.cn+' cancelado'+(x.c.cn>1?'s':''):'',x.c.ex?x.c.ex+' extra':''].filter(Boolean).join(' · '):'Igual que el horario tipo'}</span></span></label>`).join('')}</div>
+  ${cur.n?`<div class="pbox">Esta semana ya tiene ${cur.n} cambio${cur.n>1?'s':''}: se sustituirán por los de la semana que elijas.</div>`:''}
+  <div class="eb"><button class="p" data-wk="copy">Copiar</button><button data-wk="no">Cancelar</button></div><p class="note">Se puede deshacer.</p></div>`}
+ document.body.appendChild(e);
+ e.addEventListener('click',ev=>{const b=ev.target.closest('[data-wk]');if(ev.target===e||b&&b.dataset.wk==='no'){e.remove();return}if(!b)return;
+  if(b.dataset.wk==='reset'){const all=!!(e.querySelector('#rsAll')||{}).checked;e.remove();doReset(all);return}
+  if(b.dataset.wk==='copy'){const r=e.querySelector('input[name=wkSrc]:checked');if(!r){toast('Elige una semana.');return}const src=r.value,c=wkChanges(src);snap();
+   const cp=o=>JSON.parse(JSON.stringify(o));if(st.wov[src]&&Object.keys(st.wov[src]).length)st.wov[wk]=cp(st.wov[src]);else delete st.wov[wk];
+   st.wextra=st.wextra||{};if((st.wextra[src]||[]).length)st.wextra[wk]=cp(st.wextra[src]).map(x=>Object.assign(x,{id:'x'+Math.random().toString(36).slice(2,9)}));else delete st.wextra[wk];
+   if(st.wkeep)delete st.wkeep[wk];selW=null;e.remove();save();render();toast(c.n?(c.n>1?'Copiados '+c.n+' cambios':'Copiado 1 cambio')+' de la '+weekRange(src).toLowerCase()+'. Puedes deshacerlo.':'Esta semana queda como la '+weekRange(src).toLowerCase()+' (igual que el horario tipo).')}})}
 /* ---------- cargar desde Excel ---------- */
 const nrm=v=>String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
 const DAYN=['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES'];
@@ -1686,14 +1712,14 @@ function weekActions(W){if(isClosed())return `<div class="wact"><select id="wTea
  chg=W.items.filter(i=>i.st!=='base'&&i.st!=='fest'||i.st==='fest'&&i.fe).length,inc=st.inc.filter(i=>incWeek(i,W)).length,nt=((st.wnotes||{})[wk]||'').trim();
  const tsel=`<select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`;
  const full=`${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
- <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}${hasWeekChanges()?'<button data-reset="1">Volver al horario tipo</button>':''}${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}`;
+ <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}`;
  if(isM())return `<div class="wact mw">${tsel}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div><div class="wh" hidden>${full}</div></div>`;
  return `<div class="wact">${tsel}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
- <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}${hasWeekChanges()?'<button data-reset="1">Volver al horario tipo</button>':''}${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}</div>`}
+ <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}</div>`}
 function mmOpen(k){const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept).length,und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length,inc=st.inc.filter(i=>incWeek(i,W)).length;
  const it=(go,ic,t,sub)=>`<button data-go='${go}'><span class="mi">${ic}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
  let h='';if(k==='inc')h=`<h3>Añadir incidencia</h3>`+it('[data-inc="match"]','🏆','Partido o campo ocupado','Bloquea franjas y propone hueco a los afectados')+it('[data-inc="fest"]','🎉','Festivo o día sin entrenos','Un día o varios')+it('[data-inc="off"]','🚫','Un equipo no entrena','Elige equipo, día y motivo')+(inc?it('[data-sh="winc"]','📋','Ver incidencias de esta semana',inc+' añadida'+(inc>1?'s':'')):'');
- else h=`<h3>Esta semana</h3>`+it('[data-sh="wchg"]','📋','Cambios y pendientes',(CF+und?CF+und+' por revisar':'Nada por revisar'))+(!isRO()&&hasWeekChanges()?it('[data-reset="1"]','↩️','Volver al horario tipo','Quita los cambios de esta semana'):'')+(!isRO()?(CF+und?`<p class="note">Podrás cerrar la semana cuando no quede nada por revisar.</p>`:it('[data-closew="1"]','✅','Cerrar semana','Queda como definitiva (se puede reabrir)')):'');
+ else h=`<h3>Esta semana</h3>`+it('[data-sh="wchg"]','📋','Cambios y pendientes',(CF+und?CF+und+' por revisar':'Nada por revisar'))+(!isRO()?(hasWeekChanges()?it('[data-reset="1"]','↩️','Volver al horario tipo','Quita los cambios de esta semana'):`<p class="note">Esta semana ya es igual que el horario tipo.</p>`)+it('[data-copyw="1"]','⧉','Copiar de otra semana','Repite los cambios de otra semana en esta'):'')+(!isRO()?(CF+und?`<p class="note">Podrás cerrar la semana cuando no quede nada por revisar.</p>`:it('[data-closew="1"]','✅','Cerrar semana','Queda como definitiva (se puede reabrir)')):'');
  const el=document.createElement('div');el.className='msh';el.innerHTML=`<div class="mshp" role="dialog">${h}<button class="mx" data-x="1">Cancelar</button></div>`;document.body.appendChild(el);
  el.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-x]');if(e.target!==el&&!b)return;el.remove();if(b&&b.dataset.go){const t=document.querySelector('.wact .wh '+b.dataset.go);if(t)t.click()}})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(b)mmOpen(b.dataset.mm)});
