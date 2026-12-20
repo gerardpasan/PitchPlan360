@@ -519,6 +519,9 @@ table.g{border-spacing:3px}
 .wact:not(.mw){flex-wrap:wrap}
 body.ro [data-mm=inc]{display:none}.ifm .hide{display:none!important}
 /* ===== Diálogos de semana ===== */
+.wact.mw .wtip{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#FFF1E3;border:1px solid #F2C9A0;border-radius:10px;padding:4px 4px 4px 10px;font-size:13px;color:#8A4A12;font-weight:600}
+.wact.mw .wtip.ok{background:#EEF4FB;border-color:var(--line);color:var(--mut)}
+.wact.mw .wtip button{min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap;flex:none;background:var(--card)}
 #dlgWk .wkl{display:grid;gap:6px;max-height:44vh;overflow:auto;margin:8px 0}
 .wact button:disabled{opacity:.45;cursor:not-allowed}
 /* ===== Online ===== */
@@ -564,7 +567,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.8.0';
+const APPV='1.8.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1713,7 +1716,7 @@ function weekActions(W){if(isClosed())return `<div class="wact"><select id="wTea
  const tsel=`<select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`;
  const full=`${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}`;
- if(isM())return `<div class="wact mw">${tsel}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div><div class="wh" hidden>${full}</div></div>`;
+ if(isM())return `<div class="wact mw">${tsel}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''} respecto al horario tipo</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:`<div class="wtip ok"><span>✓ Igual que el horario tipo</span><button data-copyw="1">⧉ Copiar de otra semana</button></div>`})():''}<div class="wh" hidden>${full}</div></div>`;
  return `<div class="wact">${tsel}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}</div>`}
 function mmOpen(k){const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept).length,und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length,inc=st.inc.filter(i=>incWeek(i,W)).length;
