@@ -33,6 +33,29 @@ button{cursor:pointer}
 </style>
 </head>
 <body>
+<!-- Aviso de datos de ejemplo / versión de pruebas (Appsis360) -->
+<style>
+#a3av{all:initial;position:relative;z-index:1;display:block;box-sizing:border-box;width:100%;background:#FFF4D6;border-bottom:2px solid #F0B429;color:#3D2E00;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#a3av[hidden]{display:none!important}
+#a3av .a3avin{display:flex;gap:12px;align-items:flex-start;max-width:1100px;margin:0 auto;padding:10px 14px;box-sizing:border-box}
+#a3av .a3avic{font-size:20px;line-height:1.2;flex:none}
+#a3av .a3avtx{flex:1;min-width:0}
+#a3av .a3avtx b{font-weight:700}
+#a3av .a3avtx a{color:#7A4B00;text-decoration:underline;font-weight:600}
+#a3av #a3avOk{all:unset;flex:none;cursor:pointer;background:#3D2E00;color:#FFF4D6;font:700 13px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:7px 12px;border-radius:8px;white-space:nowrap}
+</style>
+<div id="a3av" role="note" hidden><div class="a3avin"><span class="a3avic" aria-hidden="true">🧪</span><div class="a3avtx"><b>Datos de ejemplo.</b> El club, los equipos y los horarios que ves son <b>ficticios</b>: una simulación para que puedas empezar a probar la app. Cámbialos por los de tu club en <i>Campos y franjas</i> y <i>Equipos</i>, o importa tus datos. <a href="https://appsis360.com/apps/pitchplan360/manual/#configurar" target="_blank" rel="noopener">Cómo empezar con tu club</a></div><button type="button" id="a3avOk">Entendido</button></div></div>
+<script>
+(function(){
+  var KEY='pitchplan360_aviso_demo_v1', el=document.getElementById('a3av');
+  function ok(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
+  function show(){ if(!ok() && ((window.ppEsDemo&&window.ppEsDemo()))) el.hidden=false; }
+  document.getElementById('a3avOk').addEventListener('click',function(){el.hidden=true;try{localStorage.setItem(KEY,'1')}catch(e){}});
+  window.verAvisoDatos=function(){el.hidden=false;};
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',show); else show();
+})();
+</script>
+
 
 <style>
 header{background:var(--hd);color:var(--hdInk);border-bottom:4px solid var(--acc);padding:18px 16px 0;position:relative;overflow:visible;z-index:20}
@@ -544,14 +567,14 @@ const SEED=['G L 0 JA 1','G L 0 JB 2','G M 0 JB 1','G X 0 JA 1','G J 0 JA 1','G 
 'P L 2 ID 4','P M 2 BA 4','P X 2 AFE 6','P X 2 AD 5','P J 2 AFE 6','P J 2 AE 5','P V 2 AB 4','P V 2 AF 4',
 'P M 3 CA 5-6','P X 3 CD 4','P J 3 IF 7-8','P V 3 CF 5-6'];
 function seedSes(){return SEED.map(r=>{const[f,d,s,t,v,fl='']=r.split(' ');return{id:uid(),t,f,d:DS.indexOf(d),s:+s,v:v==='-'?[]:v.split('-').map(Number),w:fl.includes('A')?'A':null,exc:fl.includes('x'),lock:false,u:fl.includes('h')?.5:null}})}
-function seed(){return{v:1,nVest:8,blocked:{'P-0-4':1,'P-2-4':1},
+function seed(){return{v:1,demo:1,nVest:8,blocked:{'P-0-4':1,'P-2-4':1},
  fields:[{id:'G',name:'Campo césped',cap:4,slots:['16:00–17:20','17:20–18:35','18:35–19:50','19:50–21:05','21:05–22:20']},
  {id:'P',name:'Campo césped pequeño',cap:2,slots:['16:00–17:15','17:15–18:30','18:30–19:45','19:45–21:15','21:15–22:30']}],
  teams:seedTeams(),ses:seedSes()}}
 
 let st=null,TM={},hist=[],sel=null,adding=null,moving=null,tab='w',pendMove=null,focusT='',edited=false,db=null,dbOk=false,saveT=0,lastIss=null;
 try{const j=localStorage.getItem(KEY);if(j)st=JSON.parse(j)}catch(e){}
-if(!st||!st.teams)st=seed();
+if(!st||!st.teams)st=seed(); window.ppEsDemo=()=>!!(st&&st.demo);
 const pad=n=>String(n).padStart(2,'0');
 const dkey=t=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
 const dparse=x=>{const[y,m,d]=x.split('-').map(Number);return new Date(y,m-1,d)};
