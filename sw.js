@@ -1,6 +1,6 @@
 // PitchPlan360 – funcionamiento sin conexión
 // Cambia VERSION cada vez que subas una versión nueva de la app.
-const VERSION = 'pitchplan360-v1797874060';
+const VERSION = 'pitchplan360-v1797874479';
 const SHELL = [
   './',
   './index.html',

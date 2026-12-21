@@ -585,6 +585,9 @@ header nav{grid-area:nav!important;margin-top:4px!important}
 /* ===== Vista de prueba ===== */
 .pvbn{position:sticky;top:0;z-index:80;background:#1E1A00;color:#FFC400;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
 /* ===== Peticiones ===== */
+body.online #a3av{display:none!important}
+.rqpref{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;display:grid;gap:2px}.rqpref .note{font-size:12px}
+.rqf{margin:8px 0}.okl li.rq-accepted{border-left:4px solid #3D9A62}.okl li.rq-rejected{border-left:4px solid var(--bad)}.okl li.rq-pending{border-left:4px solid #E4893A}.okl li.rq-withdrawn{opacity:.6}
 .rqb{display:flex;align-items:center;gap:4px;border:0;background:#FFC400;color:#1E1A00;border-radius:12px;padding:0 12px;min-height:38px;font-weight:700;cursor:pointer;flex:none;animation:popin .2s}
 .rqb b{background:#1E1A00;color:#FFC400;border-radius:9px;padding:0 6px;font-size:12px}
 .rqgo{border:2px solid var(--pri)!important;color:var(--pri)!important;font-weight:700!important;background:var(--card)!important}
@@ -642,7 +645,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.10.3';
+const APPV='1.11.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1261,8 +1264,8 @@ function placePop(){const e=$('#wed');if(isM()){e.classList.remove('pop');return
 let ppRaf=0;addEventListener('scroll',()=>{if(!selW||isM())return;cancelAnimationFrame(ppRaf);ppRaf=requestAnimationFrame(placePop)},{passive:true,capture:true});
 addEventListener('resize',()=>{if(selW)placePop()});
 document.addEventListener('pointerdown',e=>{if(!selW||isM()||movW||tab!=='w')return;if(e.target.closest('#wed,#wgrid,#wchg,#sheet,.dlg,#mvbar,#toast,#pvbar,.more'))return;selW=null;loseAsk=null;pendMove=null;pendV=null;render()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||tab!=='w')return;if(movW||addT){movW=null;addT=null;document.body.classList.remove('moving');render()}else if(selW&&!isM()){selW=null;loseAsk=null;pendMove=null;pendV=null;render()}});
-function renderMv(W){let b=$('#mvbar');if(!b){b=document.createElement('div');b.id='mvbar';document.body.appendChild(b);b.addEventListener('click',ev=>{if(ev.target.closest('[data-mvx]')){movW=null;addT=null;document.body.classList.remove('moving');render()}})}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||tab!=='w')return;if(movW||addT){movW=null;addT=null;pendReq=null;document.body.classList.remove('moving');render()}else if(selW&&!isM()){selW=null;loseAsk=null;pendMove=null;pendV=null;render()}});
+function renderMv(W){let b=$('#mvbar');if(!b){b=document.createElement('div');b.id='mvbar';document.body.appendChild(b);b.addEventListener('click',ev=>{if(ev.target.closest('[data-mvx]')){movW=null;addT=null;pendReq=null;document.body.classList.remove('moving');render()}})}
  if(addT&&tab==='w'&&TM[addT]){b.classList.remove('hide');b.innerHTML=`<span>➕ Entreno extra de <b>${esc(TM[addT].name)}</b>: toca una franja <i class="fk"></i> con sitio. <i class="fk o"></i> = fuera de su horario.${isM()?' Si no ves ninguna, cambia de día arriba.':''}</span><button data-mvx="1">Cancelar</button>`;return}
  const i=movW&&tab==='w'&&W.items.find(j=>j.x.id===movW);b.classList.toggle('hide',!i);if(!i)return;
  b.innerHTML=`<span>Moviendo <b>${esc(TM[i.x.t].name)}</b>: toca una franja <i class="fk"></i> con sitio. <i class="fk o"></i> = fuera de su horario.</span><button data-mvx="1">Cancelar</button>`}
@@ -1302,7 +1305,7 @@ $('#wkbar').addEventListener('click',e=>{const b=e.target.closest('[data-w]');
  if(e.target.closest('[data-reset]')){weekDlg('reset');return}
  if(e.target.closest('[data-copyw]')){weekDlg('copy');return}
  if(e.target.closest('[data-addx]')){pickTeamDlg();return}
- if(e.target.closest('[data-req]')){openReqForm();return}
+ if(e.target.closest('[data-req]')){openReqLog();return}
  if(e.target.closest('[data-closew]')){closeWeek();return}
  if(e.target.closest('[data-reopen]')){reopenWeek();return}
  const sh=e.target.closest('[data-sh]');if(sh){const id=sh.dataset.sh;openSheet(id,{wchg:'Esta semana',wnote:'Notas de la semana',winc:'Incidencias'}[id]);if(id==='winc'){incType=null;render()}return}
@@ -1848,8 +1851,8 @@ function weekActions(W){if(isClosed())return `<div class="wact"><select id="wTea
  const tsel=`<select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`;
  const full=`${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button><button data-addx="1">+ Entreno extra</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}`;
- if(isM())return `<div class="wact mw"><div class="wr1">${tsel}<button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${isRO()?'<button class="rqgo" data-req="1">✉️ Pedir un cambio</button>':''}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''}</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:''})():''}<div class="wh" hidden>${full}</div></div>`;
- return `<div class="wact">${tsel}${isRO()?'<button class="rqgo" data-req="1">✉️ Pedir un cambio</button>':''}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
+ if(isM())return `<div class="wact mw"><div class="wr1">${tsel}<button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${isRO()?'<button class="rqgo" data-req="1">✉️ Peticiones y cambios</button>':''}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''}</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:''})():''}<div class="wh" hidden>${full}</div></div>`;
+ return `<div class="wact">${tsel}${isRO()?'<button class="rqgo" data-req="1">✉️ Peticiones y cambios</button>':''}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button><button data-addx="1">+ Entreno extra</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}</div>`}
 function mmOpen(k){const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept).length,und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length,inc=st.inc.filter(i=>incWeek(i,W)).length;
  const it=(go,ic,t,sub)=>`<button data-go='${go}'><span class="mi">${ic}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
@@ -2084,7 +2087,7 @@ async function onPoll(){if(!ON||onBusy||document.hidden)return;try{const p=await
   if(p.rev!==ON.rev){if(ON.dirty){const o=await rpc('pp_open',{p_token:ON.token});onConflict(o)}else{const o=await rpc('pp_open',{p_token:ON.token});takeRemote(o,'Calendario actualizado'+(o.updated_by?': cambios de '+o.updated_by:'')+'.')}}
   else if(ON.dirty)onPush();onStatus()}
  catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();clearInterval(onT);toast('Tu acceso online ha sido anulado.');return}onErr='x';onStatus()}}
-function onSaved(){if(!ON||isRO()||onLoading)return;ON.dirty=true;onStore();onStatus();clearTimeout(onSaved._t);onSaved._t=setTimeout(onPush,1500)}
+function onSaved(){if(pendReq&&!movW&&!addT)closePendReq();if(!ON||isRO()||onLoading)return;ON.dirty=true;onStore();onStatus();clearTimeout(onSaved._t);onSaved._t=setTimeout(onPush,1500)}
 var onLoading=false;
 async function onPush(force){if(!ON||isRO()||onBusy)return;onBusy=true;try{const r=await rpc('pp_save',{p_token:ON.token,p_data:st,p_base_rev:force?null:ON.rev});onOk();
   if(r.ok){ON.rev=r.rev;ON.dirty=false;onStore()}else if(r.conflict){onBusy=false;const o=await rpc('pp_open',{p_token:ON.token});onConflict(o);return}}
@@ -2130,49 +2133,65 @@ $('#bOn').addEventListener('click',openOnline);
 function myReqs(){try{return JSON.parse(localStorage.getItem('pp-myreqs')||'[]')}catch(_){return[]}}
 function setMyReqs(a){try{localStorage.setItem('pp-myreqs',JSON.stringify(a.slice(-80)))}catch(_){}}
 const RQK={cancel:'Cancelar un entreno',move:'Mover un entreno',extra:'Añadir un entreno extra',other:'Otra petición'};
-function slotOpts(){return st.fields.map(F=>F.slots.map((sl,s)=>`<option value="${F.id}|${s}">${esc(F.name)} · ${esc(sl)}</option>`).join('')).join('')}
+function prefTxt(t){if(!t)return 'sin preferencia';const F=t.f?fld(t.f):null;return (t.d!=null?DAYS[t.d]:'cualquier día')+(t.f!=null&&t.s!=null&&F?' · '+F.slots[t.s].split('–')[0]+(F.cap<4?' (peq.)':''):' · cualquier hora')}
 function reqTxt(r){const p=r.payload||{},tn=(TM[p.team]||{}).name||p.tname||'?';
  if(r.kind==='cancel')return `${tn}: cancelar ${p.fromTxt||''}`;
- if(r.kind==='move')return `${tn}: mover ${p.fromTxt||''} → ${p.toTxt||''}`;
- if(r.kind==='extra')return `${tn}: entreno extra ${p.toTxt||''}`;
+ if(r.kind==='move')return `${tn}: mover ${p.fromTxt||''}${p.to?' → preferencia '+prefTxt(p.to):' (sin preferencia de hora)'}`;
+ if(r.kind==='extra')return `${tn}: entreno extra${p.to?' · preferencia '+prefTxt(p.to):' (sin preferencia de hora)'}`;
  return `${tn}: ${p.note||'petición'}`}
-function openReqForm(pre){pre=pre||{};let e=document.createElement('div');e.className='dlg';e.id='dlgRq';
- let me='';try{me=localStorage.getItem('pp-coach')||''}catch(_){}
- const team=pre.team||(focusT&&TM[focusT]?focusT:(st.teams[0]||{}).id);
- e.innerHTML=`<div role="dialog" aria-label="Pedir un cambio"><button class="xb2" data-rq="x" aria-label="Cerrar" style="float:right">×</button><h3>✉️ Pedir un cambio</h3>
- <p class="note">Para la <b>${esc(weekRange(wk).toLowerCase())}</b>. El organizador la recibe, ve cómo quedaría y la acepta o la rechaza.</p>
+const RQST={pending:'⏳ Pendiente',accepted:'✅ Aceptada',rejected:'❌ Rechazada',withdrawn:'↩ Retirada'};
+function openReqForm(pre){pre=pre||{};const ed=pre.edit||null,ep=ed?ed.payload||{}:{};let e=document.createElement('div');e.className='dlg';e.id='dlgRq';
+ let me='';try{me=localStorage.getItem('pp-coach')||''}catch(_){}if(ed)me=ed.by_name||me;
+ const team=ep.team||pre.team||(focusT&&TM[focusT]?focusT:(st.teams[0]||{}).id),kind=ed?ed.kind:(pre.kind||'cancel');
+ if(ed&&ep.wk&&ep.wk!==wk){wk=ep.wk;render()}
+ e.innerHTML=`<div role="dialog" aria-label="Pedir un cambio"><button class="xb2" data-rq="x" aria-label="Cerrar" style="float:right">×</button><h3>${ed?'✏️ Editar petición':'✉️ Pedir un cambio'}</h3>
+ <p class="note">Para la <b>${esc(weekRange(wk).toLowerCase())}</b>. El coordinador la recibe y decide según la disponibilidad.</p>
  <label class="ml">Tu nombre<input type="text" id="rqMe" value="${esc(me)}" placeholder="Ej.: Marc (entrenador Alevín B)"></label>
  <label class="ml">Equipo<select id="rqT">${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===team?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
- <label class="ml">Qué necesitas<select id="rqK">${Object.entries(RQK).map(([k,v])=>`<option value="${k}"${k===(pre.kind||'cancel')?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="ml">Qué necesitas<select id="rqK">${Object.entries(RQK).map(([k,v])=>`<option value="${k}"${k===kind?' selected':''}>${v}</option>`).join('')}</select></label>
  <div id="rqBody"></div>
- <label class="ml">Motivo o comentario<input type="text" id="rqN" placeholder="Ej.: excursión del colegio, partido amistoso…"></label>
- <div class="eb"><button class="p" data-rq="send">Enviar petición</button><button data-rq="x">Cancelar</button></div>
- <h4 style="margin-top:14px">Mis peticiones</h4><div id="rqMine"><p class="note">Cargando…</p></div></div>`;
+ <label class="ml">Motivo o comentario<input type="text" id="rqN" value="${esc(ep.note||'')}" placeholder="Ej.: excursión del colegio, partido amistoso…"></label>
+ <div class="eb"><button class="p" data-rq="send">${ed?'Guardar cambios':'Enviar petición'}</button><button data-rq="x">Cancelar</button></div></div>`;
  document.body.appendChild(e);
  const body=()=>{const k=$('#rqK').value,t=$('#rqT').value,W=computeWeek(wk),L=W.items.filter(i=>i.x.t===t&&!i.extra&&i.st!=='fest'&&i.st!=='cancel'&&i.st!=='off'&&i.st!=='match');
-  const which=`<label class="ml">Qué entreno<select id="rqS">${L.map(i=>`<option value="${i.x.id}"${i.x.id===pre.sid?' selected':''}>${esc(posTxt(ACT(i)?i:(i.from||i.x)))}</option>`).join('')||'<option value="">No tiene entrenos esta semana</option>'}</select></label>`;
-  const to=`<div class="mo-g"><label class="ml">Día${k==='move'?' nuevo':''}<select id="rqD">${DAYS.map((d,i)=>`<option value="${i}">${d} ${dparse(W.dates[i]).getDate()}</option>`).join('')}</select></label><label class="ml">Campo y hora<select id="rqF">${slotOpts()}</select></label></div>`;
-  $('#rqBody').innerHTML=k==='cancel'?which:k==='move'?which+to:k==='extra'?to:''};
- body();e.querySelector('#rqK').onchange=body;e.querySelector('#rqT').onchange=()=>{pre.sid=null;body()};
- loadMine();
+  const sid=ep.sid||pre.sid,to=ep.to||{};
+  const which=`<label class="ml">Qué entreno<select id="rqS">${L.map(i=>`<option value="${i.x.id}"${i.x.id===sid?' selected':''}>${esc(posTxt(ACT(i)?i:(i.from||i.x)))}</option>`).join('')||'<option value="">No tiene entrenos esta semana</option>'}</select></label>`;
+  const pref=`<div class="rqpref"><b>Preferencia (opcional)</b><span class="note">Es un deseo, no un compromiso: el coordinador decidirá según la disponibilidad.</span><div class="mo-g"><label class="ml">Día<select id="rqD"><option value="">Sin preferencia</option>${DAYS.map((d,i)=>`<option value="${i}"${to.d===i?' selected':''}>${d} ${dparse(W.dates[i]).getDate()}</option>`).join('')}</select></label><label class="ml">Hora<select id="rqF"><option value="">Sin preferencia</option>${st.fields.map(F=>F.slots.map((sl,s)=>`<option value="${F.id}|${s}"${to.f===F.id&&to.s===s?' selected':''}>${esc(sl.split('–')[0])} · ${esc(F.name)}</option>`).join('')).join('')}</select></label></div></div>`;
+  $('#rqBody').innerHTML=k==='cancel'?which:k==='move'?which+pref:k==='extra'?pref:''};
+ body();e.querySelector('#rqK').onchange=body;e.querySelector('#rqT').onchange=()=>{pre.sid=null;ep.sid=null;body()};
  e.addEventListener('click',async ev=>{const b=ev.target.closest('[data-rq]');if(ev.target===e||b&&b.dataset.rq==='x'){e.remove();return}if(!b||b.dataset.rq!=='send')return;
-  const me=$('#rqMe').value.trim(),t=$('#rqT').value,k=$('#rqK').value,note=$('#rqN').value.trim();if(!me){toast('Escribe tu nombre para que el organizador sepa quién lo pide.');return}
+  const me=$('#rqMe').value.trim(),t=$('#rqT').value,k=$('#rqK').value,note=$('#rqN').value.trim();if(!me){toast('Escribe tu nombre para que el coordinador sepa quién lo pide.');return}
   try{localStorage.setItem('pp-coach',me)}catch(_){}
   const W=computeWeek(wk),p={wk,wr:weekRange(wk),team:t,tname:TM[t].name,note};
-  if(k==='cancel'||k==='move'){const sid=($('#rqS')||{}).value;if(!sid){toast('Este equipo no tiene entrenos esta semana.');return}const i=W.items.find(j=>j.x.id===sid);p.sid=sid;p.from=ACT(i)?{f:i.f,d:i.d,s:i.s}:{f:(i.from||i.x).f,d:(i.from||i.x).d,s:(i.from||i.x).s};p.fromTxt=posTxt(p.from)+' ('+fmtD(dparse(W.dates[p.from.d]))+')'}
-  if(k==='move'||k==='extra'){const [f,s]=$('#rqF').value.split('|');p.to={f,d:+$('#rqD').value,s:+s};p.toTxt=posTxt(p.to)+' ('+fmtD(dparse(W.dates[p.to.d]))+')'}
+  if(k==='cancel'||k==='move'){const sid=($('#rqS')||{}).value;if(!sid){toast('Este equipo no tiene entrenos esta semana.');return}const i=W.items.find(j=>j.x.id===sid),fr=ACT(i)?i:(i.from||i.x);p.sid=sid;p.from={f:fr.f,d:fr.d,s:fr.s};p.fromTxt=posTxt(p.from)+' ('+fmtD(dparse(W.dates[p.from.d]))+')'}
+  if(k==='move'||k==='extra'){const d=$('#rqD').value,fs=$('#rqF').value;if(d!==''||fs){p.to={d:d===''?null:+d};if(fs){const [f,s]=fs.split('|');p.to.f=f;p.to.s=+s}}}
   if(k==='other'&&!note){toast('Explica en el comentario qué necesitas.');return}
   b.textContent='Enviando…';b.disabled=true;
-  try{const id=await rpc('pp_req_create',{p_token:ON.token,p_kind:k,p_payload:p,p_name:me});const m=myReqs();m.push(id);setMyReqs(m);toast('Petición enviada al organizador ✉️');$('#rqN').value='';b.textContent='Enviar petición';b.disabled=false;loadMine()}
-  catch(err){b.textContent='Enviar petición';b.disabled=false;toast(err.pp==='PP_TOOMANY'?'Hay demasiadas peticiones pendientes. Avisa al organizador.':'No se pudo enviar. Revisa la conexión.')}})}
-async function loadMine(){const box=$('#rqMine');if(!box)return;const ids=myReqs();if(!ids.length){box.innerHTML='<p class="note">Aún no has enviado ninguna.</p>';return}
- try{const L=await rpc('pp_req_mine',{p_token:ON.token,p_ids:ids});box.innerHTML=`<ul class="okl">${L.slice(0,15).map(r=>`<li><div><b>${esc(reqTxt(r))}</b><small>${esc((r.payload||{}).wr||'')} · ${r.status==='pending'?'⏳ Pendiente':r.status==='accepted'?'✅ Aceptada':'❌ Rechazada'}${r.answer?' · «'+esc(r.answer)+'»':''}</small></div></li>`).join('')}</ul>`}
- catch(_){box.innerHTML='<p class="note">Sin conexión.</p>'}}
+  try{if(ed){await rpc('pp_req_update',{p_token:ON.token,p_id:ed.id,p_kind:k,p_payload:p,p_name:me});toast('Petición actualizada.')}
+   else{const id=await rpc('pp_req_create',{p_token:ON.token,p_kind:k,p_payload:p,p_name:me});const m=myReqs();m.push(id);setMyReqs(m);toast('Petición enviada al coordinador ✉️')}
+   e.remove();openReqLog()}
+  catch(err){b.textContent=ed?'Guardar cambios':'Enviar petición';b.disabled=false;toast(err.pp==='PP_TOOMANY'?'Hay demasiadas peticiones pendientes. Avisa al coordinador.':'No se pudo enviar. Revisa la conexión.')}})}
+let RQF='all';
+async function openReqLog(){let e=$('#dlgLog');if(!e){e=document.createElement('div');e.id='dlgLog';e.className='dlg';document.body.appendChild(e);e.addEventListener('click',logClick)}
+ e.innerHTML=`<div role="dialog" aria-label="Peticiones"><button class="xb2" data-lg="x" aria-label="Cerrar" style="float:right">×</button><h3>📨 Peticiones de los entrenadores</h3>
+ <div class="eb"><button class="p" data-lg="new">✉️ Nueva petición</button></div>
+ <div class="seg rqf">${[['all','Todas'],['pending','Pendientes'],['mine','Mías']].map(([k,t])=>`<button data-lg="f" data-f="${k}" aria-pressed="${RQF===k}">${t}</button>`).join('')}</div>
+ <div id="logB"><p class="note">Cargando…</p></div><p class="note">Las peticiones se guardan en el servidor: las ven todos los que tienen el enlace de entrenadores y el coordinador. Solo puedes editar o retirar las tuyas mientras estén pendientes.</p></div>`;await renderLog()}
+let LOG=[];
+async function renderLog(){const b=$('#logB');if(!b)return;try{LOG=await rpc('pp_req_list',{p_token:ON.token})}catch(_){b.innerHTML='<p>Sin conexión.</p>';return}
+ const mine=new Set(myReqs().map(Number)),L=LOG.filter(r=>RQF==='all'||(RQF==='pending'?r.status==='pending':mine.has(+r.id)));
+ b.innerHTML=L.length?`<ul class="okl">${L.map(r=>{const p=r.payload||{},my=mine.has(+r.id);return `<li class="rq-${r.status}"><div><b>${esc(reqTxt(r))}</b><small>${esc(p.wr||'')} · ${esc(r.by_name)}${my?' (tú)':''} · ${esc(ago(Date.parse(r.updated_at||r.created_at)))}${p.note?' · «'+esc(p.note)+'»':''}</small><small><b>${RQST[r.status]||r.status}</b>${r.decided_by?' por '+esc(r.decided_by):''}${r.answer?' · «'+esc(r.answer)+'»':''}</small></div>${my&&r.status==='pending'?`<span class="ab2"><button data-lg="ed" data-id="${r.id}">Editar</button><button class="r" data-lg="wd" data-id="${r.id}">Retirar</button></span>`:''}</li>`}).join('')}</ul>`:'<p class="note">No hay peticiones.</p>'}
+async function logClick(ev){const e=$('#dlgLog'),b=ev.target.closest('[data-lg]');if(ev.target===e||b&&b.dataset.lg==='x'){e.remove();return}if(!b)return;const a=b.dataset.lg;
+ if(a==='new'){e.remove();openReqForm();return}
+ if(a==='f'){RQF=b.dataset.f;e.querySelectorAll('[data-lg=f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===RQF));renderLog();return}
+ if(a==='ed'){const r=LOG.find(x=>x.id==b.dataset.id);if(r){e.remove();openReqForm({edit:r})}return}
+ if(a==='wd'){if(!confirm('¿Retirar esta petición?'))return;try{await rpc('pp_req_withdraw',{p_token:ON.token,p_id:+b.dataset.id});toast('Petición retirada.');renderLog()}catch(_){toast('No se pudo retirar.')}}}
+async function loadMine(){if($('#dlgLog'))renderLog()}
 let mineSeen=null;
 async function checkMine(){if(!ON||!isRO())return;const ids=myReqs();if(!ids.length)return;try{const L=await rpc('pp_req_mine',{p_token:ON.token,p_ids:ids});
  let prev={};try{prev=JSON.parse(localStorage.getItem('pp-myreqs-st')||'{}')}catch(_){}const now={};
  L.forEach(r=>{now[r.id]=r.status;if(prev[r.id]==='pending'&&r.status!=='pending')toast((r.status==='accepted'?'✅ Aceptada: ':'❌ Rechazada: ')+reqTxt(r)+(r.answer?' · '+r.answer:''))});
- try{localStorage.setItem('pp-myreqs-st',JSON.stringify(now))}catch(_){}if($('#rqMine'))loadMine()}catch(_){}}
+ try{localStorage.setItem('pp-myreqs-st',JSON.stringify(now))}catch(_){}if($('#dlgLog'))renderLog()}catch(_){}}
 /* ---- organizador ---- */
 function rqBadge(){const b=$('#rqb');if(!b)return;const n=ON&&!isRO()?(ON.reqs||0):0;b.classList.toggle('hide',!n);b.innerHTML=`📨<span class="lgT">&nbsp;Peticiones</span> <b>${n}</b>`}
 async function openReqs(){$('.more').open=false;let e=$('#dlgRqs');if(!e){e=document.createElement('div');e.id='dlgRqs';e.className='dlg';document.body.appendChild(e);e.addEventListener('click',rqsClick)}
@@ -2184,18 +2203,23 @@ async function renderReqs(){const b=$('#rqsB');if(!b)return;try{RQS=await rpc('p
  b.innerHTML=(P.length?`<ul class="okl">${P.map(row).join('')}</ul>`:'<p>No hay peticiones pendientes. 👍</p>')+(D.length?`<details style="margin-top:10px"><summary>Resueltas (últimos 30 días)</summary><ul class="okl">${D.map(row).join('')}</ul></details>`:'')}
 async function rqsClick(ev){const e=$('#dlgRqs'),b=ev.target.closest('[data-rr]');if(ev.target===e||b&&b.dataset.rr==='x'){e.remove();return}if(!b)return;
  if(b.dataset.rr==='rev'){const r=RQS.find(x=>x.id==b.dataset.id);if(r){e.remove();reviewReq(r)}}}
+var pendReq=null;
+async function closePendReq(){if(!pendReq||!ON)return;const q=pendReq;pendReq=null;try{await rpc('pp_req_decide',{p_token:ON.token,p_id:q.r.id,p_status:'accepted',p_answer:q.ans||''});ON.reqs=Math.max(0,(ON.reqs||1)-1);onStore();rqBadge();toast('Petición marcada como aceptada.')}catch(_){}}
 function reviewReq(r){const p=r.payload||{};if(p.wk&&p.wk!==wk){wk=p.wk;selW=null;render()}if(TM[p.team]&&tab==='w'){focusT=p.team;render()}
  const W=computeWeek(wk),it=p.sid?W.items.find(j=>j.x.id===p.sid):null;let imp='',ok=true,why='Petición de '+r.by_name+(p.note?': '+p.note:'');
  if(r.kind==='cancel'||r.kind==='move'){if(!it){ok=false;imp='<div class="pbox">Ese entreno ya no existe en esta semana (el horario ha cambiado). Puedes rechazarla o hacerlo a mano.</div>'}
-  else imp=implHTML(p.sid,r.kind==='cancel'?{x:1,why}:{f:p.to.f,d:p.to.d,s:p.to.s,why},'Si la aplicas')}
+  else if(r.kind==='cancel'||(p.to&&p.to.f!=null&&p.to.d!=null))imp=(r.kind==='move'?'<p class="note">El entrenador lo indica como <b>preferencia</b>, no como compromiso.</p>':'')+implHTML(p.sid,r.kind==='cancel'?{x:1,why}:{f:p.to.f,d:p.to.d,s:p.to.s,why},'Si aplicas su preferencia');
+  else{imp=`<div class="impl"><div class="ih">Preferencia del entrenador</div><ul><li><span>💬</span><span>${esc(prefTxt(p.to))}. Elige tú la franja: al pulsar «Elegir franja» se marcan en verde las que tienen sitio.</span></li></ul></div>`;r._pick=1}}
  else if(r.kind==='extra'){const F=fld(p.to.f),key=p.to.f+'|'+p.to.d+'|'+p.to.s,l=(W.red[key]||0)+W.items.filter(j=>ACT(j)&&j.f===p.to.f&&j.d===p.to.d&&j.s===p.to.s&&!j.x.exc).reduce((a,j)=>a+U(j.x),0),u=(TM[p.team]||{}).units||1;
-  imp=`<div class="impl"><div class="ih">Si la aplicas</div><ul><li><span>📍</span><span>${esc(posTxt(p.to))} · ocupación <b>${fmtN(l+u)}/${F?F.cap:'?'}</b>${F&&l+u>F.cap+1e-9?' (se pasa)':''}</span></li>${W.items.some(j=>ACT(j)&&j.x.t===p.team&&j.d===p.to.d)?'<li><span>⚠️</span><span>Ese día ya entrena</span></li>':''}${TM[p.team]&&isOut(TM[p.team],p.to.d,p.to.s)?'<li><span>⏱</span><span>Fuera de su horario</span></li>':''}</ul></div>`}
+  if(!(p.to&&p.to.f!=null&&p.to.d!=null)){imp=`<div class="impl"><div class="ih">Preferencia del entrenador</div><ul><li><span>💬</span><span>${esc(prefTxt(p.to))}. Elige tú la franja: al pulsar «Elegir franja» se marcan en verde las que tienen sitio.</span></li></ul></div>`;r._pick=1}
+  else imp=`<p class="note">El entrenador lo indica como <b>preferencia</b>, no como compromiso.</p><div class="impl"><div class="ih">Si aplicas su preferencia</div><ul><li><span>📍</span><span>${esc(posTxt(p.to))} · ocupación <b>${fmtN(l+u)}/${F?F.cap:'?'}</b>${F&&l+u>F.cap+1e-9?' (se pasa)':''}</span></li>${W.items.some(j=>ACT(j)&&j.x.t===p.team&&j.d===p.to.d)?'<li><span>⚠️</span><span>Ese día ya entrena</span></li>':''}${TM[p.team]&&isOut(TM[p.team],p.to.d,p.to.s)?'<li><span>⏱</span><span>Fuera de su horario</span></li>':''}</ul></div>`}
  else imp='<p class="note">Petición libre: hazla a mano si procede y márcala como aplicada.</p>';
  const e=document.createElement('div');e.className='dlg';e.innerHTML=`<div role="dialog" aria-label="Revisar petición"><h3>📨 ${esc(RQK[r.kind])}</h3><p><b>${esc(reqTxt(r))}</b><br><span class="note">${esc(p.wr||'')} · pide ${esc(r.by_name)}${p.note?' · «'+esc(p.note)+'»':''}</span></p>${imp}
  <label class="ml">Respuesta para el entrenador (opcional)<input type="text" id="rrA" placeholder="Ej.: hecho / no hay sitio ese día"></label>
- <div class="eb"><button class="p" data-rv="ok"${ok?'':' disabled'}>${r.kind==='other'?'Marcar como hecha':'✓ Aplicar el cambio'}</button><button class="r" data-rv="no">✗ Rechazar</button><button data-rv="x">Más tarde</button></div></div>`;
+ <div class="eb"><button class="p" data-rv="ok"${ok?'':' disabled'}>${r.kind==='other'?'Marcar como hecha':r._pick?'Elegir franja':'✓ Aplicar el cambio'}</button>${!r._pick&&(r.kind==='move'||r.kind==='extra')&&ok?'<button data-rv="pick">Elegir otra franja</button>':''}<button class="r" data-rv="no">✗ Rechazar</button><button data-rv="x">Más tarde</button></div></div>`;
  document.body.appendChild(e);
  e.addEventListener('click',async ev=>{const b=ev.target.closest('[data-rv]');if(ev.target===e||b&&b.dataset.rv==='x'){e.remove();return}if(!b)return;const ans=$('#rrA').value.trim();
+  if(b.dataset.rv==='pick'||(b.dataset.rv==='ok'&&r._pick)){e.remove();pendReq={r,ans};if(r.kind==='move'){selW=p.sid;movW=p.sid;document.body.classList.add('moving');render();toast('Toca la franja donde lo quieres poner'+(p.to&&p.to.d!=null?' (prefiere el '+DAYS[p.to.d].toLowerCase()+')':'')+'.')}else startAdd(p.team);return}
   if(b.dataset.rv==='ok'){if(r.kind==='cancel')setOv(p.sid,{x:1,why});else if(r.kind==='move'){const v=(it&&it.v)||[];setOv(p.sid,{f:p.to.f,d:p.to.d,s:p.to.s,v,why})}else if(r.kind==='extra')addExtra(p.team,p.to)}
   try{await rpc('pp_req_decide',{p_token:ON.token,p_id:r.id,p_status:b.dataset.rv==='ok'?'accepted':'rejected',p_answer:ans});ON.reqs=Math.max(0,(ON.reqs||1)-1);onStore();rqBadge();toast(b.dataset.rv==='ok'?'Petición aplicada. El entrenador lo verá.':'Petición rechazada.')}
   catch(_){toast('Cambio hecho, pero no se pudo avisar al entrenador. Revisa la conexión.')}
