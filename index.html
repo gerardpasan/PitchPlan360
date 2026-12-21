@@ -582,6 +582,8 @@ header nav{grid-area:nav!important;margin-top:4px!important}
 }
 .aloin.mass{border:1px solid #EBC3B8;background:#FFF6F3;border-radius:10px;padding:8px;margin:6px 0;display:grid;gap:6px}
 .afl li>.aloin{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%}.aloin input{width:100%;box-sizing:border-box;display:block}.aloin .ab2{justify-content:flex-end}
+/* ===== Vista de prueba ===== */
+.pvbn{position:sticky;top:0;z-index:80;background:#1E1A00;color:#FFC400;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
 /* ===== Peticiones ===== */
 .rqb{display:flex;align-items:center;gap:4px;border:0;background:#FFC400;color:#1E1A00;border-radius:12px;padding:0 12px;min-height:38px;font-weight:700;cursor:pointer;flex:none;animation:popin .2s}
 .rqb b{background:#1E1A00;color:#FFC400;border-radius:9px;padding:0 6px;font-size:12px}
@@ -640,7 +642,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.10.2';
+const APPV='1.10.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1424,7 +1426,9 @@ function incLines(W){return st.inc.filter(i=>incWeek(i,W)).sort((a,b)=>(a.date||
  if(i.type==='off'){const a=dparse(i.from),b=dparse(i.to||i.from),t=TM[i.team];return (i.from===(i.to||i.from)?DAYS[(a.getDay()+6)%7]+' '+fmtD(a):'Del '+fmtD(a)+' al '+fmtD(b))+': '+(t?t.name:'Equipo')+' no entrena'+(i.note?' ('+i.note+')':'')}
  if(i.type==='fest'){const a=dparse(i.from),b=dparse(i.to||i.from);return (i.from===(i.to||i.from)?DAYS[(a.getDay()+6)%7]+' '+fmtD(a):'Del '+fmtD(a)+' al '+fmtD(b))+': '+(i.note||'Festivo')+' · sin entrenos'}
  const F=fld(i.f),dt=dparse(i.date);return DAYS[(dt.getDay()+6)%7]+' '+fmtD(dt)+': '+mName(i)+' · '+(F?F.name:'')+' '+(i.s||[]).map(s=>F.slots[s]).join(', ')+(i.u?' ('+i.u+' esp.)':'')+(i.note&&(i.team||i.rival)?' · '+i.note:'')})}
-function chgLines(W){return W.items.filter(i=>(i.st==='moved'||i.st==='manual')&&i.from).map(i=>TM[i.x.t].name+': '+posTxt(i.from)+' → '+posTxt(i)+(i.st==='prop'?' (propuesta sin confirmar)':'')+(isOut(TM[i.x.t],i.d,i.s)?' · fuera de su horario':'')+(i.mot?' · Motivo: '+i.mot:''))}
+function vChg(i){if(!ACT(i)||i.extra||!TM[i.x.t]||!(TM[i.x.t].vest>0))return '';const b=fmtV((i.from&&i.from.v)||i.x.v||[]),n=fmtV(i.v||[]);return b!==n?(b||'S/V')+' → '+(n||'S/V'):''}
+function chgLines(W){return W.items.filter(i=>((i.st==='moved'||i.st==='manual')&&i.from)||(i.st!=='prop'&&vChg(i))).map(i=>{const fr=i.from||i.x,mv=i.from&&(fr.f!==i.f||fr.d!==i.d||fr.s!==i.s),vc=vChg(i);
+ return TM[i.x.t].name+': '+(mv?posTxt(fr)+' → '+posTxt(i):posTxt(i))+(vc?' · vestuario '+vc:'')+(isOut(TM[i.x.t],i.d,i.s)?' · fuera de su horario':'')+(i.mot?' · Motivo: '+i.mot:'')})}
 function pendLines(W){return W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).map(i=>TM[i.x.t].name+' · su hora: '+posTxt(i.from)+' ('+(i.fe?'festivo':'partido')+') · '+(i.st==='prop'?'propuesta sin confirmar: '+posTxt(i):'sin hueco todavía'))}
 function noLines(W){const L=[],fe={};W.items.forEach(i=>{if(i.st==='fest'){(fe[i.d]=fe[i.d]||[]).push(TM[i.x.t].name);return}
  if(i.st==='cancel')L.push(TM[i.x.t].name+' · '+posTxt(i.from||i.x)+' · Motivo: '+(i.mot||((i.why&&i.why!=='No entrena')?i.why:'sin indicar')));
@@ -2042,12 +2046,13 @@ setTab('w');
 /* ================= ONLINE (Supabase) ================= */
 const SB='https://zobjhumhowmgisnkkebr.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpvYmpodW1ob3dtZ2lzbmtrZWJyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTY1OTUsImV4cCI6MjExMTg3MjU5NX0.6XX6AhomXWSsoqeheSanFeyqI0hjpQpSwDh78EasyKk',APP_URL='https://pitchplan360.appsis360.com/';
 var ON=null,onT=0,onBusy=false,onErr='';
-function onLoad(){try{ON=JSON.parse(localStorage.getItem('pp-online')||'null')}catch(_){ON=null}}
-function onStore(){try{if(ON)localStorage.setItem('pp-online',JSON.stringify(ON));else localStorage.removeItem('pp-online')}catch(_){}}
+const PV=/[#&]pv=1/.test(location.hash);
+function onLoad(){try{ON=JSON.parse((PV?sessionStorage.getItem('pp-online-pv'):localStorage.getItem('pp-online'))||'null')}catch(_){ON=null}}
+function onStore(){try{const k=PV?'pp-online-pv':'pp-online',S=PV?sessionStorage:localStorage;if(ON)S.setItem(k,JSON.stringify(ON));else S.removeItem(k)}catch(_){}}
 function isRO(){return !!(ON&&ON.role==='reader')}
 async function rpc(fn,args){const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'},body:JSON.stringify(args)});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(_){}if(!r.ok){const m=(j&&(j.message||j.hint))||t||('HTTP '+r.status);const e=new Error(m);e.pp=(m.match(/PP_[A-Z]+/)||[''])[0];throw e}return j}
-function appLink(tok){const base=(!window.claude&&location.protocol==='https:')?location.origin+location.pathname:APP_URL;return base+'#k='+tok}
+function appLink(tok){const base=(!window.claude&&/^https?:$/.test(location.protocol))?location.origin+location.pathname:APP_URL;return base+'#k='+tok}
 function onOk(){onErr='';if(ON){ON.sync=Date.now();onStore()}}
 function ago(ts){if(!ts)return 'nunca';const s=(Date.now()-ts)/1000,d=new Date(ts),hm=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});if(s<60)return 'ahora mismo';if(s<3600)return 'hace '+Math.floor(s/60)+' min';if(new Date().toDateString()===d.toDateString())return 'hoy a las '+hm;return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' a las '+hm}
 function onBadge(){const b=$('#onb');if(!b)return;if(!ON){b.classList.add('hide');document.body.classList.remove('online');return}b.classList.remove('hide');document.body.classList.add('online');
@@ -2059,14 +2064,14 @@ setInterval(()=>{try{onStatus()}catch(_){}},30000);
 function onStatus(){onBadge();try{rqBadge()}catch(_){};const e=$('#onl');if(!e)return;if(!ON){e.textContent='';e.className='';return}
  e.className=onErr?'off':'on';e.textContent=isRO()?'👁 Solo lectura · '+ON.club:(onErr?'☁️ Sin conexión':ON.dirty?'☁️ Guardando…':'☁️ Online · '+ON.club)}
 function takeRemote(o,why){st=o.data;norm();reTM();ON.rev=o.rev;ON.dirty=false;ON.sync=Date.now();ON.club=o.club;ON.role=o.role;ON.me=o.me;onStore();
- try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}selW=null;movW=null;pendMove=null;hist=[];$('#bUndo').disabled=true;
+ if(!PV)try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}selW=null;movW=null;pendMove=null;hist=[];$('#bUndo').disabled=true;
  if(isRO()){try{const t=localStorage.getItem('pp-team');if(t&&TM[t])focusT=t}catch(_){}}
  applyRO();applySkin();render();if(why)toast(why)}
-function applyRO(){document.body.classList.toggle('ro',isRO());if(isRO()&&tab!=='w')setTab('w');const n=$('#wNotes');if(n)n.readOnly=isRO();onStatus()}
+function applyRO(){document.body.classList.toggle('ro',isRO());if(PV&&!$('.pvbn'))document.body.insertAdjacentHTML('afterbegin','<div class="pvbn">👁 Vista de prueba: así lo ven los entrenadores. Cierra esta pestaña para volver.</div>');if(isRO()&&tab!=='w')setTab('w');const n=$('#wNotes');if(n)n.readOnly=isRO();onStatus()}
 async function onlineInit(){onLoad();let tok=null;const m=location.hash.match(/[#&]k=([A-Za-z0-9_-]{10,})/);
- if(m){tok=m[1];history.replaceState(null,'',location.pathname+location.search)}
+ if(m){tok=m[1];history.replaceState(null,'',location.pathname+location.search+(PV?'#pv=1':''))}if(PV&&!tok&&!ON){document.body.insertAdjacentHTML('afterbegin','<div class="pvbn">Vista de prueba cerrada. Vuelve a abrirla desde Online y equipo.</div>');return}
  if(tok&&(!ON||ON.token!==tok)){try{const o=await rpc('pp_open',{p_token:tok});
-   if(!ON){try{localStorage.setItem('pp-localbak',JSON.stringify({at:Date.now(),data:st}))}catch(_){}}
+   if(!ON&&!PV){try{localStorage.setItem('pp-localbak',JSON.stringify({at:Date.now(),data:st}))}catch(_){}}
    ON={token:tok,role:o.role,club:o.club,me:o.me,rev:o.rev};takeRemote(o,o.role==='reader'?'Estás viendo el calendario de '+o.club+' (solo lectura).':'Conectado a '+o.club+' como organizador ('+o.me+').');startPoll();return}
   catch(e){toast(e.pp==='PP_BADKEY'?'Ese enlace ya no es válido. Pide uno nuevo al organizador.':'No se pudo conectar. Revisa tu conexión.');if(!ON)return}}
  if(!ON)return;applyRO();
@@ -2099,6 +2104,7 @@ async function renderOnline(){const b=$('#onB');if(!b)return;
  const row=k=>`<li><div><b>${esc(k.name)}</b>${k.me?' <span class="kd">tú</span>':''}<small>${k.last_seen?'Última vez: '+esc(new Date(k.last_seen).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})):'Aún no ha entrado'}</small></div>${k.me?'':`<span class="ab2"><button data-on="copy" data-t="${esc(k.token)}">Copiar enlace</button><button data-on="wa" data-t="${esc(k.token)}" data-r="${k.role}">WhatsApp</button><button class="r" data-on="rev" data-t="${esc(k.token)}">Quitar</button></span>`}</li>`;
  const R=K.filter(k=>k.role==='reader'),O=K.filter(k=>k.role==='org');
  b.innerHTML=`<p>Conectado a <b>${esc(ON.club)}</b> como <b>${esc(ON.me)}</b> (organizador). ${ON.dirty?'Hay cambios guardándose…':'Todo guardado online.'}</p>
+ <div class="eb"><button class="p" data-on="pv">👁 Ver como entrenador</button></div><p class="note">Abre otra pestaña con la vista de los entrenadores (solo lectura y «Pedir un cambio»), sin cambiar tu sesión de organizador.</p>
  <h4>👀 Entrenadores (solo pueden ver)</h4><ul class="okl">${R.map(row).join('')||'<li><small>No hay enlaces de lectura.</small></li>'}</ul>
  <div class="eb"><button data-on="newr">Crear enlace nuevo para entrenadores</button></div><p class="note">Pásales el enlace por WhatsApp. Si se filtra, quítalo y crea otro: el anterior deja de funcionar.</p>
  <h4>✏️ Organizadores (pueden editar)</h4><ul class="okl">${O.map(row).join('')}</ul>
@@ -2111,6 +2117,7 @@ async function onDlgClick(ev){const e=$('#dlgOn'),b=ev.target.closest('[data-on]
   if(a==='copy'){await navigator.clipboard.writeText(appLink(b.dataset.t)).then(()=>toast('Enlace copiado.'),()=>prompt('Copia este enlace:',appLink(b.dataset.t)));return}
   if(a==='wa'){const ro=b.dataset.r==='reader',t=ro?`⚽ *${ON.club}* · Horario de entrenos\n\nAquí tienes el calendario de entrenos siempre actualizado (solo lectura):\n${appLink(b.dataset.t)}\n\n📲 Ábrelo en Chrome o Safari y, si quieres, instálalo como app.`:`✏️ Te doy acceso de organizador al calendario de entrenos de *${ON.club}* en PitchPlan360:\n${appLink(b.dataset.t)}\n\nNo lo compartas: con este enlace se puede editar.`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');return}
   if(a==='rev'){if(!confirm('¿Quitar este acceso? El enlace dejará de funcionar.'))return;await rpc('pp_key_revoke',{p_token:ON.token,p_target:b.dataset.t});toast('Acceso quitado.');await renderOnline();return}
+  if(a==='pv'){const L=await rpc('pp_keys_list',{p_token:ON.token}),rd=L.find(k=>k.role==='reader');if(!rd){toast('Crea antes un enlace para entrenadores.');return}const u=appLink(rd.token).replace('#k=','#pv=1&k=');window.open(u,'_blank','noopener');return}
   if(a==='newr'){await rpc('pp_key_create',{p_token:ON.token,p_role:'reader',p_name:'Entrenadores'});toast('Enlace nuevo creado.');await renderOnline();return}
   if(a==='newo'){const n=($('#onNew').value||'').trim();if(!n){toast('Escribe el nombre del organizador.');return}const t=await rpc('pp_key_create',{p_token:ON.token,p_role:'org',p_name:n});await renderOnline();await navigator.clipboard.writeText(appLink(t)).catch(()=>{});toast('Enlace de '+n+' creado y copiado. Envíaselo por WhatsApp.');return}
   if(a==='bres'){if(!confirm('¿Restaurar esta copia? Sustituye el calendario para todos. Podrás deshacerlo.'))return;const d=await rpc('pp_backup_get',{p_token:ON.token,p_id:+b.dataset.id});if(!d)return;snap();st=d;norm();reTM();save();applySkin();render();toast('Copia restaurada para todos.');$('#dlgOn').remove();return}
