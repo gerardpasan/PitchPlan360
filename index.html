@@ -112,6 +112,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
     <div class="sub">Entrenos temporada 2026/27 · campo césped y campo césped pequeño</div>
    </div>
    <button id="onb" class="onb hide" type="button" title="Trabajo online"></button>
+   <button id="rqb" class="rqb hide" type="button" title="Peticiones de entrenadores"></button>
    <div class="stats" id="stats"></div>
   </div>
   <div class="bar">
@@ -535,6 +536,13 @@ body.ro [data-mm=inc]{display:none}.ifm .hide{display:none!important}
 .wact.mw .wtip button{min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap;flex:none;background:var(--card)}
 #dlgWk .wkl{display:grid;gap:6px;max-height:44vh;overflow:auto;margin:8px 0}
 .wact button:disabled{opacity:.45;cursor:not-allowed}
+/* ===== Peticiones ===== */
+.rqb{display:flex;align-items:center;gap:4px;border:0;background:#FFC400;color:#1E1A00;border-radius:12px;padding:0 12px;min-height:38px;font-weight:700;cursor:pointer;flex:none;animation:popin .2s}
+.rqb b{background:#1E1A00;color:#FFC400;border-radius:9px;padding:0 6px;font-size:12px}
+.rqgo{border:2px solid var(--pri)!important;color:var(--pri)!important;font-weight:700!important;background:var(--card)!important}
+.roq{display:grid;gap:6px;margin-top:10px}.roq button{min-height:40px;border-radius:10px;border:1px solid var(--pri);background:var(--card);color:var(--pri);font-weight:700}
+body:not(.ro) .rqgo,body:not(.ro) .roq{display:none!important}
+@media(max-width:760px){.rqb{position:absolute;right:58px;top:44px;min-height:26px;padding:0 8px;font-size:12px;border-radius:9px}.wact.mw .rqgo{min-height:40px}}
 /* ===== Online ===== */
 .onb{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:var(--hdInk);border-radius:12px;padding:5px 12px 5px 10px;text-align:left;line-height:1.15;cursor:pointer;flex:none;max-width:260px}
 .onb b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.onb small{display:block;font-size:11.5px;opacity:.85;white-space:nowrap}
@@ -586,7 +594,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.9.2';
+const APPV='1.10.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1178,6 +1186,7 @@ function implHTML(id,ov,title){const W0=computeWeek(wk),W1=simWeek(id,ov),C0=wee
  C1.filter(c=>!k0.has(c.k)).forEach(c=>L.push(['⚠️','<b>Nuevo problema:</b> '+esc(c.txt)]));
  return `<div class="impl"><div class="ih">${title||'Qué pasará'}</div><ul>${L.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul></div>`}
 function postWEd(W){const e=$('#wed');if(e.classList.contains('hide')){placePop();return}const i=W.items.find(j=>j.x.id===selW);if(!i)return;
+ if(isRO()&&!i.extra&&!e.querySelector('.roq'))e.insertAdjacentHTML('beforeend',`<div class="roq"><button data-rqp="cancel">✉️ Pedir cancelarlo</button><button data-rqp="move">✉️ Pedir moverlo</button></div>`);
  if(!isClosed()&&!i.extra){const eb=e.querySelector('.eb');let h='',top=false;
   if(pendMove&&pendMove.id===i.x.id)h=implHTML(i.x.id,{f:pendMove.f,d:pendMove.d,s:pendMove.s},'Qué pasará (solo esta semana)');
   else if(loseAsk===i.x.id)h=implHTML(i.x.id,{x:1},'Qué pasará');
@@ -1242,6 +1251,7 @@ $('#wkbar').addEventListener('click',e=>{const b=e.target.closest('[data-w]');
  if(e.target.closest('[data-reset]')){weekDlg('reset');return}
  if(e.target.closest('[data-copyw]')){weekDlg('copy');return}
  if(e.target.closest('[data-addx]')){pickTeamDlg();return}
+ if(e.target.closest('[data-req]')){openReqForm();return}
  if(e.target.closest('[data-closew]')){closeWeek();return}
  if(e.target.closest('[data-reopen]')){reopenWeek();return}
  const sh=e.target.closest('[data-sh]');if(sh){const id=sh.dataset.sh;openSheet(id,{wchg:'Esta semana',wnote:'Notas de la semana',winc:'Incidencias'}[id]);if(id==='winc'){incType=null;render()}return}
@@ -1252,7 +1262,7 @@ var pendV=null;
 function applyWV(id,v){const i=computeWeek(wk).items.find(j=>j.x.id===id);if(!i)return;const o=(st.wov[wk]||{})[i.x.id];snap();st.wov[wk]=st.wov[wk]||{};st.wov[wk][i.x.id]=Object.assign({},o&&!o.x?o:{f:i.f,d:i.d,s:i.s},{v});save();render();toast('Vestuario cambiado a '+(fmtV(v)||'S/V')+' esta semana.')}
 $('#wed').addEventListener('change',e=>{if(e.target.id==='wVest'){const W=computeWeek(wk),i=W.items.find(j=>j.x.id===selW);if(!i)return;const v=(e.target.value.match(/\d+/g)||[]).map(Number),o=(st.wov[wk]||{})[i.x.id];if(TM[i.x.t].vfix){pendV={id:i.x.id,v,w:1};render();return}snap();st.wov[wk]=st.wov[wk]||{};st.wov[wk][i.x.id]=Object.assign({},o&&!o.x?o:{f:i.f,d:i.d,s:i.s},{v});save();render();toast('Vestuario cambiado a '+(fmtV(v)||'S/V')+' esta semana.');return}
  if(e.target.id!=='wMot')return;const o=(st.wov[wk]||{})[selW];if(!o)return;snap();o.why=e.target.value.trim();save();render();toast('Motivo guardado.')});
-$('#wed').addEventListener('click',e=>{{const k=e.target.closest('[data-ckeep]'),f=e.target.closest('[data-cfix]');
+$('#wed').addEventListener('click',e=>{{const rp=e.target.closest('[data-rqp]');if(rp){const it=computeWeek(wk).items.find(j=>j.x.id===selW);if(it){selW=null;if(sheetId==='wed')closeSheet(true);render();openReqForm({team:it.x.t,kind:rp.dataset.rqp,sid:it.x.id})}return}}{const k=e.target.closest('[data-ckeep]'),f=e.target.closest('[data-cfix]');
  if(k){snap();st.wkeep=st.wkeep||{};(st.wkeep[wk]=st.wkeep[wk]||{})[k.dataset.ckeep]=1;save();render();toast('Marcado como «Dejar así».');return}
  if(f){const c=weekConflicts(computeWeek(wk)).find(x=>x.k===f.dataset.cfix);if(!c)return;selW=null;if(sheetId==='wed')closeSheet(true);if(c.vest){fixVests(c);return}f.textContent='Calculando…';setTimeout(()=>optimizeWeek(new Set(c.ids)),30);return}}
  const xd=e.target.closest('[data-xdel]');if(xd){snap();const L=(st.wextra||{})[wk]||[];const k=L.findIndex(x=>x.id===xd.dataset.xdel);if(k>=0)L.splice(k,1);selW=null;save();render();return}const a=e.target.closest('[data-wact]');if(!a)return;const act=a.dataset.wact;
@@ -1781,8 +1791,8 @@ function weekActions(W){if(isClosed())return `<div class="wact"><select id="wTea
  const tsel=`<select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`;
  const full=`${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button><button data-addx="1">+ Entreno extra</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}`;
- if(isM())return `<div class="wact mw">${tsel}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''} respecto al horario tipo</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:`<div class="wtip ok"><span>✓ Igual que el horario tipo</span><button data-copyw="1">⧉ Copiar de otra semana</button></div>`})():''}<div class="wh" hidden>${full}</div></div>`;
- return `<div class="wact">${tsel}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
+ if(isM())return `<div class="wact mw">${tsel}${isRO()?'<button class="rqgo" data-req="1">✉️ Pedir un cambio</button>':''}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''} respecto al horario tipo</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:`<div class="wtip ok"><span>✓ Igual que el horario tipo</span><button data-copyw="1">⧉ Copiar de otra semana</button></div>`})():''}<div class="wh" hidden>${full}</div></div>`;
+ return `<div class="wact">${tsel}${isRO()?'<button class="rqgo" data-req="1">✉️ Pedir un cambio</button>':''}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button><button data-addx="1">+ Entreno extra</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}</div>`}
 function mmOpen(k){const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept).length,und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length,inc=st.inc.filter(i=>incWeek(i,W)).length;
  const it=(go,ic,t,sub)=>`<button data-go='${go}'><span class="mi">${ic}</span><span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
@@ -1993,7 +2003,7 @@ function onBadge(){const b=$('#onb');if(!b)return;if(!ON){b.classList.add('hide'
  b.innerHTML=`<i class="od"></i><span><b>${isRO()?'👁 Solo lectura':'☁️ Online'} · ${esc(ON.club||'')}</b><small>${esc(l2)}</small></span>`;
  b.title=(isRO()?'Viendo el calendario online en modo lectura':'Trabajando online: los cambios se comparten con los demás')+(ON.sync?'\nÚltima sincronización: '+new Date(ON.sync).toLocaleString('es-ES'):'')}
 setInterval(()=>{try{onStatus()}catch(_){}},30000);
-function onStatus(){onBadge();const e=$('#onl');if(!e)return;if(!ON){e.textContent='';e.className='';return}
+function onStatus(){onBadge();try{rqBadge()}catch(_){};const e=$('#onl');if(!e)return;if(!ON){e.textContent='';e.className='';return}
  e.className=onErr?'off':'on';e.textContent=isRO()?'👁 Solo lectura · '+ON.club:(onErr?'☁️ Sin conexión':ON.dirty?'☁️ Guardando…':'☁️ Online · '+ON.club)}
 function takeRemote(o,why){st=o.data;norm();reTM();ON.rev=o.rev;ON.dirty=false;ON.sync=Date.now();ON.club=o.club;ON.role=o.role;ON.me=o.me;onStore();
  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}selW=null;movW=null;pendMove=null;hist=[];$('#bUndo').disabled=true;
@@ -2012,7 +2022,7 @@ async function onlineInit(){onLoad();let tok=null;const m=location.hash.match(/[
  catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();toast('Tu acceso online ha sido anulado. Sigues con la copia de este dispositivo.');return}onErr='x';onStatus()}
  startPoll()}
 function startPoll(){clearInterval(onT);onT=setInterval(onPoll,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPoll()})}
-async function onPoll(){if(!ON||onBusy||document.hidden)return;try{const p=await rpc('pp_poll',{p_token:ON.token});onOk();
+async function onPoll(){if(!ON||onBusy||document.hidden)return;try{const p=await rpc('pp_poll',{p_token:ON.token});onOk();if(!isRO()){const old=ON.reqs||0;ON.reqs=p.reqs||0;onStore();rqBadge();if(ON.reqs>old)toast('📨 Tienes '+(ON.reqs-old>1?(ON.reqs-old)+' peticiones nuevas':'una petición nueva')+' de entrenadores.')}else checkMine();
   if(p.rev!==ON.rev){if(ON.dirty){const o=await rpc('pp_open',{p_token:ON.token});onConflict(o)}else{const o=await rpc('pp_open',{p_token:ON.token});takeRemote(o,'Calendario actualizado'+(o.updated_by?': cambios de '+o.updated_by:'')+'.')}}
   else if(ON.dirty)onPush();onStatus()}
  catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();clearInterval(onT);toast('Tu acceso online ha sido anulado.');return}onErr='x';onStatus()}}
@@ -2055,7 +2065,83 @@ async function onDlgClick(ev){const e=$('#dlgOn'),b=ev.target.closest('[data-on]
    const wasRO=isRO();ON=null;onStore();clearInterval(onT);applyRO();if(wasRO){try{const l=JSON.parse(localStorage.getItem('pp-localbak')||'null');if(l&&l.data){st=l.data;norm();reTM();localStorage.setItem(KEY,JSON.stringify(st))}}catch(_){}render()}
    toast('Desconectado.');$('#dlgOn').remove();return}}
  catch(err){toast(err.pp==='PP_SELF'?'No puedes quitarte a ti mismo.':'No se pudo completar. Revisa la conexión.')}}
-$('#bOn').addEventListener('click',openOnline);$('#onb').addEventListener('click',openOnline);
+$('#bOn').addEventListener('click',openOnline);
+/* ================= PETICIONES DE ENTRENADORES ================= */
+function myReqs(){try{return JSON.parse(localStorage.getItem('pp-myreqs')||'[]')}catch(_){return[]}}
+function setMyReqs(a){try{localStorage.setItem('pp-myreqs',JSON.stringify(a.slice(-80)))}catch(_){}}
+const RQK={cancel:'Cancelar un entreno',move:'Mover un entreno',extra:'Añadir un entreno extra',other:'Otra petición'};
+function slotOpts(){return st.fields.map(F=>F.slots.map((sl,s)=>`<option value="${F.id}|${s}">${esc(F.name)} · ${esc(sl)}</option>`).join('')).join('')}
+function reqTxt(r){const p=r.payload||{},tn=(TM[p.team]||{}).name||p.tname||'?';
+ if(r.kind==='cancel')return `${tn}: cancelar ${p.fromTxt||''}`;
+ if(r.kind==='move')return `${tn}: mover ${p.fromTxt||''} → ${p.toTxt||''}`;
+ if(r.kind==='extra')return `${tn}: entreno extra ${p.toTxt||''}`;
+ return `${tn}: ${p.note||'petición'}`}
+function openReqForm(pre){pre=pre||{};let e=document.createElement('div');e.className='dlg';e.id='dlgRq';
+ let me='';try{me=localStorage.getItem('pp-coach')||''}catch(_){}
+ const team=pre.team||(focusT&&TM[focusT]?focusT:(st.teams[0]||{}).id);
+ e.innerHTML=`<div role="dialog" aria-label="Pedir un cambio"><button class="xb2" data-rq="x" aria-label="Cerrar" style="float:right">×</button><h3>✉️ Pedir un cambio</h3>
+ <p class="note">Para la <b>${esc(weekRange(wk).toLowerCase())}</b>. El organizador la recibe, ve cómo quedaría y la acepta o la rechaza.</p>
+ <label class="ml">Tu nombre<input type="text" id="rqMe" value="${esc(me)}" placeholder="Ej.: Marc (entrenador Alevín B)"></label>
+ <label class="ml">Equipo<select id="rqT">${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===team?' selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+ <label class="ml">Qué necesitas<select id="rqK">${Object.entries(RQK).map(([k,v])=>`<option value="${k}"${k===(pre.kind||'cancel')?' selected':''}>${v}</option>`).join('')}</select></label>
+ <div id="rqBody"></div>
+ <label class="ml">Motivo o comentario<input type="text" id="rqN" placeholder="Ej.: excursión del colegio, partido amistoso…"></label>
+ <div class="eb"><button class="p" data-rq="send">Enviar petición</button><button data-rq="x">Cancelar</button></div>
+ <h4 style="margin-top:14px">Mis peticiones</h4><div id="rqMine"><p class="note">Cargando…</p></div></div>`;
+ document.body.appendChild(e);
+ const body=()=>{const k=$('#rqK').value,t=$('#rqT').value,W=computeWeek(wk),L=W.items.filter(i=>i.x.t===t&&!i.extra&&i.st!=='fest'&&i.st!=='cancel'&&i.st!=='off'&&i.st!=='match');
+  const which=`<label class="ml">Qué entreno<select id="rqS">${L.map(i=>`<option value="${i.x.id}"${i.x.id===pre.sid?' selected':''}>${esc(posTxt(ACT(i)?i:(i.from||i.x)))}</option>`).join('')||'<option value="">No tiene entrenos esta semana</option>'}</select></label>`;
+  const to=`<div class="mo-g"><label class="ml">Día${k==='move'?' nuevo':''}<select id="rqD">${DAYS.map((d,i)=>`<option value="${i}">${d} ${dparse(W.dates[i]).getDate()}</option>`).join('')}</select></label><label class="ml">Campo y hora<select id="rqF">${slotOpts()}</select></label></div>`;
+  $('#rqBody').innerHTML=k==='cancel'?which:k==='move'?which+to:k==='extra'?to:''};
+ body();e.querySelector('#rqK').onchange=body;e.querySelector('#rqT').onchange=()=>{pre.sid=null;body()};
+ loadMine();
+ e.addEventListener('click',async ev=>{const b=ev.target.closest('[data-rq]');if(ev.target===e||b&&b.dataset.rq==='x'){e.remove();return}if(!b||b.dataset.rq!=='send')return;
+  const me=$('#rqMe').value.trim(),t=$('#rqT').value,k=$('#rqK').value,note=$('#rqN').value.trim();if(!me){toast('Escribe tu nombre para que el organizador sepa quién lo pide.');return}
+  try{localStorage.setItem('pp-coach',me)}catch(_){}
+  const W=computeWeek(wk),p={wk,wr:weekRange(wk),team:t,tname:TM[t].name,note};
+  if(k==='cancel'||k==='move'){const sid=($('#rqS')||{}).value;if(!sid){toast('Este equipo no tiene entrenos esta semana.');return}const i=W.items.find(j=>j.x.id===sid);p.sid=sid;p.from=ACT(i)?{f:i.f,d:i.d,s:i.s}:{f:(i.from||i.x).f,d:(i.from||i.x).d,s:(i.from||i.x).s};p.fromTxt=posTxt(p.from)+' ('+fmtD(dparse(W.dates[p.from.d]))+')'}
+  if(k==='move'||k==='extra'){const [f,s]=$('#rqF').value.split('|');p.to={f,d:+$('#rqD').value,s:+s};p.toTxt=posTxt(p.to)+' ('+fmtD(dparse(W.dates[p.to.d]))+')'}
+  if(k==='other'&&!note){toast('Explica en el comentario qué necesitas.');return}
+  b.textContent='Enviando…';b.disabled=true;
+  try{const id=await rpc('pp_req_create',{p_token:ON.token,p_kind:k,p_payload:p,p_name:me});const m=myReqs();m.push(id);setMyReqs(m);toast('Petición enviada al organizador ✉️');$('#rqN').value='';b.textContent='Enviar petición';b.disabled=false;loadMine()}
+  catch(err){b.textContent='Enviar petición';b.disabled=false;toast(err.pp==='PP_TOOMANY'?'Hay demasiadas peticiones pendientes. Avisa al organizador.':'No se pudo enviar. Revisa la conexión.')}})}
+async function loadMine(){const box=$('#rqMine');if(!box)return;const ids=myReqs();if(!ids.length){box.innerHTML='<p class="note">Aún no has enviado ninguna.</p>';return}
+ try{const L=await rpc('pp_req_mine',{p_token:ON.token,p_ids:ids});box.innerHTML=`<ul class="okl">${L.slice(0,15).map(r=>`<li><div><b>${esc(reqTxt(r))}</b><small>${esc((r.payload||{}).wr||'')} · ${r.status==='pending'?'⏳ Pendiente':r.status==='accepted'?'✅ Aceptada':'❌ Rechazada'}${r.answer?' · «'+esc(r.answer)+'»':''}</small></div></li>`).join('')}</ul>`}
+ catch(_){box.innerHTML='<p class="note">Sin conexión.</p>'}}
+let mineSeen=null;
+async function checkMine(){if(!ON||!isRO())return;const ids=myReqs();if(!ids.length)return;try{const L=await rpc('pp_req_mine',{p_token:ON.token,p_ids:ids});
+ let prev={};try{prev=JSON.parse(localStorage.getItem('pp-myreqs-st')||'{}')}catch(_){}const now={};
+ L.forEach(r=>{now[r.id]=r.status;if(prev[r.id]==='pending'&&r.status!=='pending')toast((r.status==='accepted'?'✅ Aceptada: ':'❌ Rechazada: ')+reqTxt(r)+(r.answer?' · '+r.answer:''))});
+ try{localStorage.setItem('pp-myreqs-st',JSON.stringify(now))}catch(_){}if($('#rqMine'))loadMine()}catch(_){}}
+/* ---- organizador ---- */
+function rqBadge(){const b=$('#rqb');if(!b)return;const n=ON&&!isRO()?(ON.reqs||0):0;b.classList.toggle('hide',!n);b.innerHTML=`📨<span class="lgT">&nbsp;Peticiones</span> <b>${n}</b>`}
+async function openReqs(){$('.more').open=false;let e=$('#dlgRqs');if(!e){e=document.createElement('div');e.id='dlgRqs';e.className='dlg';document.body.appendChild(e);e.addEventListener('click',rqsClick)}
+ e.innerHTML=`<div role="dialog" aria-label="Peticiones de entrenadores"><button class="xb2" data-rr="x" aria-label="Cerrar" style="float:right">×</button><h3>📨 Peticiones de entrenadores</h3><div id="rqsB"><p class="note">Cargando…</p></div></div>`;await renderReqs()}
+let RQS=[];
+async function renderReqs(){const b=$('#rqsB');if(!b)return;try{RQS=await rpc('pp_req_list',{p_token:ON.token})}catch(_){b.innerHTML='<p>Sin conexión. Prueba en un momento.</p>';return}
+ const P=RQS.filter(r=>r.status==='pending'),D=RQS.filter(r=>r.status!=='pending');ON.reqs=P.length;onStore();rqBadge();
+ const row=r=>`<li><div><b>${esc(reqTxt(r))}</b><small>${esc((r.payload||{}).wr||'')} · pide <b>${esc(r.by_name)}</b> · ${esc(ago(Date.parse(r.created_at)))}${(r.payload||{}).note?' · «'+esc(r.payload.note)+'»':''}</small></div>${r.status==='pending'?`<span class="ab2"><button class="g" data-rr="rev" data-id="${r.id}">Revisar</button></span>`:`<small>${r.status==='accepted'?'✅ Aplicada':'❌ Rechazada'} por ${esc(r.decided_by||'')}${r.answer?' · «'+esc(r.answer)+'»':''}</small>`}</li>`;
+ b.innerHTML=(P.length?`<ul class="okl">${P.map(row).join('')}</ul>`:'<p>No hay peticiones pendientes. 👍</p>')+(D.length?`<details style="margin-top:10px"><summary>Resueltas (últimos 30 días)</summary><ul class="okl">${D.map(row).join('')}</ul></details>`:'')}
+async function rqsClick(ev){const e=$('#dlgRqs'),b=ev.target.closest('[data-rr]');if(ev.target===e||b&&b.dataset.rr==='x'){e.remove();return}if(!b)return;
+ if(b.dataset.rr==='rev'){const r=RQS.find(x=>x.id==b.dataset.id);if(r){e.remove();reviewReq(r)}}}
+function reviewReq(r){const p=r.payload||{};if(p.wk&&p.wk!==wk){wk=p.wk;selW=null;render()}if(TM[p.team]&&tab==='w'){focusT=p.team;render()}
+ const W=computeWeek(wk),it=p.sid?W.items.find(j=>j.x.id===p.sid):null;let imp='',ok=true,why='Petición de '+r.by_name+(p.note?': '+p.note:'');
+ if(r.kind==='cancel'||r.kind==='move'){if(!it){ok=false;imp='<div class="pbox">Ese entreno ya no existe en esta semana (el horario ha cambiado). Puedes rechazarla o hacerlo a mano.</div>'}
+  else imp=implHTML(p.sid,r.kind==='cancel'?{x:1,why}:{f:p.to.f,d:p.to.d,s:p.to.s,why},'Si la aplicas')}
+ else if(r.kind==='extra'){const F=fld(p.to.f),key=p.to.f+'|'+p.to.d+'|'+p.to.s,l=(W.red[key]||0)+W.items.filter(j=>ACT(j)&&j.f===p.to.f&&j.d===p.to.d&&j.s===p.to.s&&!j.x.exc).reduce((a,j)=>a+U(j.x),0),u=(TM[p.team]||{}).units||1;
+  imp=`<div class="impl"><div class="ih">Si la aplicas</div><ul><li><span>📍</span><span>${esc(posTxt(p.to))} · ocupación <b>${fmtN(l+u)}/${F?F.cap:'?'}</b>${F&&l+u>F.cap+1e-9?' (se pasa)':''}</span></li>${W.items.some(j=>ACT(j)&&j.x.t===p.team&&j.d===p.to.d)?'<li><span>⚠️</span><span>Ese día ya entrena</span></li>':''}${TM[p.team]&&isOut(TM[p.team],p.to.d,p.to.s)?'<li><span>⏱</span><span>Fuera de su horario</span></li>':''}</ul></div>`}
+ else imp='<p class="note">Petición libre: hazla a mano si procede y márcala como aplicada.</p>';
+ const e=document.createElement('div');e.className='dlg';e.innerHTML=`<div role="dialog" aria-label="Revisar petición"><h3>📨 ${esc(RQK[r.kind])}</h3><p><b>${esc(reqTxt(r))}</b><br><span class="note">${esc(p.wr||'')} · pide ${esc(r.by_name)}${p.note?' · «'+esc(p.note)+'»':''}</span></p>${imp}
+ <label class="ml">Respuesta para el entrenador (opcional)<input type="text" id="rrA" placeholder="Ej.: hecho / no hay sitio ese día"></label>
+ <div class="eb"><button class="p" data-rv="ok"${ok?'':' disabled'}>${r.kind==='other'?'Marcar como hecha':'✓ Aplicar el cambio'}</button><button class="r" data-rv="no">✗ Rechazar</button><button data-rv="x">Más tarde</button></div></div>`;
+ document.body.appendChild(e);
+ e.addEventListener('click',async ev=>{const b=ev.target.closest('[data-rv]');if(ev.target===e||b&&b.dataset.rv==='x'){e.remove();return}if(!b)return;const ans=$('#rrA').value.trim();
+  if(b.dataset.rv==='ok'){if(r.kind==='cancel')setOv(p.sid,{x:1,why});else if(r.kind==='move'){const v=(it&&it.v)||[];setOv(p.sid,{f:p.to.f,d:p.to.d,s:p.to.s,v,why})}else if(r.kind==='extra')addExtra(p.team,p.to)}
+  try{await rpc('pp_req_decide',{p_token:ON.token,p_id:r.id,p_status:b.dataset.rv==='ok'?'accepted':'rejected',p_answer:ans});ON.reqs=Math.max(0,(ON.reqs||1)-1);onStore();rqBadge();toast(b.dataset.rv==='ok'?'Petición aplicada. El entrenador lo verá.':'Petición rechazada.')}
+  catch(_){toast('Cambio hecho, pero no se pudo avisar al entrenador. Revisa la conexión.')}
+  e.remove()})}
+$('#rqb').addEventListener('click',openReqs);
+$('#onb').addEventListener('click',openOnline);
 onlineInit();
 }
 </script>
