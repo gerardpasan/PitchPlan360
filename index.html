@@ -132,6 +132,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
     <button id="bOn">☁️ Online y equipo</button>
     <button id="bBak">💾 Guardar copia de seguridad</button>
     <button id="bRes">♻️ Restaurar copia de seguridad</button>
+    <button id="bURes">↩ Deshacer la última restauración</button>
     <hr>
     <button id="bInst">Cómo instalar la app</button>
     <button id="bLogo">Subir escudo del club</button>
@@ -586,6 +587,7 @@ header nav{grid-area:nav!important;margin-top:4px!important}
 .pvbn{position:sticky;top:0;z-index:80;background:#1E1A00;color:#FFC400;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
 /* ===== Peticiones ===== */
 body.online #a3av{display:none!important}
+.rsel{display:grid;gap:6px;margin:4px 0 8px}
 .rqpref{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;display:grid;gap:2px}.rqpref .note{font-size:12px}
 .rqf{margin:8px 0}.okl li.rq-accepted{border-left:4px solid #3D9A62}.okl li.rq-rejected{border-left:4px solid var(--bad)}.okl li.rq-pending{border-left:4px solid #E4893A}.okl li.rq-withdrawn{opacity:.6}
 .rqb{display:flex;align-items:center;gap:4px;border:0;background:#FFC400;color:#1E1A00;border-radius:12px;padding:0 12px;min-height:38px;font-weight:700;cursor:pointer;flex:none;animation:popin .2s}
@@ -606,7 +608,7 @@ body.online header{border-bottom-color:#3DDC84}
 #onl{font-weight:600}#onl.on{color:#9FE0B5}#onl.off{color:#FFB4A2}
 .okl{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}.okl li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
 .okl small{display:block;color:var(--mut);font-size:12px}.okl .ab2{display:flex;gap:4px;flex-wrap:wrap}.okl .ab2 button{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13px}.okl .ab2 .r{color:var(--bad)}
-body.ro #optCtl,body.ro #bUndo,body.ro nav [data-tab=e],body.ro nav [data-tab=c],body.ro #modeBar [data-mode=h],body.ro .wact [data-inc],body.ro .wact [data-reset],body.ro .wact [data-closew],body.ro .wact [data-reopen],body.ro .wact [data-sh=winc],body.ro .wact .wa-r,body.ro .ab,body.ro #bImp,body.ro #bRes,body.ro #bLogo,body.ro #bLogoDel,body.ro .skn,body.ro #wed .eb,body.ro #wed label.ml,body.ro #wed .pcf .ab2,body.ro #wchg .ab2,body.ro #wchg .eb,body.ro #wchg [data-asel],body.ro .tplnote{display:none!important}
+body.ro #optCtl,body.ro #bUndo,body.ro nav [data-tab=e],body.ro nav [data-tab=c],body.ro #modeBar [data-mode=h],body.ro .wact [data-inc],body.ro .wact [data-reset],body.ro .wact [data-closew],body.ro .wact [data-reopen],body.ro .wact [data-sh=winc],body.ro .wact .wa-r,body.ro .ab,body.ro #bImp,body.ro #bRes,body.ro #bURes,body.ro #bLogo,body.ro #bLogoDel,body.ro .skn,body.ro #wed .eb,body.ro #wed label.ml,body.ro #wed .pcf .ab2,body.ro #wchg .ab2,body.ro #wchg .eb,body.ro #wchg [data-asel],body.ro .tplnote{display:none!important}
 body.ro .chip{cursor:pointer}body.ro #modeBar{display:none}body.ro .more{margin-left:auto}
 @media(max-width:760px){body.ro header nav{display:none}body.ro{--nh:0px}}
 /* ===== Selector de vista ===== */
@@ -645,7 +647,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.11.0';
+const APPV='1.11.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1664,11 +1666,26 @@ document.body.addEventListener('change',e=>{if(!impData)return;if(e.target.name=
  if(e.target.dataset.unk!=null){impData.map[e.target.dataset.unk]=e.target.value;renderImp()}if(e.target.id==='impS'){impData.si=+e.target.value;renderImp()}});
 $('#bBak').addEventListener('click',async()=>{$('.more').open=false;try{const dl=await saver(),d=new Date(),ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const js=JSON.stringify({app:'PitchPlan360',ver:APPV,at:d.toISOString(),data:st},null,1);await dl.save({filename:'PitchPlan360 copia '+ds+'.json',data:new TextEncoder().encode(js)});try{localStorage.setItem('pp-lastbak',String(Date.now()))}catch(_){}toast('Copia de seguridad guardada. Guárdala en un sitio seguro (Drive, correo…).')}catch(e){if(!e||e.code!=='declined')toast('No se pudo guardar la copia.')}});
+$('#bURes').addEventListener('click',()=>{$('.more').open=false;openUndoRestore()});
 $('#bRes').addEventListener('click',()=>{$('.more').open=false;$('#fbk').value='';$('#fbk').click()});
+const RPART={tpl:{t:'Equipos, campos y horario tipo',k:['teams','fields','ses','nVest','blocked','alias','refA']},wk:{t:'Cambios de las semanas (movidos, cancelados, extras, notas, semanas cerradas)',k:['wov','wextra','wkeep','wskip','wclosed','wnotes','wprop']},inc:{t:'Partidos, festivos y avisos',k:['inc']},look:{t:'Aspecto (tema de colores y escudo)',k:['skin','clubLogo']}};
+function preRestore(){try{const x=JSON.parse(localStorage.getItem('pp-prerestore')||'null');return x&&x.data?x:null}catch(_){return null}}
 $('#fbk').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(_){toast('Ese archivo no es una copia de PitchPlan360.');return}
  const d=o&&o.app==='PitchPlan360'&&o.data;if(!d||!Array.isArray(d.teams)||!Array.isArray(d.ses)){toast('Ese archivo no es una copia de PitchPlan360.');return}
- let el=document.createElement('div');el.className='dlg';el.innerHTML=`<div role="dialog" aria-label="Restaurar copia"><h3>Restaurar copia de seguridad</h3><p>Copia del <b>${esc(new Date(o.at).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'}))}</b> · ${d.teams.length} equipos · ${d.ses.filter(x=>!x.to).length} entrenos en el horario tipo · ${Object.keys(d.wov||{}).length} semanas con cambios.</p><div class="pbox">Se sustituirá todo lo que tienes ahora por esta copia. Si te equivocas, puedes pulsar <b>Deshacer</b>.</div><div class="eb"><button class="p" data-r="ok">Restaurar</button><button data-r="no">Cancelar</button></div></div>`;document.body.appendChild(el);
- el.addEventListener('click',ev=>{const b=ev.target.closest('[data-r]');if(ev.target===el||b&&b.dataset.r==='no'){el.remove();return}if(b&&b.dataset.r==='ok'){snap();st=d;norm();reTM();selW=null;movW=null;save();applySkin();render();el.remove();toast('Copia restaurada.')}})});
+ const nW=Object.keys(d.wov||{}).length+Object.keys(d.wextra||{}).length,pr=preRestore();
+ let el=document.createElement('div');el.className='dlg';el.innerHTML=`<div role="dialog" aria-label="Restaurar copia"><h3>Restaurar copia de seguridad</h3><p>Copia del <b>${esc(new Date(o.at).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'}))}</b> · ${d.teams.length} equipos · ${d.ses.filter(x=>!x.to).length} entrenos en el horario tipo · ${nW} semana${nW===1?'':'s'} con cambios · ${(d.inc||[]).length} partidos/festivos/avisos.</p>
+ <p style="margin:8px 0 4px"><b>¿Qué quieres recuperar de esta copia?</b> Lo que no marques se queda como lo tienes ahora.</p>
+ <div class="rsel">${Object.entries(RPART).map(([k,v])=>`<label class="ck"><input type="checkbox" data-rp="${k}"${k==='tpl'?' checked':''}> ${v.t}</label>`).join('')}</div>
+ <div class="pbox">Antes de restaurar se guarda una copia de cómo lo tienes ahora, para poder volver atrás aunque cierres la app.</div>
+ <div class="eb"><button class="p" data-r="ok">Restaurar lo marcado</button><button data-r="no">Cancelar</button></div></div>`;document.body.appendChild(el);
+ el.addEventListener('click',ev=>{const b=ev.target.closest('[data-r]');if(ev.target===el||b&&b.dataset.r==='no'){el.remove();return}if(!b||b.dataset.r!=='ok')return;
+  const parts=[...el.querySelectorAll('[data-rp]:checked')].map(x=>x.dataset.rp);if(!parts.length){toast('Marca al menos una parte.');return}
+  try{localStorage.setItem('pp-prerestore',JSON.stringify({at:Date.now(),data:st}))}catch(_){}
+  snap();const n=JSON.parse(JSON.stringify(st));parts.forEach(k=>RPART[k].k.forEach(key=>{if(d[key]!==undefined)n[key]=JSON.parse(JSON.stringify(d[key]));else delete n[key]}));
+  st=n;norm();reTM();selW=null;movW=null;save();applySkin();render();el.remove();toast('Restaurado: '+parts.map(k=>RPART[k].t.split(' (')[0].toLowerCase()).join(', ')+'. Puedes deshacerlo.')})});
+function openUndoRestore(){const pr=preRestore();if(!pr){toast('No hay ninguna restauración que deshacer.');return}
+ const el=document.createElement('div');el.className='dlg';el.innerHTML=`<div role="dialog" aria-label="Deshacer restauración"><h3>↩ Deshacer la última restauración</h3><p>Vuelve a dejarlo todo exactamente como estaba el <b>${esc(new Date(pr.at).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'}))}</b>, justo antes de restaurar la copia.</p><div class="eb"><button class="p" data-u="ok">Volver a como estaba</button><button data-u="no">Cancelar</button></div></div>`;document.body.appendChild(el);
+ el.addEventListener('click',ev=>{const b=ev.target.closest('[data-u]');if(ev.target===el||b&&b.dataset.u==='no'){el.remove();return}if(b){snap();st=pr.data;norm();reTM();selW=null;save();applySkin();render();try{localStorage.removeItem('pp-prerestore')}catch(_){}el.remove();toast('Recuperado como estaba antes de restaurar.')}})}
 $('#bImp').addEventListener('click',()=>{$('.more').open=false;$('#fx').value='';$('#fx').click()});
 $('#fx').addEventListener('change',e=>{const f=e.target.files[0];if(f)readExcel(f)});
 
