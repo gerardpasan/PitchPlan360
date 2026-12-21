@@ -1,5 +1,9 @@
 # PitchPlan360 by GpM1978
 
+**PitchPlan360** forma parte de **[Appsis360](https://appsis360.com)**, el catálogo de apps de Gerard Pasan Mora.
+
+Usar la app: [pitchplan360.appsis360.com](https://pitchplan360.appsis360.com) · Ficha y capturas: [appsis360.com/apps/pitchplan360/](https://appsis360.com/apps/pitchplan360/) · Manual: [appsis360.com/apps/pitchplan360/manual/](https://appsis360.com/apps/pitchplan360/manual/)
+
 Planificador de entrenos de fútbol base: horario tipo de la temporada, ajustes semana a semana (partidos, festivos, equipos que no entrenan), propuestas automáticas a confirmar, PDF y envío por WhatsApp.
 
 ## Archivos
