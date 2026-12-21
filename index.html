@@ -133,6 +133,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
     <button id="bBak">💾 Guardar copia de seguridad</button>
     <button id="bRes">♻️ Restaurar copia de seguridad</button>
     <hr>
+    <button id="bTplM" class="monly">📋 Horario tipo de la temporada</button>
     <button id="bInst">Cómo instalar la app</button>
     <button id="bLogo">Subir escudo del club</button>
     <button id="bLogoDel" class="hide">Quitar escudo del club</button>
@@ -536,6 +537,37 @@ body.ro [data-mm=inc]{display:none}.ifm .hide{display:none!important}
 .wact.mw .wtip button{min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap;flex:none;background:var(--card)}
 #dlgWk .wkl{display:grid;gap:6px;max-height:44vh;overflow:auto;margin:8px 0}
 .wact button:disabled{opacity:.45;cursor:not-allowed}
+/* ===== Móvil compacto (v1.10.1) ===== */
+.monly{display:none}
+@media(max-width:760px){
+ .monly{display:block}
+ .stats{display:none!important}
+ header{padding:4px 8px 0!important}
+ .hin{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap}
+ .hin .top{flex:1;min-width:0;gap:6px;flex-wrap:nowrap}.hin .bar{margin:0!important;padding:4px 0!important;flex:none;gap:4px!important}
+ .hin .bar .btn{min-height:34px!important;padding:0 9px!important}
+ .lg{height:26px!important}.club{height:28px!important}
+ .onb{position:static!important;max-width:34vw;padding:2px 7px 2px 6px!important}.onb b{font-size:10.5px!important}.onb small{font-size:9.5px!important}
+ .rqb{position:static!important;min-height:30px!important;padding:0 7px!important}
+ body.online .top{padding-bottom:0!important}
+ body.tabw #modeBar{display:none!important}
+ .wkbar{padding:4px 8px!important;gap:4px!important}.wkbar h2{font-size:16px!important}.wkbar>button{min-height:32px!important;min-width:34px!important}
+ .wact.mw{gap:4px!important;margin-top:2px!important}
+ .wact.mw .wr1{display:flex;gap:4px}.wact.mw .wr1 .wsel{flex:1;min-height:34px!important;font-size:14px!important}.wact.mw .wr1 [data-mm=more]{flex:0 0 44px;min-height:34px;font-size:20px;line-height:1;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+ .wact.mw .w4 button{min-height:34px!important;font-size:13.5px}
+ .wact.mw .wtip{padding:2px 2px 2px 8px!important;font-size:12px!important}.wact.mw .wtip button{min-height:28px!important;font-size:12px!important}
+ .vsel{margin:0 0 4px!important;font-size:12px}.vsel .seg button{min-height:30px!important;font-size:13px!important;padding:0 8px!important}
+ .dtabs{gap:3px!important;margin-bottom:4px!important}.dtabs button{min-height:32px!important;display:flex!important;align-items:center;justify-content:center;gap:4px!important;padding:0!important}
+ .dtabs button span{font-size:11px!important}.dtabs button b{font-size:14px!important}.dtabs .fst{position:absolute;bottom:-1px;font-size:8px!important}
+ .mf h2{font-size:15px!important;margin:4px 0 3px!important}
+ :root{--nh:48px!important}
+ header nav .ti{font-size:17px!important}header nav button{font-size:11px!important}
+ #ftr .fin{padding:2px 8px calc(2px + env(safe-area-inset-bottom))!important;font-size:10px!important;flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;justify-content:center}
+ #ftr .fv{font-size:10px}
+ .aloin input{font-size:16px!important;min-height:42px!important}
+}
+.afl li>.aloin{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%}.aloin input{width:100%;box-sizing:border-box;display:block}.aloin .ab2{justify-content:flex-end}
+.aloin.mass{border:1px solid #EBC3B8;background:#FFF6F3;border-radius:10px;padding:8px;margin:6px 0;display:grid;gap:6px}
 /* ===== Peticiones ===== */
 .rqb{display:flex;align-items:center;gap:4px;border:0;background:#FFC400;color:#1E1A00;border-radius:12px;padding:0 12px;min-height:38px;font-weight:700;cursor:pointer;flex:none;animation:popin .2s}
 .rqb b{background:#1E1A00;color:#FFC400;border-radius:9px;padding:0 6px;font-size:12px}
@@ -594,7 +626,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.10.0';
+const APPV='1.10.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -706,7 +738,9 @@ function analyze(){
 const fmtN=n=>Number.isInteger(n)?String(n):String(n).replace('.',',');
 
 /* ---------- render ---------- */
-function render(){try{prewarm()}catch(_){};
+function render(){const y=window.scrollY,sl=[...document.querySelectorAll('#wgrid .scroll')].map(e=>e.scrollLeft);render0();
+ if(Math.abs(window.scrollY-y)>2)window.scrollTo(0,y);document.querySelectorAll('#wgrid .scroll').forEach((e,k)=>{if(sl[k])e.scrollLeft=sl[k]})}
+function render0(){try{prewarm()}catch(_){};
  applySkin();
  const A=analyze();lastIss=A;
  let SL;if(tab==='w'){const W=computeWeek(wk),cf=weekConflicts(W).filter(c=>!c.kept).length,un=W.items.filter(i=>i.st==='prop'||i.st==='noprop').length,no=W.items.filter(i=>i.st==='cancel'||i.st==='match'||i.st==='fest'||i.st==='off').length;
@@ -1069,7 +1103,8 @@ function renderChg0(W){if(isClosed()){$('#wchg').innerHTML=summaryHTML(W);return
    <button class="an" data-wsel="${i.x.id}"><b>${n(i.x.t)}</b><small>${i.fe?'Festivo':'Partido'} · su hora: ${esc(posTxt(i.from))}<br>${i.st==='prop'?'Propuesta: <b>'+esc(posTxt(i))+'</b>'+(isOut(TM[i.x.t],i.d,i.s)?' (fuera de su horario)':''):i.lost?'⚠ Su hueco propuesto ('+esc(posTxt(i.lost))+') ya no está libre':'No hay hueco libre'}</small></button>
    ${aloIn===i.x.id?`<div class="aloin"><input type="text" id="aloWhy" placeholder="Motivo (opcional): exámenes, viaje…"><span class="ab2"><button class="r" data-alook="${i.x.id}">Confirmar cancelación</button><button data-alono="1">No</button></span></div>`:`<span class="ab2">${i.st==='prop'?`<button class="g" data-aok="${i.x.id}">Aceptar</button>`:`<button data-apn="${i.x.id}">Buscar otro hueco</button>`}<button class="r" data-alo="${i.x.id}">Cancelar entreno</button></span>`}</li>`).join('')}</ul>
   <label class="ck" style="margin:8px 0;font-size:14px"><input type="checkbox" id="wAllow"${wAllow?' checked':''}> Se pueden mover otros equipos para hacer sitio</label>
-  <div class="eb" style="margin-top:4px">${und.some(i=>i.st==='prop')?'<button class="p" data-aacc="1">Aceptar las marcadas</button>':''}<button data-aopt="1">Mejorar propuestas</button><button class="r" data-alose="1">Cancelar todos</button></div>`;
+  ${aloIn==='__mass'?`<div class="aloin mass"><b>Cancelar los marcados</b><input type="text" id="massWhy" placeholder="Motivo para todos (opcional)"><span class="ab2"><button class="r" data-amassok="1">Confirmar cancelación</button><button data-alono="1">No</button></span></div>`:''}
+  <div class="eb" style="margin-top:4px">${und.some(i=>i.st==='prop')?'<button class="p" data-aacc="1">Aceptar las marcadas</button>':''}<button class="r" data-amass="1">✕ Cancelar los marcados…</button><button data-aopt="1">Mejorar propuestas</button><button class="r" data-alose="1">Cancelar todos</button></div>`;
   h+='</div>'}
  const rows=[];
  it.forEach(i=>{const nm=n(i.x.t);
@@ -1155,14 +1190,14 @@ function optimizeWeek(extra){const W=computeWeek(wk);snap();const ov=st.wov[wk]=
  save();startPv(extra?'Propuesta para arreglar los problemas':'Propuesta de huecos para los equipos marcados',diffWeekLists(W,computeWeek(wk)));render()}
 function renderWEd(W){renderWEd0(W);postWEd(W)}
 function renderWEd0(W){const e=$('#wed'),i=W.items.find(j=>j.x.id===selW);if(!i){e.classList.add('hide');pendMove=null;if(sheetId==='wed')closeSheet(true);return}
- if(i.extra){const t=TM[i.x.t];e.classList.remove('hide');e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">Entreno extra solo esta semana: ${esc(posTxt(i))}</p><div class="eb"><button class="p" data-wact="move">${movW?'Toca la celda de destino…':'Mover'}</button><button class="r" data-xdel="${i.x.id}">Quitar</button></div>`;return}
+ if(i.extra){const t=TM[i.x.t];e.classList.remove('hide');e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">Entreno extra solo esta semana: ${esc(posTxt(i))}</p>${t.vest>0?`<label class="ml">Vestuario<input type="text" id="wVestX" value="${esc(fmtV(i.v))}" placeholder="S/V" inputmode="numeric"></label>`:''}<div class="eb"><button class="p" data-wact="move">${movW?'Toca la celda de destino…':'Mover'}</button><button class="r" data-xdel="${i.x.id}">Quitar</button></div>`;return}
  const t=TM[i.x.t],o=(st.wov[wk]||{})[i.x.id];e.classList.remove('hide');
  if(pendMove&&pendMove.id===i.x.id){const p=pendMove,out=isOut(t,p.d,p.s);
   e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">${esc(posTxt(i))} → <b>${esc(posTxt(p))}</b>${out?'<br><span style="color:var(--sel);font-weight:700">Fuera de su horario ('+esc(horTxt(t,p.f))+')</span>':''}</p><label class="ml">Motivo (opcional)<input type="text" id="mvWhy" placeholder="Ej.: exámenes, falta de campo, viaje"></label><p style="margin:10px 0 0;font-weight:600">¿Cómo aplico el cambio?</p>
   <div class="eb"><button class="p" data-wact="sc1">Solo esta semana</button><button class="p" data-wact="sc2">A partir de esta semana</button><button data-wact="sc0">Cancelar</button></div><p class="note" style="margin-top:8px">«A partir de esta semana» cambia el horario tipo desde ${esc(fmtD(dparse(wk)))}; las semanas anteriores no cambian.</p>`;return}
  if(multiOff===i.x.id){e.innerHTML=multiOffHTML(W,i);return}
  if(loseAsk===i.x.id){e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">${esc(posTxt(i.from||i.x))}</p><p style="margin:6px 0;font-weight:600">Cancelar el entreno de este día</p><label class="ml">Motivo (opcional)<input type="text" id="wWhy" placeholder="Ej.: exámenes, falta de campo, viaje"></label>
-  <div class="eb"><button class="p" data-wact="loseok">Confirmar</button><button data-wact="losecan">Cancelar</button></div>`;setTimeout(()=>{const x=$('#wWhy');if(x)x.focus()},30);return}
+  <div class="eb"><button class="p" data-wact="loseok">Confirmar</button><button data-wact="losecan">Cancelar</button></div>`;setTimeout(()=>{const x=$('#wWhy');if(x&&!isM())x.focus({preventScroll:true})},30);return}
  if(pendV&&pendV.w&&pendV.id===i.x.id){e.innerHTML=`<h3>${esc(t.name)}</h3><div class="pbox">🔒 Este equipo tiene el <b>vestuario fijo</b> (${esc(fmtV(i.v)||'S/V')}).<br>¿Cambiarlo a <b>${esc(fmtV(pendV.v)||'S/V')}</b> solo esta semana?</div><div class="eb"><button class="p" data-wact="vyes">Sí, cambiarlo</button><button data-wact="vno">No</button></div>`;return}
  const hh=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3>`,vch=(a,b)=>t.vest>0&&fmtV(a)!==fmtV(b)?`<br>Vestuario: ${esc(fmtV(a)||'S/V')} → <b>${esc(fmtV(b)||'S/V')}</b>`:'';
  if(isClosed()){e.innerHTML=hh+`<p class="note">Semana cerrada. Esta semana: ${ACT(i)?esc(posTxt(i)):esc(i.why||'no entrena')}${i.mot?'<br>Motivo: '+esc(i.mot):''}</p><p class="note">Pulsa «Reabrir semana» para hacer cambios.</p>`;return}
@@ -1195,7 +1230,7 @@ function postWEd(W){const e=$('#wed');if(e.classList.contains('hide')){placePop(
    if(cf.length)h=`<div class="pcf">${cf.map(c=>`<div><b>⚠ ${esc(c.txt)}</b><small>${esc(c.sub||'')}</small><span class="ab2"><button data-ckeep="${esc(c.k)}">Dejar así</button><button class="g" data-cfix="${esc(c.k)}">${c.vest?'Cambiar vestuario':'Arreglar'}</button></span></div>`).join('')}</div>`}
   if(h){const h3=e.querySelector('h3');if(top&&h3)h3.insertAdjacentHTML('afterend',h);else if(eb)eb.insertAdjacentHTML('beforebegin',h);else e.insertAdjacentHTML('beforeend',h)}}
  if(!e.querySelector('.pcx'))e.insertAdjacentHTML('afterbegin','<button class="xb2 pcx" data-wact="close" aria-label="Cerrar">×</button>');
- if(isM()){e.classList.remove('pop');if(sheetId!=='wed'&&!movW){openSheet('wed',TM[i.x.t].name);chipToTop()}}
+ if(isM()){e.classList.remove('pop');if(sheetId!=='wed'&&!movW){openSheet('wed',TM[i.x.t].name)}}
  else placePop()}
 function chipToTop(){setTimeout(()=>{const c=wg.querySelector(`[data-wid="${CSS.escape(selW||'')}"]`);if(!c)return;const r=c.getBoundingClientRect(),hh=document.querySelector('header').offsetHeight+60;if(r.top<hh||r.bottom>innerHeight*.4)window.scrollBy(0,r.top-hh)},30)}
 function placePop(){const e=$('#wed');if(isM()){e.classList.remove('pop');return}
@@ -1260,7 +1295,8 @@ $('#wkbar').addEventListener('click',e=>{const b=e.target.closest('[data-w]');
  if(e.target.closest('[data-ab]')){snap();st.refA=dkey(addD(dparse(wk),letterOf(wk)==='A'?7:0));save();render()}});
 var pendV=null;
 function applyWV(id,v){const i=computeWeek(wk).items.find(j=>j.x.id===id);if(!i)return;const o=(st.wov[wk]||{})[i.x.id];snap();st.wov[wk]=st.wov[wk]||{};st.wov[wk][i.x.id]=Object.assign({},o&&!o.x?o:{f:i.f,d:i.d,s:i.s},{v});save();render();toast('Vestuario cambiado a '+(fmtV(v)||'S/V')+' esta semana.')}
-$('#wed').addEventListener('change',e=>{if(e.target.id==='wVest'){const W=computeWeek(wk),i=W.items.find(j=>j.x.id===selW);if(!i)return;const v=(e.target.value.match(/\d+/g)||[]).map(Number),o=(st.wov[wk]||{})[i.x.id];if(TM[i.x.t].vfix){pendV={id:i.x.id,v,w:1};render();return}snap();st.wov[wk]=st.wov[wk]||{};st.wov[wk][i.x.id]=Object.assign({},o&&!o.x?o:{f:i.f,d:i.d,s:i.s},{v});save();render();toast('Vestuario cambiado a '+(fmtV(v)||'S/V')+' esta semana.');return}
+$('#wed').addEventListener('change',e=>{if(e.target.id==='wVestX'){const L=(st.wextra||{})[wk]||[],x=L.find(z=>z.id===selW);if(!x)return;snap();x.v=(e.target.value.match(/\d+/g)||[]).map(Number);save();render();toast('Vestuario del entreno extra: '+(fmtV(x.v)||'S/V'));return}
+ if(e.target.id==='wVest'){const W=computeWeek(wk),i=W.items.find(j=>j.x.id===selW);if(!i)return;const v=(e.target.value.match(/\d+/g)||[]).map(Number),o=(st.wov[wk]||{})[i.x.id];if(TM[i.x.t].vfix){pendV={id:i.x.id,v,w:1};render();return}snap();st.wov[wk]=st.wov[wk]||{};st.wov[wk][i.x.id]=Object.assign({},o&&!o.x?o:{f:i.f,d:i.d,s:i.s},{v});save();render();toast('Vestuario cambiado a '+(fmtV(v)||'S/V')+' esta semana.');return}
  if(e.target.id!=='wMot')return;const o=(st.wov[wk]||{})[selW];if(!o)return;snap();o.why=e.target.value.trim();save();render();toast('Motivo guardado.')});
 $('#wed').addEventListener('click',e=>{{const rp=e.target.closest('[data-rqp]');if(rp){const it=computeWeek(wk).items.find(j=>j.x.id===selW);if(it){selW=null;if(sheetId==='wed')closeSheet(true);render();openReqForm({team:it.x.t,kind:rp.dataset.rqp,sid:it.x.id})}return}}{const k=e.target.closest('[data-ckeep]'),f=e.target.closest('[data-cfix]');
  if(k){snap();st.wkeep=st.wkeep||{};(st.wkeep[wk]=st.wkeep[wk]||{})[k.dataset.ckeep]=1;save();render();toast('Marcado como «Dejar así».');return}
@@ -1298,7 +1334,10 @@ $('#wchg').addEventListener('click',e=>{const q=a=>e.target.closest('['+a+']');
  if(q('data-cfix')){const c=weekConflicts(computeWeek(wk)).find(x=>x.k===q('data-cfix').dataset.cfix);if(!c)return;if(c.vest){fixVests(c);return}q('data-cfix').textContent='Calculando…';setTimeout(()=>optimizeWeek(new Set(c.ids)),30);return}
  if(q('data-cfixall')){const ids=new Set();weekConflicts(computeWeek(wk)).filter(c=>!c.kept&&!c.vest).forEach(c=>c.ids.forEach(i=>ids.add(i)));q('data-cfixall').textContent='Calculando…';setTimeout(()=>optimizeWeek(ids),30);return}
  if(q('data-aok')){const W=computeWeek(wk),i=W.items.find(j=>j.x.id===q('data-aok').dataset.aok);if(i)setOv(i.x.id,{f:i.f,d:i.d,s:i.s,v:i.v,auto:1});return}
- if(q('data-alo')){aloIn=q('data-alo').dataset.alo;renderChg(computeWeek(wk));setTimeout(()=>{const x=document.getElementById('aloWhy');if(x)x.focus({preventScroll:true})},30);return}
+ if(q('data-alo')){aloIn=q('data-alo').dataset.alo;renderChg(computeWeek(wk));setTimeout(()=>{const x=document.getElementById('aloWhy');if(x){x.scrollIntoView({block:'nearest'});if(!isM())x.focus({preventScroll:true})}},30);return}
+ if(q('data-amass')){aloIn='__mass';renderChg(computeWeek(wk));setTimeout(()=>{const x=document.getElementById('massWhy');if(x)x.scrollIntoView({block:'nearest'})},30);return}
+ if(q('data-amassok')){const w=((document.getElementById('massWhy')||{}).value||'').trim(),W=computeWeek(wk),ids=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')&&(!focusT||i.x.t===focusT)&&!wUnsel.has(i.x.id)).map(i=>i.x.id);
+  aloIn=null;if(!ids.length){toast('No hay ninguno marcado.');renderChg(W);return}snap();const o=st.wov[wk]=st.wov[wk]||{};ids.forEach(id=>o[id]={x:1,why:w});save();render();toast(ids.length+' entreno'+(ids.length>1?'s':'')+' cancelado'+(ids.length>1?'s':'')+(w?' · '+w:'')+'. Puedes deshacerlo.');return}
  if(q('data-alook')){const id=q('data-alook').dataset.alook,w=((document.getElementById('aloWhy')||{}).value||'').trim();aloIn=null;setOv(id,{x:1,why:w});return}
  if(q('data-apn')){snap();unpin(q('data-apn').dataset.apn);save();render();const j=computeWeek(wk).items.find(x=>x.x.id===q('data-apn').dataset.apn);toast(j&&j.st==='prop'?'Nueva propuesta: '+posTxt(j)+'. Decide si la aceptas.':'No hay ningún hueco libre esta semana.');return}
  if(q('data-alono')){aloIn=null;renderChg(computeWeek(wk));return}
@@ -1497,7 +1536,7 @@ function doReset(all){snap();delete st.wov[wk];if(st.wprop)delete st.wprop[wk];i
  if(all){const W=computeWeek(wk);st.inc=st.inc.filter(i=>!(incWeek(i,W)&&(i.type==='match'||(i.from>=W.dates[0]&&(i.to||i.from)<=W.dates[4]))))}
  resetOpen=false;selW=null;wUnsel.clear();save();render();toast('La semana vuelve al horario tipo. Puedes deshacerlo.')}
 /* ---------- entreno extra / no entrena varios días ---------- */
-function startAdd(t){if(!TM[t])return;selW=null;loseAsk=null;pendMove=null;multiOff=null;if(sheetId)closeSheet(true);addT=t;document.body.classList.add('moving');render();if(isM()){const vm=viewMode();if(vm!=='1')toast('Toca una franja en verde.')}}
+function startAdd(t){if(!TM[t])return;selW=null;loseAsk=null;pendMove=null;multiOff=null;if(sheetId)closeSheet(true);addT=t;document.body.classList.add('moving');render();if(!document.querySelector('#wgrid td.fit,#wgrid .mrow.fit'))toast('Esta semana no queda ninguna franja libre. Si lo pones en una llena, saldrá como problema para que lo revises.');if(isM()){const vm=viewMode();if(vm!=='1')toast('Toca una franja en verde.')}}
 function addExtra(t,pos){const F=fld(pos.f);if(!F)return;snap();st.wextra=st.wextra||{};const L=st.wextra[wk]=st.wextra[wk]||[];const x={id:'x'+Math.random().toString(36).slice(2,9),t,f:pos.f,d:pos.d,s:pos.s,v:[]};L.push(x);
  try{const W2=computeWeek(wk),i=W2.items.find(j=>j.x.id===x.id);if(i&&TM[t].vest>0)x.v=pickVest(i,i,W2.items.filter(j=>j!==i&&ACT(j)))||[]}catch(_){}
  save();render();toast('Entreno extra añadido: '+TM[t].name+' · '+posTxt(x)+'. Puedes deshacerlo.')}
@@ -1791,7 +1830,7 @@ function weekActions(W){if(isClosed())return `<div class="wact"><select id="wTea
  const tsel=`<select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`;
  const full=`${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button><button data-addx="1">+ Entreno extra</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}`;
- if(isM())return `<div class="wact mw">${tsel}${isRO()?'<button class="rqgo" data-req="1">✉️ Pedir un cambio</button>':''}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''} respecto al horario tipo</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:`<div class="wtip ok"><span>✓ Igual que el horario tipo</span><button data-copyw="1">⧉ Copiar de otra semana</button></div>`})():''}<div class="wh" hidden>${full}</div></div>`;
+ if(isM())return `<div class="wact mw"><div class="wr1">${tsel}<button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${isRO()?'<button class="rqgo" data-req="1">✉️ Pedir un cambio</button>':''}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''}</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:''})():''}<div class="wh" hidden>${full}</div></div>`;
  return `<div class="wact">${tsel}${isRO()?'<button class="rqgo" data-req="1">✉️ Pedir un cambio</button>':''}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button><button data-addx="1">+ Entreno extra</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button>${CF+und?'':'<button class="cw" data-closew="1">✓ Cerrar semana</button>'}</div>`}
 function mmOpen(k){const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept).length,und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length,inc=st.inc.filter(i=>incWeek(i,W)).length;
@@ -1876,11 +1915,12 @@ function summaryHTML(W){const c=st.wclosed[wk],dt=new Date(c.at),I=incLines(W),C
  ${!I.length&&!Ch.length&&!No.length?'<div class="allok">Semana con el horario habitual.</div>':''}
  <div class="eb"><button class="p" data-cpdf="1">Descargar PDF</button><button data-cwa="1">Enviar por WhatsApp</button><button data-reopen="1">Reabrir semana</button></div>`}
 /* ---------- eventos ---------- */
-function setTab(t){tab=t;if(t==='w')setTimeout(()=>libs().catch(()=>{}),1500);document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t||(x.dataset.tab==='w'&&t==='h')));
+function setTab(t){tab=t;document.body.classList.toggle('tabw',t==='w');if(t==='w')setTimeout(()=>libs().catch(()=>{}),1500);document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t||(x.dataset.tab==='w'&&t==='h')));
  $('#tH').classList.toggle('hide',t!=='h');$('#tW').classList.toggle('hide',t!=='w');$('#optCtl').classList.toggle('hide',t!=='h');$('#wkCtl').classList.toggle('hide',t!=='w');$('#tE').classList.toggle('hide',t!=='e');$('#tC').classList.toggle('hide',t!=='c');
  $('#modeBar').classList.toggle('hide',t!=='w'&&t!=='h');document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===t));
  $('#modeNote').textContent=t==='h'?'Es el horario normal de la temporada. Lo que cambies aquí se aplica a todas las semanas.':'Cada semana parte del horario tipo. Al mover un equipo eliges si es solo esta semana o a partir de ahora.';render()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+$('#bTplM').addEventListener('click',()=>{$('.more').open=false;setTab('h');scrollTo(0,0)});
 $('#modeBar').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setTab(b.dataset.mode)});
 $('#bFill').addEventListener('click',()=>{$('#bFill').textContent='Calculando…';setTimeout(()=>{solve('fill');$('#bFill').textContent='Completar pendientes'},30)});
 $('#bOpt').addEventListener('click',()=>{const m=$('#mode').value;$('#bOpt').textContent='Calculando…';setTimeout(()=>{solve(m);$('#bOpt').textContent='Optimizar'},30)});
