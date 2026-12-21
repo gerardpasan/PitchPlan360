@@ -133,7 +133,6 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
     <button id="bBak">💾 Guardar copia de seguridad</button>
     <button id="bRes">♻️ Restaurar copia de seguridad</button>
     <hr>
-    <button id="bTplM" class="monly">📋 Horario tipo de la temporada</button>
     <button id="bInst">Cómo instalar la app</button>
     <button id="bLogo">Subir escudo del club</button>
     <button id="bLogoDel" class="hide">Quitar escudo del club</button>
@@ -432,7 +431,7 @@ table.t{border-collapse:collapse;width:100%;min-width:1180px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;max-width:min(92vw,560px);box-shadow:0 8px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 </style>
-<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978 · <a href="https://appsis360.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">appsis360.com</a> · <a href="https://appsis360.com/apps/pitchplan360/manual/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Manual</a> · <a href="#" onclick="verRecorrido();return false" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Recorrido</a></span><span class="fv">v<span id="appV"></span></span><span id="onl"></span><span id="save"></span></div></footer>
+<footer id="ftr"><div class="fin"><span><b>PitchPlan360</b> by GpM1978<span class="fsep"> · </span><a href="https://appsis360.com" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">appsis360.com</a> · <a href="https://appsis360.com/apps/pitchplan360/manual/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Manual</a> · <a href="#" onclick="verRecorrido();return false" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Recorrido</a></span><span class="fv">v<span id="appV"></span></span><span id="onl"></span><span id="save"></span></div></footer>
 <style id="compact">
 /* ===== Cabecera compacta y fija ===== */
 :root{--hh:64px;--fh:30px;--nh:0px}
@@ -537,20 +536,34 @@ body.ro [data-mm=inc]{display:none}.ifm .hide{display:none!important}
 .wact.mw .wtip button{min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap;flex:none;background:var(--card)}
 #dlgWk .wkl{display:grid;gap:6px;max-height:44vh;overflow:auto;margin:8px 0}
 .wact button:disabled{opacity:.45;cursor:not-allowed}
-/* ===== Móvil compacto (v1.10.1) ===== */
+/* ===== Layout cabecera / pie (v1.10.2) ===== */
 .monly{display:none}
+header{padding:6px 16px 0!important}
+.hin{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"top bar" "nav nav"!important;align-items:center!important;column-gap:12px!important}
+.hin .top{grid-area:top!important;display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:nowrap!important;min-width:0}
+.hin .top>div:first-child{flex:none}
+.hin .bar{grid-area:bar!important;margin:0!important;padding:0!important;display:flex!important;gap:6px!important;flex-wrap:nowrap!important;align-items:center}
+.hin .bar .btn,.hin .bar summary.btn{min-height:36px!important;padding:0 12px!important;white-space:nowrap}
+header nav{grid-area:nav!important;margin-top:4px!important}
+.lg{height:36px!important}
+.stats{margin-left:auto!important;gap:14px!important;flex:none}
+.onb{position:static!important;flex:0 1 auto!important;min-width:0}
+.rqb{position:static!important}
+#ftr #onl{display:none!important}
+@media(max-width:1180px){.stats{display:none!important}}
+@media(max-width:900px){.hin .bar .lgT{display:none}}
+.aloin input{font-size:16px}
 @media(max-width:760px){
  .monly{display:block}
- .stats{display:none!important}
- header{padding:4px 8px 0!important}
- .hin{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap}
- .hin .top{flex:1;min-width:0;gap:6px;flex-wrap:nowrap}.hin .bar{margin:0!important;padding:4px 0!important;flex:none;gap:4px!important}
- .hin .bar .btn{min-height:34px!important;padding:0 9px!important}
- .lg{height:26px!important}.club{height:28px!important}
- .onb{position:static!important;max-width:34vw;padding:2px 7px 2px 6px!important}.onb b{font-size:10.5px!important}.onb small{font-size:9.5px!important}
- .rqb{position:static!important;min-height:30px!important;padding:0 7px!important}
- body.online .top{padding-bottom:0!important}
- body.tabw #modeBar{display:none!important}
+ header{padding:4px 8px!important}
+ .hin{grid-template-areas:"top bar"!important}
+ .lg{height:24px!important}.club{height:26px!important;max-width:40px}
+ .hin .top{gap:6px!important}
+ .hin .bar{gap:4px!important}.hin .bar .btn,.hin .bar summary.btn{min-height:34px!important;padding:0 9px!important}
+ .onb{padding:2px 7px 2px 6px!important;border-radius:9px!important;max-width:96px}.onb b{font-size:10.5px!important}.onb small{font-size:9.5px!important;overflow:hidden;text-overflow:ellipsis}.onb .od{width:8px!important;height:8px!important}
+ .onb .oclub{display:none}
+ .rqb{min-height:30px!important;padding:0 7px!important;font-size:12px}
+ #modeBar{margin:0 0 4px!important}#modeBar .seg button{min-height:30px!important;font-size:13px!important;padding:0 12px!important}#modeNote{display:none}
  .wkbar{padding:4px 8px!important;gap:4px!important}.wkbar h2{font-size:16px!important}.wkbar>button{min-height:32px!important;min-width:34px!important}
  .wact.mw{gap:4px!important;margin-top:2px!important}
  .wact.mw .wr1{display:flex;gap:4px}.wact.mw .wr1 .wsel{flex:1;min-height:34px!important;font-size:14px!important}.wact.mw .wr1 [data-mm=more]{flex:0 0 44px;min-height:34px;font-size:20px;line-height:1;border:1px solid var(--line);border-radius:10px;background:var(--card)}
@@ -562,12 +575,13 @@ body.ro [data-mm=inc]{display:none}.ifm .hide{display:none!important}
  .mf h2{font-size:15px!important;margin:4px 0 3px!important}
  :root{--nh:48px!important}
  header nav .ti{font-size:17px!important}header nav button{font-size:11px!important}
- #ftr .fin{padding:2px 8px calc(2px + env(safe-area-inset-bottom))!important;font-size:10px!important;flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden;justify-content:center}
- #ftr .fv{font-size:10px}
- .aloin input{font-size:16px!important;min-height:42px!important}
+ #ftr .fin{padding:3px 8px calc(3px + env(safe-area-inset-bottom))!important;font-size:10.5px!important;flex-wrap:nowrap!important;gap:8px!important;justify-content:center;white-space:nowrap}
+ #ftr .fin>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+ #ftr .fin>span:first-child a:not([href*="manual"]),#ftr .fin>span:first-child .fsep{display:none}
+ #ftr #save{display:none!important}
 }
-.afl li>.aloin{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%}.aloin input{width:100%;box-sizing:border-box;display:block}.aloin .ab2{justify-content:flex-end}
 .aloin.mass{border:1px solid #EBC3B8;background:#FFF6F3;border-radius:10px;padding:8px;margin:6px 0;display:grid;gap:6px}
+.afl li>.aloin{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%}.aloin input{width:100%;box-sizing:border-box;display:block}.aloin .ab2{justify-content:flex-end}
 /* ===== Peticiones ===== */
 .rqb{display:flex;align-items:center;gap:4px;border:0;background:#FFC400;color:#1E1A00;border-radius:12px;padding:0 12px;min-height:38px;font-weight:700;cursor:pointer;flex:none;animation:popin .2s}
 .rqb b{background:#1E1A00;color:#FFC400;border-radius:9px;padding:0 6px;font-size:12px}
@@ -626,7 +640,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.10.1';
+const APPV='1.10.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1920,7 +1934,6 @@ function setTab(t){tab=t;document.body.classList.toggle('tabw',t==='w');if(t==='
  $('#modeBar').classList.toggle('hide',t!=='w'&&t!=='h');document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===t));
  $('#modeNote').textContent=t==='h'?'Es el horario normal de la temporada. Lo que cambies aquí se aplica a todas las semanas.':'Cada semana parte del horario tipo. Al mover un equipo eliges si es solo esta semana o a partir de ahora.';render()}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
-$('#bTplM').addEventListener('click',()=>{$('.more').open=false;setTab('h');scrollTo(0,0)});
 $('#modeBar').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setTab(b.dataset.mode)});
 $('#bFill').addEventListener('click',()=>{$('#bFill').textContent='Calculando…';setTimeout(()=>{solve('fill');$('#bFill').textContent='Completar pendientes'},30)});
 $('#bOpt').addEventListener('click',()=>{const m=$('#mode').value;$('#bOpt').textContent='Calculando…';setTimeout(()=>{solve(m);$('#bOpt').textContent='Optimizar'},30)});
@@ -2039,8 +2052,8 @@ function onOk(){onErr='';if(ON){ON.sync=Date.now();onStore()}}
 function ago(ts){if(!ts)return 'nunca';const s=(Date.now()-ts)/1000,d=new Date(ts),hm=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});if(s<60)return 'ahora mismo';if(s<3600)return 'hace '+Math.floor(s/60)+' min';if(new Date().toDateString()===d.toDateString())return 'hoy a las '+hm;return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' a las '+hm}
 function onBadge(){const b=$('#onb');if(!b)return;if(!ON){b.classList.add('hide');document.body.classList.remove('online');return}b.classList.remove('hide');document.body.classList.add('online');
  const stt=onErr?'off':(ON.dirty||onBusy)?'busy':'ok';b.className='onb '+stt;
- const l2=onErr?'Sin conexión · última sincronización '+ago(ON.sync):(ON.dirty||onBusy)?'Guardando cambios…':'Sincronizado '+ago(ON.sync);
- b.innerHTML=`<i class="od"></i><span><b>${isRO()?'👁 Solo lectura':'☁️ Online'} · ${esc(ON.club||'')}</b><small>${esc(l2)}</small></span>`;
+ const l2=isM()?(onErr?'Sin conexión':(ON.dirty||onBusy)?'Guardando…':ago(ON.sync)):(onErr?'Sin conexión · última sincronización '+ago(ON.sync):(ON.dirty||onBusy)?'Guardando cambios…':'Sincronizado '+ago(ON.sync));
+ b.innerHTML=`<i class="od"></i><span><b>${isRO()?'👁 Lectura':'☁️ Online'}<span class="oclub"> · ${esc(ON.club||'')}</span></b><small>${esc(l2)}</small></span>`;
  b.title=(isRO()?'Viendo el calendario online en modo lectura':'Trabajando online: los cambios se comparten con los demás')+(ON.sync?'\nÚltima sincronización: '+new Date(ON.sync).toLocaleString('es-ES'):'')}
 setInterval(()=>{try{onStatus()}catch(_){}},30000);
 function onStatus(){onBadge();try{rqBadge()}catch(_){};const e=$('#onl');if(!e)return;if(!ON){e.textContent='';e.className='';return}
