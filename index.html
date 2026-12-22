@@ -587,6 +587,8 @@ header nav{grid-area:nav!important;margin-top:4px!important}
 .tw.scroll{max-height:calc(100vh - var(--hh) - var(--fh) - var(--nh) - 140px);overflow:auto}
 #teams thead th{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}
 #teams td:first-child,#teams th:first-child{position:sticky;left:0;z-index:2;background:var(--card)}#teams thead th:first-child{z-index:4}
+.t [data-k=name]{min-width:150px}.t .vpf{width:70px!important}
+#teams td:nth-child(2),#teams th:nth-child(2){min-width:160px}
 .edt{min-height:34px;min-width:38px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:15px}
 .etg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.etg .full{grid-column:1/-1}.tg5.big{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.tg5.big button{min-height:38px;min-width:52px;border-radius:9px}
 @media(max-width:520px){.etg{grid-template-columns:1fr}}
@@ -656,7 +658,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.12.0';
+const APPV='1.12.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -848,7 +850,7 @@ function stCell(t,A){const s=A.tst[t.id];if(!s)return'';const tot=s.reg+(t.bi?'+
  return s.miss?`<span class="ko">${tot} · falta${s.miss>1?'n':''} ${s.miss}</span>`:s.extra?`<span class="ko">${tot} · sobra ${s.extra}</span>`:`<span class="ok">${tot} ✓</span>`}
 function renderTeams(A){
  const SL=[0,1,2,3,4].map(i=>{const s=(st.fields[0]&&st.fields[0].slots[i])||'';const m=s.match(/^(\d{1,2})[:.h](\d{2})/);return m?(m[2]==='00'?(+m[1])+'h':(+m[1])+':'+m[2]):'F'+(i+1)});
- $('#teams').innerHTML=`<thead><tr><th></th><th>Equipo ${hi('name')}</th><th>Categoría ${hi('cat')}</th><th>Formato ${hi('fmt')}</th><th>Espacios ${hi('units')}</th><th>Entrenos/sem ${hi('per')}</th><th>2+1 ${hi('bi')}</th><th>Femenino ${hi('fem')}</th><th>Vestuarios ${hi('vest')}</th><th>Vestuario fijo ${hi('vfix')}</th><th>Entrenador ${hi('coach')}</th><th>Días ${hi('days')}</th><th>Franjas ${hi('slots')}</th><th>Asignados ${hi('asg')}</th><th></th></tr></thead><tbody>${st.teams.map(t=>`<tr data-id="${esc(t.id)}">
+ $('#teams').innerHTML=`<thead><tr><th></th><th>Equipo ${hi('name')}</th><th>Categoría ${hi('cat')}</th><th>Formato ${hi('fmt')}</th><th>Espacios ${hi('units')}</th><th>Entrenos/sem ${hi('per')}</th><th>2+1 ${hi('bi')}</th><th>Femenino ${hi('fem')}</th><th>Vestuarios ${hi('vest')}</th><th>Vestuario preferido ${hi('vpref')}</th><th>Vestuario fijo ${hi('vfix')}</th><th>Entrenador ${hi('coach')}</th><th>Días ${hi('days')}</th><th>Franjas ${hi('slots')}</th><th>Asignados ${hi('asg')}</th><th></th></tr></thead><tbody>${st.teams.map(t=>`<tr data-id="${esc(t.id)}">
  <td><button class="edt" data-edt="1" title="Editar equipo" aria-label="Editar ${esc(t.name)}">✏️</button></td>
  <td><input type="text" data-k="name" value="${esc(t.name)}" aria-label="Nombre"></td>
  <td><select data-k="cat" aria-label="Categoría">${Object.keys(CATS).map(c=>`<option${c===t.cat?' selected':''}>${c}</option>`).join('')}</select></td>
@@ -858,6 +860,7 @@ function renderTeams(A){
  <td><input type="checkbox" data-k="bi"${t.bi?' checked':''} aria-label="2 + viernes quincenal"></td>
  <td><input type="checkbox" data-k="fem"${t.fem?' checked':''} aria-label="Femenino"></td>
  <td><select data-k="vest" aria-label="Vestuarios">${[0,1,2].map(n=>`<option value="${n}"${t.vest===n?' selected':''}>${n||'S/V'}</option>`).join('')}</select></td>
+ <td><input type="text" data-k="vpref" class="vpf" value="${esc((t.vpref||[]).join('-'))}" placeholder="—" inputmode="numeric" aria-label="Vestuario preferido"></td>
  <td><input type="checkbox" data-k="vfix"${t.vfix?' checked':''} aria-label="Vestuario fijo"></td>
  <td><input type="text" data-k="coach" value="${esc(t.coach)}" placeholder="—" aria-label="Entrenador"></td>
  <td><div class="tg5">${DS.map((d,i)=>`<button data-tg="days" data-i="${i}" aria-pressed="${!!t.days[i]}" title="${DAYS[i]}">${d}</button>`).join('')}</div></td>
@@ -1053,7 +1056,7 @@ function findSpot(i,items,red,fest){const t=TM[i.x.t],u=U(i.x),act=items.filter(
  if(best)best.v=pickVest(i,best,act);return best}
 function pickVest(i,p,act){const t=TM[i.x.t];if(!t.vest||i.x.exc||t.vfix)return i.x.v.slice();const u=Math.min(U(i.x),2);
  const lv=v=>act.filter(j=>j.d===p.d&&j.s===p.s&&!j.x.exc&&j.v.includes(v)).reduce((a,j)=>a+Math.min(U(j.x),2),0),mix=v=>act.some(j=>j!==i&&j.d===p.d&&j.s===p.s&&!j.x.exc&&j.v.includes(v)&&!!TM[j.x.t].fem!==!!t.fem);
- const cand=[...i.x.v];for(let v=1;v<=st.nVest;v++)cand.push(v);const pick=[];
+ const cand=[...(t.vpref||[]),...i.x.v];for(let v=1;v<=st.nVest;v++)cand.push(v);const pick=[];
  for(const v of cand){if(pick.length>=t.vest)break;if(!pick.includes(v)&&lv(v)+u<=2&&!mix(v))pick.push(v)}return pick.sort((a,b)=>a-b)}
 const posTxt=p=>DAYS[p.d].slice(0,3)+' '+fld(p.f).slots[p.s].split('–')[0]+(p.f==='P'?' (peq.)':'');
 function weekRange(k){const m=dparse(k),f=addD(m,4);return 'Semana del '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+' al '+fmtD(f)+' '+f.getFullYear()}
@@ -1240,7 +1243,7 @@ function renderWEd0(W){const e=$('#wed'),i=W.items.find(j=>j.x.id===selW);if(!i)
  const vOnly=i.from&&i.f===i.from.f&&i.d===i.from.d&&i.s===i.from.s,vc=vChg(i);
  const est={base:'Como en el horario tipo',moved:'Recolocado automáticamente',manual:vOnly&&vc?'Cambio de vestuario':'Ajustado a mano',cancel:'No entrena esta semana',fest:'Festivo',match:'Juega partido',off:'No entrena (aviso)',prop:'Afectado, pendiente de decidir',noprop:'Afectado, sin hueco libre'}[i.st];
  e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">Horario tipo: ${esc(posTxt(i.x))}<br>Esta semana: ${esc(est)}${ACT(i)&&i.st!=='base'&&!(vOnly&&i.st==='manual')?' → '+esc(posTxt(i)):''}${vc?` · vestuario <b class="vcx">${esc(vc)}</b>`:''}</p>
- <div class="eb"><button class="p" data-wact="move">${movW?'Toca la celda de destino…':'Mover'}</button>${i.st!=='cancel'?'<button class="r" data-wact="cancel">No entrena este día</button>':''}${o?'<button data-wact="auto">Volver a su horario tipo</button>':''}</div><div class="eb eb2"><button data-wact="multi">🚫 No entrena varios días…</button><button data-wact="addx">➕ Entreno extra</button></div>${ACT(i)&&t.vest>0?`<label class="ml" style="margin-top:10px">Vestuario esta semana (habitual: ${esc(fmtV(i.x.v)||'S/V')}${t.vfix?' · 🔒 fijo':''})<input type="text" id="wVest" value="${esc(fmtV(i.v))}" placeholder="S/V" inputmode="numeric"></label>`:''}${o?`<label class="ml" style="margin-top:10px">Motivo del cambio<input type="text" id="wMot" value="${esc(o.why||'')}" placeholder="Ej.: exámenes, falta de campo, viaje"></label>`:''}<div class="eb" style="margin-top:6px"><button class="r" data-wact="delfrom">Quitar este entreno a partir de esta semana</button></div>`}
+ <div class="eb"><button class="p" data-wact="move">${movW?'Toca la celda de destino…':'Mover'}</button>${i.st!=='cancel'?'<button class="r" data-wact="cancel">No entrena este día</button>':''}${o?'<button data-wact="auto">Volver a su horario tipo</button>':''}</div><div class="eb eb2"><button data-wact="multi">🚫 No entrena varios días…</button><button data-wact="addx">➕ Entreno extra</button></div>${ACT(i)&&t.vest>0?`<label class="ml" style="margin-top:10px">Vestuario esta semana (habitual: ${esc(fmtV(i.x.v)||'S/V')}${t.vpref&&t.vpref.length?' · preferido: '+esc(t.vpref.join('-')):''}${t.vest>1?' · puedes poner dos: 7-8':''}${t.vfix?' · 🔒 fijo':''})<input type="text" id="wVest" value="${esc(fmtV(i.v))}" placeholder="S/V" inputmode="numeric"></label>`:''}${o?`<label class="ml" style="margin-top:10px">Motivo / notas<input type="text" id="wMot" value="${esc(o.why||'')}" placeholder="Ej.: exámenes, falta de campo, viaje, traer peto…"></label>`:''}<div class="eb" style="margin-top:6px"><button class="r" data-wact="delfrom">Quitar este entreno a partir de esta semana</button></div>`}
 function simWeek(id,ov){const had=Object.prototype.hasOwnProperty.call(st.wov,wk),bak=st.wov[wk];st.wov[wk]=Object.assign({},bak||{});if(ov)st.wov[wk][id]=ov;else delete st.wov[wk][id];
  try{return computeWeek(wk)}finally{if(had)st.wov[wk]=bak;else delete st.wov[wk]}}
 function implHTML(id,ov,title){const W0=computeWeek(wk),W1=simWeek(id,ov),C0=weekConflicts(W0).filter(c=>!c.kept),C1=weekConflicts(W1).filter(c=>!c.kept),k0=new Set(C0.map(c=>c.k)),k1=new Set(C1.map(c=>c.k));
@@ -1830,7 +1833,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-ecbtn
 
 
 /* ---------- ayudas ⓘ (Appsis360) ---------- */
-const HELP={
+const HELP={vpref:['Vestuario preferido','Número del vestuario que prefiere el equipo (uno, o dos para F11, p. ej. 7-8). Cuando la app tiene que cambiar un vestuario intenta primero este; si no está libre, propone el que mejor encaje.'],
  name:['Equipo','Nombre del equipo. Así lo reconoce la app al cargar horarios desde Excel.'],
  cat:['Categoría','Decide el color del equipo en el horario.'],
  fmt:['Formato','F8 o F11. Al cambiarlo se ajustan los espacios: F8 ocupa 1 y F11 ocupa 2.'],
@@ -2018,7 +2021,7 @@ tbl.addEventListener('change',e=>{const r=e.target.closest('tr[data-id]'),k=e.ta
  if(k==='name')t.name=v.trim()||t.name;else if(k==='cat'){t.cat=v}
  else if(k==='fmt'){t.fmt=v;t.units=v==='F11'?2:1;r.querySelector('[data-k=units]').value=t.units}
  else if(k==='units')t.units=Math.max(.5,+v||1);else if(k==='per')t.per=Math.max(0,Math.min(5,parseInt(v)||0));
- else if(k==='bi'||k==='fem'||k==='vfix')t[k]=e.target.checked;else if(k==='vest')t.vest=+v;else if(k==='coach')t.coach=v.trim();
+ else if(k==='bi'||k==='fem'||k==='vfix')t[k]=e.target.checked;else if(k==='vest')t.vest=+v;else if(k==='vpref'){t.vpref=(v.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=st.nVest).slice(0,2);e.target.value=t.vpref.join('-');if(t.vpref.length>t.vest&&t.vpref.length<=2){t.vest=t.vpref.length;r.querySelector('[data-k=vest]').value=t.vest}}else if(k==='coach')t.coach=v.trim();
  save();refreshTeamStats()});
 tbl.addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;const t=TM[r.dataset.id];
  if(e.target.closest('[data-edt]')){editTeam(t.id);return}
@@ -2032,7 +2035,8 @@ function editTeam(id,isNew){const t=TM[id];if(!t)return;const SL=st.fields[0]?st
  <label class="ml">Formato<select id="etF"><option${t.fmt==='F8'?' selected':''}>F8</option><option${t.fmt==='F11'?' selected':''}>F11</option></select></label>
  <label class="ml">Espacios que ocupa<input type="number" id="etU" min="0.5" max="4" step="0.5" value="${t.units}"></label>
  <label class="ml">Entrenos por semana<input type="number" id="etP" min="0" max="5" value="${t.per}"></label>
- <label class="ml">Vestuarios que usa<select id="etV">${[0,1,2].map(n=>`<option value="${n}"${t.vest===n?' selected':''}>${n||'Sin vestuario'}</option>`).join('')}</select></label>
+ <label class="ml">Vestuarios que usa<select id="etV">${[0,1,2].map(n=>`<option value="${n}"${t.vest===n?' selected':''}>${n?n+(n===2?' (p. ej. F11)':''):'Sin vestuario'}</option>`).join('')}</select></label>
+ <label class="ml">Vestuario preferido<input type="text" id="etVp" value="${esc((t.vpref||[]).join('-'))}" placeholder="Ej.: 3 o 7-8" inputmode="numeric"></label>
  <label class="ml">Entrenador<input type="text" id="etCo" value="${esc(t.coach||'')}" placeholder="Opcional"></label>
  <label class="ck full"><input type="checkbox" id="etFe"${t.fem?' checked':''}> Equipo femenino <span class="note">(no comparte vestuario con equipos masculinos)</span></label>
  <label class="ck full"><input type="checkbox" id="etB"${t.bi?' checked':''}> 2 + viernes cada dos semanas (2+1)</label>
@@ -2045,7 +2049,7 @@ function editTeam(id,isNew){const t=TM[id];if(!t)return;const SL=st.fields[0]?st
  e.addEventListener('click',ev=>{const d=ev.target.closest('[data-etd]'),sl=ev.target.closest('[data-ets]');if(d){const k=+d.dataset.etd;days[k]=days[k]?0:1;d.setAttribute('aria-pressed',!!days[k]);return}if(sl){const k=+sl.dataset.ets;slots[k]=slots[k]?0:1;sl.setAttribute('aria-pressed',!!slots[k]);return}
   const b=ev.target.closest('[data-et]');if(ev.target===e||b&&b.dataset.et==='x'){e.remove();return}if(!b)return;
   snap();t.name=e.querySelector('#etN').value.trim()||t.name;t.cat=e.querySelector('#etC').value;t.fmt=e.querySelector('#etF').value;t.units=Math.max(.5,+e.querySelector('#etU').value||1);t.per=Math.max(0,Math.min(5,parseInt(e.querySelector('#etP').value)||0));
-  t.vest=+e.querySelector('#etV').value;t.coach=e.querySelector('#etCo').value.trim();t.fem=e.querySelector('#etFe').checked;t.bi=e.querySelector('#etB').checked;t.vfix=e.querySelector('#etVf').checked;t.days=days;t.slots=slots;
+  t.vest=+e.querySelector('#etV').value;t.vpref=(e.querySelector('#etVp').value.match(/\d+/g)||[]).map(Number).filter(n=>n>=1&&n<=st.nVest).slice(0,2);if(t.vpref.length>t.vest)t.vest=t.vpref.length;t.coach=e.querySelector('#etCo').value.trim();t.fem=e.querySelector('#etFe').checked;t.bi=e.querySelector('#etB').checked;t.vfix=e.querySelector('#etVf').checked;t.days=days;t.slots=slots;
   e.remove();commit();toast(t.name+' guardado.')})}
 
 const cfg=$('#cfg');
