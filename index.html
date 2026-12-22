@@ -583,6 +583,15 @@ header nav{grid-area:nav!important;margin-top:4px!important}
 }
 .aloin.mass{border:1px solid #EBC3B8;background:#FFF6F3;border-radius:10px;padding:8px;margin:6px 0;display:grid;gap:6px}
 .afl li>.aloin{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%}.aloin input{width:100%;box-sizing:border-box;display:block}.aloin .ab2{justify-content:flex-end}
+/* ===== Equipos ===== */
+.tw.scroll{max-height:calc(100vh - var(--hh) - var(--fh) - var(--nh) - 140px);overflow:auto}
+#teams thead th{position:sticky;top:0;z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line)}
+#teams td:first-child,#teams th:first-child{position:sticky;left:0;z-index:2;background:var(--card)}#teams thead th:first-child{z-index:4}
+.edt{min-height:34px;min-width:38px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:15px}
+.etg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.etg .full{grid-column:1/-1}.tg5.big{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.tg5.big button{min-height:38px;min-width:52px;border-radius:9px}
+@media(max-width:520px){.etg{grid-template-columns:1fr}}
+.vcx{color:#7B3FC4}
+.chip .v.vc{background:#7B3FC4;color:#fff!important;border-radius:5px;padding:0 4px;font-weight:700}
 /* ===== Vista de prueba ===== */
 .pvbn{position:sticky;top:0;z-index:80;background:#1E1A00;color:#FFC400;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
 /* ===== Peticiones ===== */
@@ -647,7 +656,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.11.1';
+const APPV='1.12.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -728,7 +737,7 @@ function analyze(){
  for(const x of SS){const t=TM[x.t],u=U(x),F=fld(x.f);
   for(const w of weeks(x)){
    if(!x.exc){const k=x.f+'|'+x.d+'|'+x.s+'|'+w;load[k]=(load[k]||0)+u;
-    for(const v of x.v){const kv=x.d+'|'+x.s+'|'+w+'|'+v;(vl[kv]=vl[kv]||{l:0,ids:[]});vl[kv].l+=Math.min(u,2);vl[kv].ids.push(x.id)}}
+    for(const v of x.v){const kv=x.d+'|'+x.s+'|'+w+'|'+v;(vl[kv]=vl[kv]||{l:0,ids:[],f:0,m:0});vl[kv].l+=Math.min(u,2);vl[kv].ids.push(x.id);if(t.fem)vl[kv].f=1;else vl[kv].m=1}}
    (tday[x.t+'|'+x.d+'|'+w]=tday[x.t+'|'+x.d+'|'+w]||[]).push(x.id);
    const c=(t.coach||'').trim().toLowerCase();if(c){const kc=c+'|'+x.d+'|'+x.s+'|'+w;(co[kc]=co[kc]||[]).push(x)}
   }
@@ -741,6 +750,7 @@ function analyze(){
   const ids=SS.filter(x=>x.f===f&&x.d==d&&x.s==s&&!x.exc).map(x=>x.id);
   const both=(load[f+'|'+d+'|'+s+'|A']||0)>F.cap&&(load[f+'|'+d+'|'+s+'|B']||0)>F.cap;
   add('bad',F.name+' lleno: '+fmtN(load[k])+' de '+F.cap+' espacios',ids,'ov'+f+d+s+(both?'':w),DAYS[d]+' '+F.slots[s]+(both||d!=4?'':' · semana '+w))}}
+ for(const k in vl)if(vl[k].f&&vl[k].m){const[d,s,w,v]=k.split('|');const ids=[...new Set(vl[k].ids)];add('bad','Vestuario '+v+' compartido por equipo femenino y masculino',ids,'vx|'+k,DAYS[d]+' · franja '+(+s+1)+' · '+ids.map(id=>{const x=st.ses.find(z=>z.id===id);return x?TM[x.t].name:''}).join(', '))}
  for(const k in vl)if(vl[k].l>2){const[d,s,w,v]=k.split('|');const ids=[...new Set(vl[k].ids)];
   add('bad','Vestuario '+v+' con demasiados equipos ('+ids.map(id=>TM[SS.find(x=>x.id===id).t].name).join(', ')+')',ids,'v'+d+s+v,DAYS[d]+', franja '+(+s+1))}
  for(const k in tday)if(tday[k].length>1){const[t,d]=k.split('|');add('bad',TM[t].name+' entrena dos veces el '+DAYS[d].toLowerCase(),tday[k],'td'+t+d)}
@@ -838,7 +848,8 @@ function stCell(t,A){const s=A.tst[t.id];if(!s)return'';const tot=s.reg+(t.bi?'+
  return s.miss?`<span class="ko">${tot} · falta${s.miss>1?'n':''} ${s.miss}</span>`:s.extra?`<span class="ko">${tot} · sobra ${s.extra}</span>`:`<span class="ok">${tot} ✓</span>`}
 function renderTeams(A){
  const SL=[0,1,2,3,4].map(i=>{const s=(st.fields[0]&&st.fields[0].slots[i])||'';const m=s.match(/^(\d{1,2})[:.h](\d{2})/);return m?(m[2]==='00'?(+m[1])+'h':(+m[1])+':'+m[2]):'F'+(i+1)});
- $('#teams').innerHTML=`<thead><tr><th>Equipo ${hi('name')}</th><th>Categoría ${hi('cat')}</th><th>Formato ${hi('fmt')}</th><th>Espacios ${hi('units')}</th><th>Entrenos/sem ${hi('per')}</th><th>2+1 ${hi('bi')}</th><th>Femenino ${hi('fem')}</th><th>Vestuarios ${hi('vest')}</th><th>Vestuario fijo ${hi('vfix')}</th><th>Entrenador ${hi('coach')}</th><th>Días ${hi('days')}</th><th>Franjas ${hi('slots')}</th><th>Asignados ${hi('asg')}</th><th></th></tr></thead><tbody>${st.teams.map(t=>`<tr data-id="${esc(t.id)}">
+ $('#teams').innerHTML=`<thead><tr><th></th><th>Equipo ${hi('name')}</th><th>Categoría ${hi('cat')}</th><th>Formato ${hi('fmt')}</th><th>Espacios ${hi('units')}</th><th>Entrenos/sem ${hi('per')}</th><th>2+1 ${hi('bi')}</th><th>Femenino ${hi('fem')}</th><th>Vestuarios ${hi('vest')}</th><th>Vestuario fijo ${hi('vfix')}</th><th>Entrenador ${hi('coach')}</th><th>Días ${hi('days')}</th><th>Franjas ${hi('slots')}</th><th>Asignados ${hi('asg')}</th><th></th></tr></thead><tbody>${st.teams.map(t=>`<tr data-id="${esc(t.id)}">
+ <td><button class="edt" data-edt="1" title="Editar equipo" aria-label="Editar ${esc(t.name)}">✏️</button></td>
  <td><input type="text" data-k="name" value="${esc(t.name)}" aria-label="Nombre"></td>
  <td><select data-k="cat" aria-label="Categoría">${Object.keys(CATS).map(c=>`<option${c===t.cat?' selected':''}>${c}</option>`).join('')}</select></td>
  <td><select data-k="fmt" aria-label="Formato"><option${t.fmt==='F8'?' selected':''}>F8</option><option${t.fmt==='F11'?' selected':''}>F11</option></select></td>
@@ -1041,9 +1052,9 @@ function findSpot(i,items,red,fest){const t=TM[i.x.t],u=U(i.x),act=items.filter(
    if(sc<bs){bs=sc;best={f:F.id,d,s}}}}
  if(best)best.v=pickVest(i,best,act);return best}
 function pickVest(i,p,act){const t=TM[i.x.t];if(!t.vest||i.x.exc||t.vfix)return i.x.v.slice();const u=Math.min(U(i.x),2);
- const lv=v=>act.filter(j=>j.d===p.d&&j.s===p.s&&!j.x.exc&&j.v.includes(v)).reduce((a,j)=>a+Math.min(U(j.x),2),0);
+ const lv=v=>act.filter(j=>j.d===p.d&&j.s===p.s&&!j.x.exc&&j.v.includes(v)).reduce((a,j)=>a+Math.min(U(j.x),2),0),mix=v=>act.some(j=>j!==i&&j.d===p.d&&j.s===p.s&&!j.x.exc&&j.v.includes(v)&&!!TM[j.x.t].fem!==!!t.fem);
  const cand=[...i.x.v];for(let v=1;v<=st.nVest;v++)cand.push(v);const pick=[];
- for(const v of cand){if(pick.length>=t.vest)break;if(!pick.includes(v)&&lv(v)+u<=2)pick.push(v)}return pick.sort((a,b)=>a-b)}
+ for(const v of cand){if(pick.length>=t.vest)break;if(!pick.includes(v)&&lv(v)+u<=2&&!mix(v))pick.push(v)}return pick.sort((a,b)=>a-b)}
 const posTxt=p=>DAYS[p.d].slice(0,3)+' '+fld(p.f).slots[p.s].split('–')[0]+(p.f==='P'?' (peq.)':'');
 function weekRange(k){const m=dparse(k),f=addD(m,4);return 'Semana del '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+' al '+fmtD(f)+' '+f.getFullYear()}
 var wErr=new Set();
@@ -1072,7 +1083,7 @@ function wchip(i){const t=TM[i.x.t],bad=wErr.has(i.x.id),v=t.vest>0?(i.v.length?
  const cls=['chip',t.units>=2?'f11':'',!pr&&i.st!=='base'?'chg':'',pr?'pr':'',bad?'err':'',(selW===i.x.id||movW===i.x.id)?'sel':'',focusT?(focusT===i.x.t?'hl':'dim'):''].join(' ');
  const stx={prop:'Por decidir: propuesta de hueco',moved:'Cambiado (automático)',manual:'Cambiado a mano',extra:'Entreno extra'}[i.st]||'';
  const ti=[t.name,stx,i.from&&i.st!=='base'?'Horario tipo: '+posTxt(i.from):'',isOut(t,i.d,i.s)?'Fuera de su horario':'',i.mot?'Motivo: '+i.mot:'',bad?'Tiene un problema: toca para verlo':''].filter(Boolean).join(' · ');
- return `<button class="${cls}" draggable="true" data-wid="${i.x.id}" style="--h:${hue(t)}" title="${esc(ti)}">${pr?'<i class="bd q" aria-label="Por decidir">?</i>':bad?'<i class="bd x" aria-label="Problema">!</i>':''}<span class="nm">${esc(t.name)}</span>${isX(i.x)?'<span class="sw">'+(i.x.w||'A')+'</span>':''}<span class="v">${esc(v)}</span></button>`}
+ return `<button class="${cls}" draggable="true" data-wid="${i.x.id}" style="--h:${hue(t)}" title="${esc(ti)}">${pr?'<i class="bd q" aria-label="Por decidir">?</i>':bad?'<i class="bd x" aria-label="Problema">!</i>':''}<span class="nm">${esc(t.name)}</span>${isX(i.x)?'<span class="sw">'+(i.x.w||'A')+'</span>':''}<span class="v${vChg(i)?' vc':''}"${vChg(i)?` title="Vestuario cambiado: ${esc(vChg(i))}"`:''}>${esc(v)}</span></button>`}
 function mvCls(W,F,d,s,l){const o=[];const it=movW?W.items.find(i=>i.x.id===movW):addT&&TM[addT]?{x:{t:addT,u:null},f:null}:null;
  if(it){const t=TM[it.x.t];if(it.f===F.id&&it.d===d&&it.s===s)o.push('src');else if(st.blocked[F.id+'-'+d+'-'+s]||l+U(it.x)>F.cap+1e-9)o.push('nofit');else o.push(isOut(t,d,s)?'fit fitout':'fit')}
  else if(selW){const i=W.items.find(j=>j.x.id===selW);if(i){const fr=i.from||i.x;if(i.st!=='base'&&fr&&fr.f===F.id&&fr.d===d&&fr.s===s&&!(i.f===F.id&&i.d===d&&i.s===s))o.push('src');
@@ -1129,7 +1140,7 @@ function renderChg0(W){if(isClosed()){$('#wchg').innerHTML=summaryHTML(W);return
   h+='</div>'}
  const rows=[];
  it.forEach(i=>{const nm=n(i.x.t);
-  if(i.st==='moved'||i.st==='manual')rows.push({o:1,c:i.st==='manual'?'man':'auto',h:`<b>${nm}</b> <span class="kd">${i.st==='manual'?'Cambio manual':'Cambio automático'}</span><small>${i.f===i.from.f&&i.d===i.from.d&&i.s===i.from.s?esc(posTxt(i)):esc(posTxt(i.from))+' → <b>'+esc(posTxt(i))+'</b>'}${TM[i.x.t].vest&&fmtV(i.v)!==fmtV(i.x.v)?' · vestuario '+esc(fmtV(i.x.v)||'S/V')+' → <b>'+esc(fmtV(i.v)||'S/V')+'</b>':''}${isOut(TM[i.x.t],i.d,i.s)?' · fuera de su horario':''}${i.mot?'<br>Motivo: '+esc(i.mot):''}</small>`,b:`<button data-are="${i.x.id}">${i.aff?'Cambiar decisión':'Quitar cambio'}</button>`,id:i.x.id});
+  if(i.st==='moved'||i.st==='manual')rows.push({o:1,c:i.st==='manual'?'man':'auto',h:`<b>${nm}</b> <span class="kd">${i.f===i.from.f&&i.d===i.from.d&&i.s===i.from.s&&vChg(i)?'Cambio de vestuario':i.st==='manual'?'Cambio manual':'Cambio automático'}</span><small>${i.f===i.from.f&&i.d===i.from.d&&i.s===i.from.s?esc(posTxt(i)):esc(posTxt(i.from))+' → <b>'+esc(posTxt(i))+'</b>'}${TM[i.x.t].vest&&fmtV(i.v)!==fmtV(i.x.v)?' · vestuario '+esc(fmtV(i.x.v)||'S/V')+' → <b>'+esc(fmtV(i.v)||'S/V')+'</b>':''}${isOut(TM[i.x.t],i.d,i.s)?' · fuera de su horario':''}${i.mot?'<br>Motivo: '+esc(i.mot):''}</small>`,b:`<button data-are="${i.x.id}">${i.aff?'Cambiar decisión':'Quitar cambio'}</button>`,id:i.x.id});
   else if(i.st==='extra')rows.push({o:2,c:'man',h:`<b>${nm}</b> <span class="kd">Entreno extra</span><small>${esc(posTxt(i))}</small>`,b:`<button data-xdel="${i.x.id}">Quitar</button>`,id:i.x.id});
   else if(i.st==='cancel')rows.push({o:0,c:'lost',h:`<b>${nm}</b> <span class="kd">${esc(i.why)}</span><small>Su hora: ${esc(posTxt(i.from||i.x))}${i.mot?'<br>Motivo: '+esc(i.mot):''}</small>`,b:`<button class="g" data-are="${i.x.id}">Recuperar entreno</button>`,id:i.x.id});
   else if(i.st==='off')rows.push({o:3,c:'info',h:`<b>${nm}</b> <span class="kd">Aviso</span><small>${esc(posTxt(i.from))} · ${esc(i.why)}</small>`,b:'',id:i.x.id});
@@ -1155,6 +1166,7 @@ function weekConflicts(W){const C=[],act=W.items.filter(ACT),keep=(st.wkeep||{})
  for(const k in co){const ts=[...new Set(co[k].map(i=>i.x.t))];if(ts.length>1){const[,d,s]=k.split('|');C.push({k:'co|'+k,txt:'Mismo entrenador a la vez: '+ts.map(t=>TM[t].name).join(' y '),sub:DAYS[d]+', franja '+(+s+1),ids:co[k].map(i=>i.x.id)})}}
  const vl={};act.forEach(i=>{if(i.x.exc)return;i.v.forEach(v=>{const k=i.d+'|'+i.s+'|'+v;(vl[k]=vl[k]||{l:0,L:[]});vl[k].l+=Math.min(U(i.x),2);vl[k].L.push(i)})});
  for(const k in vl)if(vl[k].l>2){const[d,s,v]=k.split('|');C.push({k:'v|'+k,vest:1,txt:'Vestuario '+v+' con demasiados equipos',sub:DAYS[d]+', franja '+(+s+1)+' · '+vl[k].L.map(i=>TM[i.x.t].name).join(', '),ids:vl[k].L.map(i=>i.x.id)})}
+ for(const k in vl){const L=vl[k].L,fm=L.filter(i=>TM[i.x.t].fem),ms=L.filter(i=>!TM[i.x.t].fem);if(fm.length&&ms.length){const[d,s,v]=k.split('|');C.push({k:'vx|'+k,vest:1,txt:'Vestuario '+v+' compartido por equipo femenino y masculino',sub:DAYS[d]+', franja '+(+s+1)+' · '+L.map(i=>TM[i.x.t].name).join(', '),ids:L.map(i=>i.x.id)})}}
  act.forEach(i=>{const t=TM[i.x.t];if(i.st!=='prop'&&isOut(t,i.d,i.s))C.push({k:'sl|'+i.x.id+'|'+i.d+'|'+i.s,out:1,txt:t.name+' fuera de su horario asignado',sub:posTxt(i)+' · su horario: '+horTxt(t,i.f),ids:[i.x.id]})});
  C.forEach(c=>c.kept=!!keep[c.k]);return C}
 function fixVests(c){const W=computeWeek(wk),IT=W.items.filter(j=>c.ids.includes(j.x.id)),nf=IT.filter(j=>!TM[j.x.t].vfix);
@@ -1225,8 +1237,9 @@ function renderWEd0(W){const e=$('#wed'),i=W.items.find(j=>j.x.id===selW);if(!i)
  if(i.aff&&(i.st==='prop'||i.st==='noprop')){e.innerHTML=hh+`<p class="note">${i.fe?'Hay festivo':'Hay un partido'} a su hora habitual: ${esc(posTxt(i.from))}</p>
   <div class="pbox">${i.st==='prop'?`Propuesta: <b>${esc(posTxt(i))}</b>${isOut(t,i.d,i.s)?' <span style="color:var(--sel)">(fuera de su horario)</span>':''}${vch(i.x.v,i.v)}`:'No hay ningún hueco libre esta semana.'}</div>
   <div class="eb col">${i.st==='prop'?'<button class="p" data-wact="pacc">✓ Aceptar este cambio</button>':''}<button data-wact="pnext">↻ Proponer otro hueco</button><button data-wact="move">✋ Elegir yo la franja</button><button class="r" data-wact="cancel">✕ Cancelar el entreno</button><button data-wact="multi">🚫 No entrena varios días…</button><button data-wact="addx">➕ Entreno extra esta semana</button></div>`;return}
- const est={base:'Como en el horario tipo',moved:'Recolocado automáticamente',manual:'Ajustado a mano',cancel:'No entrena esta semana',fest:'Festivo',match:'Juega partido',off:'No entrena (aviso)',prop:'Afectado, pendiente de decidir',noprop:'Afectado, sin hueco libre'}[i.st];
- e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">Horario tipo: ${esc(posTxt(i.x))}<br>Esta semana: ${esc(est)}${ACT(i)&&i.st!=='base'?' → '+esc(posTxt(i)):''}</p>
+ const vOnly=i.from&&i.f===i.from.f&&i.d===i.from.d&&i.s===i.from.s,vc=vChg(i);
+ const est={base:'Como en el horario tipo',moved:'Recolocado automáticamente',manual:vOnly&&vc?'Cambio de vestuario':'Ajustado a mano',cancel:'No entrena esta semana',fest:'Festivo',match:'Juega partido',off:'No entrena (aviso)',prop:'Afectado, pendiente de decidir',noprop:'Afectado, sin hueco libre'}[i.st];
+ e.innerHTML=`<h3 style="color:hsl(${hue(t)} 25% 42%)">${esc(t.name)}</h3><p class="note">Horario tipo: ${esc(posTxt(i.x))}<br>Esta semana: ${esc(est)}${ACT(i)&&i.st!=='base'&&!(vOnly&&i.st==='manual')?' → '+esc(posTxt(i)):''}${vc?` · vestuario <b class="vcx">${esc(vc)}</b>`:''}</p>
  <div class="eb"><button class="p" data-wact="move">${movW?'Toca la celda de destino…':'Mover'}</button>${i.st!=='cancel'?'<button class="r" data-wact="cancel">No entrena este día</button>':''}${o?'<button data-wact="auto">Volver a su horario tipo</button>':''}</div><div class="eb eb2"><button data-wact="multi">🚫 No entrena varios días…</button><button data-wact="addx">➕ Entreno extra</button></div>${ACT(i)&&t.vest>0?`<label class="ml" style="margin-top:10px">Vestuario esta semana (habitual: ${esc(fmtV(i.x.v)||'S/V')}${t.vfix?' · 🔒 fijo':''})<input type="text" id="wVest" value="${esc(fmtV(i.v))}" placeholder="S/V" inputmode="numeric"></label>`:''}${o?`<label class="ml" style="margin-top:10px">Motivo del cambio<input type="text" id="wMot" value="${esc(o.why||'')}" placeholder="Ej.: exámenes, falta de campo, viaje"></label>`:''}<div class="eb" style="margin-top:6px"><button class="r" data-wact="delfrom">Quitar este entreno a partir de esta semana</button></div>`}
 function simWeek(id,ov){const had=Object.prototype.hasOwnProperty.call(st.wov,wk),bak=st.wov[wk];st.wov[wk]=Object.assign({},bak||{});if(ov)st.wov[wk][id]=ov;else delete st.wov[wk][id];
  try{return computeWeek(wk)}finally{if(had)st.wov[wk]=bak;else delete st.wov[wk]}}
@@ -1443,7 +1456,7 @@ async function buildPDF(){await libs();const{jsPDF}=window.jspdf;const doc=new j
  doc.addFileToVFS('DMS-R.ttf',DMS.r);doc.addFont('DMS-R.ttf','DMS','normal');doc.addFileToVFS('DMS-B.ttf',DMS.b);doc.addFont('DMS-B.ttf','DMS','bold');
  reTM();const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept),PW=297,PH=210,M=10;
  const SK={clasico:{hd:[14,58,107],hdInk:[255,255,255],hdMut:[185,204,227],pitch:[14,58,107],thk:[255,255,255],pitch2:[255,216,77],acc:[255,196,0],dark:1},deportivo:{hd:[255,255,255],hdInk:[22,36,58],hdMut:[90,106,128],pitch:[29,91,175],thk:[255,255,255],pitch2:[255,244,204],acc:[255,196,0]},suave:{hd:[226,236,247],hdInk:[36,54,77],hdMut:[107,122,142],pitch:[211,226,242],thk:[31,58,95],pitch2:[255,242,198],acc:[233,199,90]}}[st.skin||'clasico'];
- const C={ink:[36,54,77],mut:[107,122,142],line:[216,227,238],hd:SK.hd,pitch:SK.pitch,pitch2:SK.pitch2,chg:[255,231,209],chgb:[228,137,58],man:[124,111,176],bad:[181,82,59],sand:[191,169,126],sel:[232,89,12],fe:[234,230,223],white:[255,255,255]};
+ const C={vch:[123,63,196],ink:[36,54,77],mut:[107,122,142],line:[216,227,238],hd:SK.hd,pitch:SK.pitch,pitch2:SK.pitch2,chg:[255,231,209],chgb:[228,137,58],man:[124,111,176],bad:[181,82,59],sand:[191,169,126],sel:[232,89,12],fe:[234,230,223],white:[255,255,255]};
  const fill=c=>doc.setFillColor(...c),stroke=c=>doc.setDrawColor(...c),tc=c=>doc.setTextColor(...c),font=(w,z)=>{doc.setFont('DMS',w);doc.setFontSize(z)};
  const fit=(t,w)=>{if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t+'…'};
  const logo=await logoPNG(SK.dark);let club=null;if(st.clubLogo&&/^data:image\//.test(st.clubLogo)){club=await new Promise(ok=>{const im=new Image();im.onload=()=>ok({data:st.clubLogo,r:im.height/im.width});im.onerror=()=>ok(null);im.src=st.clubLogo})}let y=0;
@@ -1476,7 +1489,7 @@ async function buildPDF(){await libs();const{jsPDF}=window.jspdf;const doc=new j
      font('normal',5.6);let tgw=tags.reduce((a,[s])=>a+doc.getTextWidth(s)+2.6,0);
      font('bold',7.4);tc(C.ink);const nm=fit(t.name,cw-8-vw-tgw);doc.text(nm,x+3.4,cy+3.4);let tx=x+3.4+doc.getTextWidth(nm)+1.2;
      font('normal',5.6);for(const[s,c]of tags){const w=doc.getTextWidth(s)+1.8;fill(c);doc.roundedRect(tx,cy+1,w,2.9,.6,.6,'F');tc(C.white);doc.text(s,tx+.9,cy+3.05);tx+=w+.8}
-     if(v){font('bold',7);tc(C.bad);doc.text(v,x+cw-3.4,cy+3.4,{align:'right'})}cy+=CH+.7}
+     if(v){font('bold',7);if(vChg(i)){const w2=doc.getTextWidth(v)+1.8;fill(C.vch);doc.roundedRect(x+cw-3.4-w2+.9,cy+.9,w2,3.3,.7,.7,'F');tc(C.white)}else tc(C.bad);doc.text(v,x+cw-3.4,cy+3.4,{align:'right'})}cy+=CH+.7}
     font('normal',6);tc(over?C.bad:C.mut);doc.text(fmtN(ld)+'/'+F.cap,x+cw-2.6,y+h-2.3,{align:'right'})}
    y+=h});y+=5}
  const sec=[['Conflictos sin resolver',CF.map(c=>c.txt+' · '+c.sub)],['Partidos, festivos y avisos',incLines(W)],['Cambios respecto al horario tipo',chgLines(W)],['Pendientes de asignar horario',pendLines(W)],['Entrenos cancelados',noLines(W)]].filter(x=>x[1].length);
@@ -1492,7 +1505,7 @@ async function buildPDF(){await libs();const{jsPDF}=window.jspdf;const doc=new j
  font('normal',7);let lx=M;tc(C.mut);const leg=Object.keys(CATS).map(c=>[c,CATS[c]]).concat([['Femenino',FEMH]]);
  for(const[n,h]of leg){fill(hslRgb(h,30,62));doc.roundedRect(lx,y+.4,3,3,.5,.5,'F');doc.text(n,lx+4.2,y+3);lx+=doc.getTextWidth(n)+9}
  fill(C.chg);stroke(C.chgb);doc.setLineWidth(.3);doc.roundedRect(lx+2,y+.4,3,3,.5,.5,'FD');doc.text('Cambio respecto al horario tipo',lx+6.2,y+3);lx+=doc.getTextWidth('Cambio respecto al horario tipo')+12;
- doc.text('Número rojo = vestuario · S/V = sin vestuario · Sem A/B = viernes quincenal',lx,y+3);
+ doc.text('Número rojo = vestuario · morado = vestuario cambiado · S/V = sin vestuario · Sem A/B = viernes quincenal',lx,y+3);
  const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);font('normal',7);tc(C.mut);doc.text('PitchPlan360 by GpM1978',M,PH-5);doc.text('Página '+p+' de '+n,PW-M,PH-5,{align:'right'})}
  return doc.output('arraybuffer')}
 window.ppBuildPDF=buildPDF;
@@ -1941,7 +1954,7 @@ window.ppBuildTeamPDF=buildTeamPDF;
 function isClosed(){return !!((st.wclosed||{})[wk])}
 function legendHTML(){const c=(cls,t,b)=>`<span><i class="lc ${cls}">${b||''}</i>${t}</span>`;
  return `<details class="leg2"${isM()?'':' open'}><summary>Qué significa cada color</summary><div>
- ${c('','Como siempre')}${c('chg','Cambiado esta semana')}${c('pr','Por decidir','?')}${c('err','Tiene un problema','!')}${c('ll','Franja pasada de capacidad')}<span>🏆 Partido</span>
+ ${c('','Como siempre')}${c('chg','Cambiado esta semana')}${c('pr','Por decidir','?')}${c('err','Tiene un problema','!')}${c('ll','Franja pasada de capacidad')}<span><i class="lc" style="background:#7B3FC4"></i>Vestuario cambiado</span><span>🏆 Partido</span>
  <span class="note">Toca un equipo para ver qué le pasa y decidir ahí mismo.</span></div></details>`}
 function closeWeek(){snap();st.wclosed[wk]={at:Date.now()};selW=null;save();render();toast('Semana cerrada. Puedes descargar el PDF o enviarla por WhatsApp.')}
 function reopenWeek(){snap();delete st.wclosed[wk];save();render();toast('Semana reabierta.')}
@@ -2008,9 +2021,32 @@ tbl.addEventListener('change',e=>{const r=e.target.closest('tr[data-id]'),k=e.ta
  else if(k==='bi'||k==='fem'||k==='vfix')t[k]=e.target.checked;else if(k==='vest')t.vest=+v;else if(k==='coach')t.coach=v.trim();
  save();refreshTeamStats()});
 tbl.addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;const t=TM[r.dataset.id];
+ if(e.target.closest('[data-edt]')){editTeam(t.id);return}
  const g=e.target.closest('[data-tg]');if(g){snap();const a=t[g.dataset.tg],i=+g.dataset.i;a[i]=a[i]?0:1;g.setAttribute('aria-pressed',!!a[i]);save();refreshTeamStats();return}
  const d=e.target.closest('[data-del]');if(d){if(d.dataset.sure){snap();st.teams=st.teams.filter(x=>x!==t);st.ses=st.ses.filter(x=>x.t!==t.id);commit();toast(t.name+' borrado. Puedes deshacerlo.')}else{d.dataset.sure=1;d.textContent='¿Seguro?';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='Borrar'}},3000)}}});
-$('#bAddT').addEventListener('click',()=>{snap();const id='T'+Date.now().toString(36);st.teams.push(mk(id,'Nuevo equipo','Alevín',3));commit();const r=tbl.querySelector(`tr[data-id="${id}"] input`);if(r){r.focus();r.select()}});
+$('#bAddT').addEventListener('click',()=>{snap();const id='T'+Date.now().toString(36);st.teams.push(mk(id,'Nuevo equipo','Alevín',3));commit();editTeam(id,true)});
+function editTeam(id,isNew){const t=TM[id];if(!t)return;const SL=st.fields[0]?st.fields[0].slots.map(s=>s.split('–')[0]):[];
+ const e=document.createElement('div');e.className='dlg';e.innerHTML=`<div role="dialog" aria-label="Editar equipo"><button class="xb2" data-et="x" aria-label="Cerrar" style="float:right">×</button><h3>${isNew?'Nuevo equipo':'✏️ Editar equipo'}</h3>
+ <div class="etg"><label class="ml full">Nombre<input type="text" id="etN" value="${esc(t.name)}"></label>
+ <label class="ml">Categoría<select id="etC">${Object.keys(CATS).map(c=>`<option${c===t.cat?' selected':''}>${c}</option>`).join('')}</select></label>
+ <label class="ml">Formato<select id="etF"><option${t.fmt==='F8'?' selected':''}>F8</option><option${t.fmt==='F11'?' selected':''}>F11</option></select></label>
+ <label class="ml">Espacios que ocupa<input type="number" id="etU" min="0.5" max="4" step="0.5" value="${t.units}"></label>
+ <label class="ml">Entrenos por semana<input type="number" id="etP" min="0" max="5" value="${t.per}"></label>
+ <label class="ml">Vestuarios que usa<select id="etV">${[0,1,2].map(n=>`<option value="${n}"${t.vest===n?' selected':''}>${n||'Sin vestuario'}</option>`).join('')}</select></label>
+ <label class="ml">Entrenador<input type="text" id="etCo" value="${esc(t.coach||'')}" placeholder="Opcional"></label>
+ <label class="ck full"><input type="checkbox" id="etFe"${t.fem?' checked':''}> Equipo femenino <span class="note">(no comparte vestuario con equipos masculinos)</span></label>
+ <label class="ck full"><input type="checkbox" id="etB"${t.bi?' checked':''}> 2 + viernes cada dos semanas (2+1)</label>
+ <label class="ck full"><input type="checkbox" id="etVf"${t.vfix?' checked':''}> Vestuario fijo (la app no se lo cambia sola)</label>
+ <div class="ml full">Días en que puede entrenar<div class="tg5 big">${DAYS.map((d,i)=>`<button type="button" data-etd="${i}" aria-pressed="${!!t.days[i]}">${d.slice(0,3)}</button>`).join('')}</div></div>
+ <div class="ml full">Franjas en que puede entrenar<div class="tg5 big">${SL.map((d,i)=>`<button type="button" data-ets="${i}" aria-pressed="${!!t.slots[i]}">${esc(d)}</button>`).join('')}</div></div></div>
+ <div class="eb"><button class="p" data-et="ok">Guardar</button><button data-et="x">Cancelar</button></div></div>`;
+ document.body.appendChild(e);const days=t.days.slice(),slots=t.slots.slice();
+ e.querySelector('#etF').onchange=ev=>{e.querySelector('#etU').value=ev.target.value==='F11'?2:1};
+ e.addEventListener('click',ev=>{const d=ev.target.closest('[data-etd]'),sl=ev.target.closest('[data-ets]');if(d){const k=+d.dataset.etd;days[k]=days[k]?0:1;d.setAttribute('aria-pressed',!!days[k]);return}if(sl){const k=+sl.dataset.ets;slots[k]=slots[k]?0:1;sl.setAttribute('aria-pressed',!!slots[k]);return}
+  const b=ev.target.closest('[data-et]');if(ev.target===e||b&&b.dataset.et==='x'){e.remove();return}if(!b)return;
+  snap();t.name=e.querySelector('#etN').value.trim()||t.name;t.cat=e.querySelector('#etC').value;t.fmt=e.querySelector('#etF').value;t.units=Math.max(.5,+e.querySelector('#etU').value||1);t.per=Math.max(0,Math.min(5,parseInt(e.querySelector('#etP').value)||0));
+  t.vest=+e.querySelector('#etV').value;t.coach=e.querySelector('#etCo').value.trim();t.fem=e.querySelector('#etFe').checked;t.bi=e.querySelector('#etB').checked;t.vfix=e.querySelector('#etVf').checked;t.days=days;t.slots=slots;
+  e.remove();commit();toast(t.name+' guardado.')})}
 
 const cfg=$('#cfg');
 cfg.addEventListener('change',e=>{if(e.target.id==='nV'){snap();st.nVest=Math.max(1,parseInt(e.target.value)||8);save();return}
