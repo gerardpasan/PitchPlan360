@@ -1,6 +1,6 @@
 // PitchPlan360 – funcionamiento sin conexión
 // Cambia VERSION cada vez que subas una versión nueva de la app.
-const VERSION = 'pitchplan360-v1797919408-uso1';
+const VERSION = 'pitchplan360-v1798008000-uso1';
 const SHELL = [
   './',
   './index.html',
@@ -50,4 +50,28 @@ self.addEventListener('fetch', e => {
       })
     );
   }
+});
+
+// Avisos (peticiones de entrenadores, decisiones y semana cerrada)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'PitchPlan360', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'PitchPlan360', {
+    body: d.body || '',
+    tag: d.tag || 'pp',
+    renotify: true,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    vibrate: [200, 100, 200],
+    data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) { if (c.url.startsWith(self.registration.scope)) { c.focus(); return c.navigate(url).catch(() => {}); } }
+    return clients.openWindow(url);
+  }));
 });

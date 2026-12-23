@@ -595,6 +595,12 @@ header nav{grid-area:nav!important;margin-top:4px!important}
 @media(max-width:520px){.etg{grid-template-columns:1fr}}
 .vcx{color:#7B3FC4}
 .chip .v.vc{background:#7B3FC4;color:#fff!important;border-radius:5px;padding:0 4px;font-weight:700}
+/* ===== Aviso de peticiones ===== */
+.newrq{text-align:left;border-top:6px solid #FFC400}.newrq .nrh{display:inline-block;font-size:36px;line-height:1;margin:0 0 4px 4px;transform-origin:center;animation:nrb 1s ease-in-out 3}
+@keyframes nrb{50%{transform:scale(1.25) rotate(-8deg)}}
+.okl .ab2 .g{background:var(--pri)!important;color:#fff!important;border-color:var(--pri)!important}.okl .ab2 .r{color:var(--bad)!important;background:var(--card)!important}
+.lnk{border:0;background:none;color:var(--pri);font-weight:700;text-decoration:underline;padding:0;cursor:pointer}
+.rqb{animation:rqp 1.4s ease-in-out infinite}@keyframes rqp{50%{box-shadow:0 0 0 6px rgba(255,196,0,.35)}}
 /* ===== Vista de prueba ===== */
 .pvbn{position:sticky;top:0;z-index:80;background:#1E1A00;color:#FFC400;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}
 /* ===== Peticiones ===== */
@@ -659,7 +665,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.12.1';
+const APPV='1.13.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1960,7 +1966,7 @@ function legendHTML(){const c=(cls,t,b)=>`<span><i class="lc ${cls}">${b||''}</i
  return `<details class="leg2"${isM()?'':' open'}><summary>Qué significa cada color</summary><div>
  ${c('','Como siempre')}${c('chg','Cambiado esta semana')}${c('pr','Por decidir','?')}${c('err','Tiene un problema','!')}${c('ll','Franja pasada de capacidad')}<span><i class="lc" style="background:#7B3FC4"></i>Vestuario cambiado</span><span>🏆 Partido</span>
  <span class="note">Toca un equipo para ver qué le pasa y decidir ahí mismo.</span></div></details>`}
-function closeWeek(){snap();st.wclosed[wk]={at:Date.now()};selW=null;save();render();toast('Semana cerrada. Puedes descargar el PDF o enviarla por WhatsApp.')}
+function closeWeek(){snap();st.wclosed[wk]={at:Date.now()};if(ON&&!isRO())setTimeout(()=>ppNotify({event:'closed',wk,wr:weekRange(wk)}),2500);selW=null;save();render();toast('Semana cerrada. Puedes descargar el PDF o enviarla por WhatsApp.')}
 function reopenWeek(){snap();delete st.wclosed[wk];save();render();toast('Semana reabierta.')}
 function summaryHTML(W){const c=st.wclosed[wk],dt=new Date(c.at),I=incLines(W),Ch=chgLines(W),No=noLines(W),nt=((st.wnotes||{})[wk]||'').trim();
  const ul=(t,L)=>L.length?`<div class="rvh">${t} (${L.length})</div><ul class="sml">${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
@@ -2124,7 +2130,7 @@ function onBadge(){const b=$('#onb');if(!b)return;if(!ON){b.classList.add('hide'
 setInterval(()=>{try{onStatus()}catch(_){}},30000);
 function onStatus(){onBadge();try{rqBadge()}catch(_){};const e=$('#onl');if(!e)return;if(!ON){e.textContent='';e.className='';return}
  e.className=onErr?'off':'on';e.textContent=isRO()?'👁 Solo lectura · '+ON.club:(onErr?'☁️ Sin conexión':ON.dirty?'☁️ Guardando…':'☁️ Online · '+ON.club)}
-function takeRemote(o,why){st=o.data;norm();reTM();ON.rev=o.rev;ON.dirty=false;ON.sync=Date.now();ON.club=o.club;ON.role=o.role;ON.me=o.me;onStore();
+function takeRemote(o,why){const oc=Object.keys((st&&st.wclosed)||{}),nc=Object.keys((o.data&&o.data.wclosed)||{}).filter(k=>!oc.includes(k));if(ON&&ON.role==='reader'&&nc.length&&ON.sync)setTimeout(()=>coachAlert('📅','Horario cerrado: '+weekRange(nc[nc.length-1]),'<li><div><b>La semana ya es definitiva.</b><small>Revisa los horarios y los cambios de tu equipo.</small></div></li>','cal'),400);st=o.data;norm();reTM();ON.rev=o.rev;ON.dirty=false;ON.sync=Date.now();ON.club=o.club;ON.role=o.role;ON.me=o.me;onStore();
  if(!PV)try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}selW=null;movW=null;pendMove=null;hist=[];$('#bUndo').disabled=true;
  if(isRO()){try{const t=localStorage.getItem('pp-team');if(t&&TM[t])focusT=t}catch(_){}}
  applyRO();applySkin();render();if(why)toast(why)}
@@ -2140,8 +2146,8 @@ async function onlineInit(){onLoad();let tok=null;const m=location.hash.match(/[
   if(ON.dirty&&o.rev===ON.rev)onPush();else if(ON.dirty&&o.rev!==ON.rev)onConflict(o);else if(o.rev!==ON.rev||isRO())takeRemote(o,o.rev!==ON.rev?'Calendario actualizado con los últimos cambios'+(o.updated_by?' de '+o.updated_by:'')+'.':'');}
  catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();toast('Tu acceso online ha sido anulado. Sigues con la copia de este dispositivo.');return}onErr='x';onStatus()}
  startPoll()}
-function startPoll(){clearInterval(onT);onT=setInterval(onPoll,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPoll()})}
-async function onPoll(){if(!ON||onBusy||document.hidden)return;try{const p=await rpc('pp_poll',{p_token:ON.token});onOk();if(!isRO()){const old=ON.reqs||0;ON.reqs=p.reqs||0;onStore();rqBadge();if(ON.reqs>old)toast('📨 Tienes '+(ON.reqs-old>1?(ON.reqs-old)+' peticiones nuevas':'una petición nueva')+' de entrenadores.')}else checkMine();
+function startPoll(){clearInterval(onT);onT=setInterval(onPoll,20000);setTimeout(onPoll,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPoll()})}
+async function onPoll(){if(!ON||onBusy||document.hidden)return;try{const p=await rpc('pp_poll',{p_token:ON.token});onOk();if(!isRO()){const old=ON.reqs||0;ON.reqs=p.reqs||0;onStore();rqBadge();titleBadge();if(ON.reqs>old)reqAlert(ON.reqs-old);else if(ON.reqs&&!onPoll._shown)reqAlert(0);onPoll._shown=1}else checkMine();
   if(p.rev!==ON.rev){if(ON.dirty){const o=await rpc('pp_open',{p_token:ON.token});onConflict(o)}else{const o=await rpc('pp_open',{p_token:ON.token});takeRemote(o,'Calendario actualizado'+(o.updated_by?': cambios de '+o.updated_by:'')+'.')}}
   else if(ON.dirty)onPush();onStatus()}
  catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();clearInterval(onT);toast('Tu acceso online ha sido anulado.');return}onErr='x';onStatus()}}
@@ -2160,12 +2166,13 @@ async function renderOnline(){const b=$('#onB');if(!b)return;
  if(!ON){b.innerHTML=`<p>Guarda el calendario en internet para que <b>varios organizadores</b> lo puedan editar desde su móvil u ordenador, y para que los <b>entrenadores</b> lo vean siempre actualizado con un enlace de solo lectura.</p>
   <label class="ml">Nombre del club<input type="text" id="onClub" placeholder="Ej.: CF La Salle"></label><label class="ml">Tu nombre (organizador)<input type="text" id="onMe" placeholder="Ej.: Gerard"></label>
   <div class="eb"><button class="p" data-on="create">Activar online con mis datos</button></div><p class="note">Se sube lo que tienes ahora en este dispositivo. ¿Te han pasado un enlace de organizador? Ábrelo y entrarás directamente.</p>`;return}
- if(isRO()){b.innerHTML=`<p>Estás viendo <b>${esc(ON.club)}</b> en <b>modo lectura</b>. El calendario se actualiza solo cuando el organizador hace cambios.</p><div class="eb"><button data-on="leave">Salir de este calendario</button></div>`;return}
+ if(isRO()){b.innerHTML=`<p>Estás viendo <b>${esc(ON.club)}</b> en <b>modo lectura</b>. El calendario se actualiza solo cuando el organizador hace cambios.</p>${await pushRow()}<div class="eb" style="margin-top:12px"><button data-on="leave">Salir de este calendario</button></div>`;return}
  let K=[],B=[];try{[K,B]=await Promise.all([rpc('pp_keys_list',{p_token:ON.token}),rpc('pp_backups_list',{p_token:ON.token})]);onErr=''}catch(err){b.innerHTML='<p>No hay conexión. Prueba otra vez en un momento.</p>';return}
  const row=k=>`<li><div><b>${esc(k.name)}</b>${k.me?' <span class="kd">tú</span>':''}<small>${k.last_seen?'Última vez: '+esc(new Date(k.last_seen).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})):'Aún no ha entrado'}</small></div>${k.me?'':`<span class="ab2"><button data-on="copy" data-t="${esc(k.token)}">Copiar enlace</button><button data-on="wa" data-t="${esc(k.token)}" data-r="${k.role}">WhatsApp</button><button class="r" data-on="rev" data-t="${esc(k.token)}">Quitar</button></span>`}</li>`;
  const R=K.filter(k=>k.role==='reader'),O=K.filter(k=>k.role==='org');
  b.innerHTML=`<p>Conectado a <b>${esc(ON.club)}</b> como <b>${esc(ON.me)}</b> (organizador). ${ON.dirty?'Hay cambios guardándose…':'Todo guardado online.'}</p>
  <div class="eb"><button class="p" data-on="pv">👁 Ver como entrenador</button></div><p class="note">Abre otra pestaña con la vista de los entrenadores (solo lectura y «Pedir un cambio»), sin cambiar tu sesión de organizador.</p>
+ ${await pushRow()}
  <h4>👀 Entrenadores (solo pueden ver)</h4><ul class="okl">${R.map(row).join('')||'<li><small>No hay enlaces de lectura.</small></li>'}</ul>
  <div class="eb"><button data-on="newr">Crear enlace nuevo para entrenadores</button></div><p class="note">Pásales el enlace por WhatsApp. Si se filtra, quítalo y crea otro: el anterior deja de funcionar.</p>
  <h4>✏️ Organizadores (pueden editar)</h4><ul class="okl">${O.map(row).join('')}</ul>
@@ -2174,11 +2181,13 @@ async function renderOnline(){const b=$('#onB');if(!b)return;
  <div class="eb" style="margin-top:14px"><button data-on="leave">Desconectar este dispositivo</button></div>`}
 async function onDlgClick(ev){const e=$('#dlgOn'),b=ev.target.closest('[data-on]');if(ev.target===e||b&&b.dataset.on==='x'){e.remove();return}if(!b)return;const a=b.dataset.on;
  try{if(a==='create'){const club=($('#onClub').value||'').trim(),me=($('#onMe').value||'').trim();if(!club||!me){toast('Escribe el nombre del club y el tuyo.');return}b.textContent='Activando…';
-   const r=await rpc('pp_create_club',{p_name:club,p_org_name:me,p_data:st});ON={token:r.org_token,role:'org',club,me,rev:r.rev,sync:Date.now()};onStore();applyRO();startPoll();toast('¡Online activado! Ahora comparte el enlace con los entrenadores.');await renderOnline();return}
+   const r=await rpc('pp_create_club',{p_name:club,p_org_name:me,p_data:st});ON={token:r.org_token,role:'org',club,me,rev:r.rev,sync:Date.now()};onStore();applyRO();startPoll();toast('¡Online activado! Ahora comparte el enlace con los entrenadores y activa los avisos.');await renderOnline();return}
   if(a==='copy'){await navigator.clipboard.writeText(appLink(b.dataset.t)).then(()=>toast('Enlace copiado.'),()=>prompt('Copia este enlace:',appLink(b.dataset.t)));return}
   if(a==='wa'){const ro=b.dataset.r==='reader',t=ro?`⚽ *${ON.club}* · Horario de entrenos\n\nAquí tienes el calendario de entrenos siempre actualizado (solo lectura):\n${appLink(b.dataset.t)}\n\n📲 Ábrelo en Chrome o Safari y, si quieres, instálalo como app.`:`✏️ Te doy acceso de organizador al calendario de entrenos de *${ON.club}* en PitchPlan360:\n${appLink(b.dataset.t)}\n\nNo lo compartas: con este enlace se puede editar.`;window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank','noopener');return}
   if(a==='rev'){if(!confirm('¿Quitar este acceso? El enlace dejará de funcionar.'))return;await rpc('pp_key_revoke',{p_token:ON.token,p_target:b.dataset.t});toast('Acceso quitado.');await renderOnline();return}
   if(a==='pv'){const L=await rpc('pp_keys_list',{p_token:ON.token}),rd=L.find(k=>k.role==='reader');if(!rd){toast('Crea antes un enlace para entrenadores.');return}const u=appLink(rd.token).replace('#k=','#pv=1&k=');window.open(u,'_blank','noopener');return}
+  if(a==='pushon'){await enablePush();await renderOnline();return}
+  if(a==='pushoff'){await disablePush();await renderOnline();return}
   if(a==='newr'){await rpc('pp_key_create',{p_token:ON.token,p_role:'reader',p_name:'Entrenadores'});toast('Enlace nuevo creado.');await renderOnline();return}
   if(a==='newo'){const n=($('#onNew').value||'').trim();if(!n){toast('Escribe el nombre del organizador.');return}const t=await rpc('pp_key_create',{p_token:ON.token,p_role:'org',p_name:n});await renderOnline();await navigator.clipboard.writeText(appLink(t)).catch(()=>{});toast('Enlace de '+n+' creado y copiado. Envíaselo por WhatsApp.');return}
   if(a==='bres'){if(!confirm('¿Restaurar esta copia? Sustituye el calendario para todos. Podrás deshacerlo.'))return;const d=await rpc('pp_backup_get',{p_token:ON.token,p_id:+b.dataset.id});if(!d)return;snap();st=d;norm();reTM();save();applySkin();render();toast('Copia restaurada para todos.');$('#dlgOn').remove();return}
@@ -2226,7 +2235,7 @@ function openReqForm(pre){pre=pre||{};const ed=pre.edit||null,ep=ed?ed.payload||
   if(k==='other'&&!note){toast('Explica en el comentario qué necesitas.');return}
   b.textContent='Enviando…';b.disabled=true;
   try{if(ed){await rpc('pp_req_update',{p_token:ON.token,p_id:ed.id,p_kind:k,p_payload:p,p_name:me});toast('Petición actualizada.')}
-   else{const id=await rpc('pp_req_create',{p_token:ON.token,p_kind:k,p_payload:p,p_name:me});const m=myReqs();m.push(id);setMyReqs(m);toast('Petición enviada al coordinador ✉️')}
+   else{const id=await rpc('pp_req_create',{p_token:ON.token,p_kind:k,p_payload:p,p_name:me});notifyOrg(id);const m=myReqs();m.push(id);setMyReqs(m);toast('Petición enviada al coordinador ✉️')}
    e.remove();openReqLog()}
   catch(err){b.textContent=ed?'Guardar cambios':'Enviar petición';b.disabled=false;toast(err.pp==='PP_TOOMANY'?'Hay demasiadas peticiones pendientes. Avisa al coordinador.':'No se pudo enviar. Revisa la conexión.')}})}
 let RQF='all';
@@ -2246,7 +2255,14 @@ async function logClick(ev){const e=$('#dlgLog'),b=ev.target.closest('[data-lg]'
  if(a==='wd'){if(!confirm('¿Retirar esta petición?'))return;try{await rpc('pp_req_withdraw',{p_token:ON.token,p_id:+b.dataset.id});toast('Petición retirada.');renderLog()}catch(_){toast('No se pudo retirar.')}}}
 async function loadMine(){if($('#dlgLog'))renderLog()}
 let mineSeen=null;
-async function checkMine(){if(!ON||!isRO())return;const ids=myReqs();if(!ids.length)return;try{const L=await rpc('pp_req_mine',{p_token:ON.token,p_ids:ids});
+async function coachWatch(){if(!ON||!isRO())return;let L=[];try{L=await rpc('pp_req_list',{p_token:ON.token})}catch(_){return}
+ let prev=0;try{prev=+localStorage.getItem('pp-rqat')||0}catch(_){}try{localStorage.setItem('pp-rqat',String(Date.now()-5000))}catch(_){}
+ if(!prev)return;const D=L.filter(r=>(r.status==='accepted'||r.status==='rejected')&&r.decided_at&&Date.parse(r.decided_at)>prev);if(D.length)coachAlert('📨',D.length>1?D.length+' peticiones resueltas':'Petición '+(D[0].status==='accepted'?'aceptada ✅':'rechazada ❌'),D.map(r=>`<li><div><b>${r.status==='accepted'?'✅':'❌'} ${esc(reqTxt(r))}</b><small>${esc((r.payload||{}).wr||'')} · pedida por ${esc(r.by_name)}${r.answer?' · «'+esc(r.answer)+'»':''}</small></div></li>`).join(''),'log')}
+function coachAlert(ic,tt,li,go){if($('#dlgCo'))$('#dlgCo').remove();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}
+ const e=document.createElement('div');e.className='dlg';e.id='dlgCo';e.innerHTML=`<div role="alertdialog" aria-label="${esc(tt)}" class="newrq"><div class="nrh">${ic}</div><h3>${esc(tt)}</h3>${li?`<ul class="okl">${li}</ul>`:''}<div class="eb">${go==='log'?'<button class="p" data-co="log">Ver peticiones</button>':''}<button${go==='log'?'':' class="p"'} data-co="x">${go==='log'?'Cerrar':'Ver el horario'}</button></div><div id="coPush"></div></div>`;document.body.appendChild(e);
+ pushState().then(ps=>{const b=$('#coPush');if(b&&ps==='off')b.innerHTML='<p class="note" style="margin-top:8px">¿Quieres recibir estos avisos en el móvil aunque tengas la app cerrada? <button class="lnk" data-co="push">🔔 Activar avisos</button></p>'});
+ e.addEventListener('click',async ev=>{const b=ev.target.closest('[data-co]');if(ev.target===e||b&&b.dataset.co==='x'){e.remove();return}if(!b)return;if(b.dataset.co==='log'){e.remove();openReqLog()}if(b.dataset.co==='push'){if(await enablePush())b.closest('p').remove()}})}
+async function checkMine(){coachWatch();if(!ON||!isRO())return;const ids=myReqs();if(!ids.length)return;try{const L=await rpc('pp_req_mine',{p_token:ON.token,p_ids:ids});
  let prev={};try{prev=JSON.parse(localStorage.getItem('pp-myreqs-st')||'{}')}catch(_){}const now={};
  L.forEach(r=>{now[r.id]=r.status;if(prev[r.id]==='pending'&&r.status!=='pending')toast((r.status==='accepted'?'✅ Aceptada: ':'❌ Rechazada: ')+reqTxt(r)+(r.answer?' · '+r.answer:''))});
  try{localStorage.setItem('pp-myreqs-st',JSON.stringify(now))}catch(_){}if($('#dlgLog'))renderLog()}catch(_){}}
@@ -2262,7 +2278,7 @@ async function renderReqs(){const b=$('#rqsB');if(!b)return;try{RQS=await rpc('p
 async function rqsClick(ev){const e=$('#dlgRqs'),b=ev.target.closest('[data-rr]');if(ev.target===e||b&&b.dataset.rr==='x'){e.remove();return}if(!b)return;
  if(b.dataset.rr==='rev'){const r=RQS.find(x=>x.id==b.dataset.id);if(r){e.remove();reviewReq(r)}}}
 var pendReq=null;
-async function closePendReq(){if(!pendReq||!ON)return;const q=pendReq;pendReq=null;try{await rpc('pp_req_decide',{p_token:ON.token,p_id:q.r.id,p_status:'accepted',p_answer:q.ans||''});ON.reqs=Math.max(0,(ON.reqs||1)-1);onStore();rqBadge();toast('Petición marcada como aceptada.')}catch(_){}}
+async function closePendReq(){if(!pendReq||!ON)return;const q=pendReq;pendReq=null;try{await rpc('pp_req_decide',{p_token:ON.token,p_id:q.r.id,p_status:'accepted',p_answer:q.ans||''});ppNotify({event:'decided',id:q.r.id});ON.reqs=Math.max(0,(ON.reqs||1)-1);onStore();rqBadge();toast('Petición marcada como aceptada.')}catch(_){}}
 function reviewReq(r){const p=r.payload||{};if(p.wk&&p.wk!==wk){wk=p.wk;selW=null;render()}if(TM[p.team]&&tab==='w'){focusT=p.team;render()}
  const W=computeWeek(wk),it=p.sid?W.items.find(j=>j.x.id===p.sid):null;let imp='',ok=true,why='Petición de '+r.by_name+(p.note?': '+p.note:'');
  if(r.kind==='cancel'||r.kind==='move'){if(!it){ok=false;imp='<div class="pbox">Ese entreno ya no existe en esta semana (el horario ha cambiado). Puedes rechazarla o hacerlo a mano.</div>'}
@@ -2279,10 +2295,40 @@ function reviewReq(r){const p=r.payload||{};if(p.wk&&p.wk!==wk){wk=p.wk;selW=nul
  e.addEventListener('click',async ev=>{const b=ev.target.closest('[data-rv]');if(ev.target===e||b&&b.dataset.rv==='x'){e.remove();return}if(!b)return;const ans=$('#rrA').value.trim();
   if(b.dataset.rv==='pick'||(b.dataset.rv==='ok'&&r._pick)){e.remove();pendReq={r,ans};if(r.kind==='move'){selW=p.sid;movW=p.sid;document.body.classList.add('moving');render();toast('Toca la franja donde lo quieres poner'+(p.to&&p.to.d!=null?' (prefiere el '+DAYS[p.to.d].toLowerCase()+')':'')+'.')}else startAdd(p.team);return}
   if(b.dataset.rv==='ok'){if(r.kind==='cancel')setOv(p.sid,{x:1,why});else if(r.kind==='move'){const v=(it&&it.v)||[];setOv(p.sid,{f:p.to.f,d:p.to.d,s:p.to.s,v,why})}else if(r.kind==='extra')addExtra(p.team,p.to)}
-  try{await rpc('pp_req_decide',{p_token:ON.token,p_id:r.id,p_status:b.dataset.rv==='ok'?'accepted':'rejected',p_answer:ans});ON.reqs=Math.max(0,(ON.reqs||1)-1);onStore();rqBadge();toast(b.dataset.rv==='ok'?'Petición aplicada. El entrenador lo verá.':'Petición rechazada.')}
+  try{await rpc('pp_req_decide',{p_token:ON.token,p_id:r.id,p_status:b.dataset.rv==='ok'?'accepted':'rejected',p_answer:ans});ppNotify({event:'decided',id:r.id});ON.reqs=Math.max(0,(ON.reqs||1)-1);onStore();rqBadge();toast(b.dataset.rv==='ok'?'Petición aplicada. El entrenador lo verá.':'Petición rechazada.')}
   catch(_){toast('Cambio hecho, pero no se pudo avisar al entrenador. Revisa la conexión.')}
   e.remove()})}
 $('#rqb').addEventListener('click',openReqs);
+/* ================= AVISOS DE PETICIONES ================= */
+const VAPID_PUB='BFHxOCznF2PiDoUNIggn2r7FV_4vJcxmZUZFYuQIgxTwpZmiSGofPFdHGGhPu877HLVmuC5uimze-4ngyOHfrKQ';
+function b64u(s){const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+const pushOk=()=>!window.claude&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+async function pushState(){if(!pushOk())return 'na';if(Notification.permission==='denied')return 'denied';try{const r=await navigator.serviceWorker.getRegistration();const s=r&&await r.pushManager.getSubscription();return s?'on':'off'}catch(_){return 'off'}}
+async function enablePush(){if(!ON)return;
+ if(!pushOk()){toast(isIOS()&&!standalone()?'En iPhone primero instala la app (Compartir → Añadir a pantalla de inicio) y actívalos desde ella.':'Este navegador no permite avisos. Usa Chrome o la app instalada.');return false}
+ try{const p=await Notification.requestPermission();if(p!=='granted'){toast('Has bloqueado los avisos. Actívalos en los ajustes del navegador para este sitio.');return false}
+  const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUB)});
+  await rpc('pp_push_sub',{p_token:ON.token,p_sub:s.toJSON(),p_name:(ON.me||'')+' · '+(/Android/.test(navigator.userAgent)?'Android':isIOS()?'iPhone':'Ordenador')});
+  try{localStorage.setItem('pp-pushask','done')}catch(_){}toast('🔔 Avisos activados: te llegará una notificación con cada petición nueva.');return true}
+ catch(e){toast('No se pudieron activar los avisos.');return false}}
+async function disablePush(){try{const r=await navigator.serviceWorker.getRegistration();const s=r&&await r.pushManager.getSubscription();if(s){await rpc('pp_push_unsub',{p_token:ON.token,p_endpoint:s.endpoint}).catch(()=>{});await s.unsubscribe()}toast('Avisos desactivados en este dispositivo.')}catch(_){}}
+function ppNotify(o){if(!ON)return;fetch(SB+'/functions/v1/pp-notify',{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(Object.assign({token:ON.token},o))}).catch(()=>{})}
+function notifyOrg(id){ppNotify({event:'req',id})}
+async function reqAlert(nNew){if(!ON||isRO()||$('#dlgNew'))return;let L=[];try{L=(await rpc('pp_req_list',{p_token:ON.token})).filter(r=>r.status==='pending')}catch(_){}
+ if(!L.length)return;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}
+ const e=document.createElement('div');e.className='dlg';e.id='dlgNew';e.innerHTML=`<div role="alertdialog" aria-label="Peticiones nuevas" class="newrq"><div class="nrh">📨</div><h3>${nNew?(nNew>1?nNew+' peticiones nuevas':'Petición nueva'):'Tienes '+L.length+' petici'+(L.length>1?'ones pendientes':'ón pendiente')} de entrenadores</h3>
+ <ul class="okl">${L.slice(0,4).map(r=>`<li><div><b>${esc(reqTxt(r))}</b><small>${esc((r.payload||{}).wr||'')} · ${esc(r.by_name)}${(r.payload||{}).note?' · «'+esc(r.payload.note)+'»':''}</small></div></li>`).join('')}</ul>${L.length>4?`<p class="note">y ${L.length-4} más…</p>`:''}
+ <div class="eb"><button class="p" data-nw="go">Revisar ahora</button><button data-nw="x">Luego</button></div><div id="nwPush"></div></div>`;document.body.appendChild(e);
+ pushState().then(ps=>{const b=$('#nwPush');if(b&&ps==='off')b.innerHTML='<p class="note" style="margin-top:8px">¿Quieres que te llegue un aviso al móvil aunque tengas la app cerrada? <button class="lnk" data-nw="push">🔔 Activar avisos</button></p>'});
+ e.addEventListener('click',async ev=>{const b=ev.target.closest('[data-nw]');if(ev.target===e||b&&b.dataset.nw==='x'){e.remove();return}if(!b)return;if(b.dataset.nw==='go'){e.remove();openReqs()}if(b.dataset.nw==='push'){if(await enablePush())b.closest('p').remove()}})}
+function titleBadge(){const n=ON&&!isRO()?(ON.reqs||0):0;document.title=(n?'('+n+') ':'')+document.title.replace(/^\(\d+\) /,'')}
+async function pushRow(){if(!ON)return '';const ps=await pushState(),ro=isRO();
+ return `<h4>🔔 Avisos en este dispositivo</h4>${ps==='on'?'<p>✅ Activados. '+(ro?'Te avisará cuando se acepte o rechace una petición y cuando se cierre la semana':'Te llegará una notificación con cada petición nueva')+', aunque la app esté cerrada.</p><div class="eb"><button data-on="pushoff">Desactivar en este dispositivo</button></div>':ps==='denied'?'<p class="note">Los avisos están bloqueados en este navegador. Actívalos en los ajustes del sitio (candado junto a la dirección).</p>':ps==='na'?`<p class="note">${isIOS()?'En iPhone los avisos solo funcionan con la app instalada: Safari → Compartir → «Añadir a pantalla de inicio», y actívalos desde ahí.':'Este navegador no admite avisos. Usa Chrome o instala la app.'}</p>`:(ro?'<p>Recibe una notificación en el móvil cuando el coordinador acepte o rechace una petición o cierre el horario de la semana.</p>':'<p>Recibe una notificación en el móvil cuando un entrenador envíe una petición, aunque la app esté cerrada.</p>')+'<div class="eb"><button class="p" data-on="pushon">Activar avisos</button></div>'}`}
+if(/#log/.test(location.hash)){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(ON)openReqLog()},1500)}
+if(/#reqs/.test(location.hash)){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>{if(ON&&!isRO())openReqs()},1500)}
+
 $('#onb').addEventListener('click',openOnline);
 onlineInit();
 }
