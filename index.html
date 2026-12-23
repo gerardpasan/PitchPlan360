@@ -547,7 +547,7 @@ header{padding:6px 16px 0!important}
 .hin .bar{grid-area:bar!important;margin:0!important;padding:0!important;display:flex!important;gap:6px!important;flex-wrap:nowrap!important;align-items:center}
 .hin .bar .btn,.hin .bar summary.btn{min-height:36px!important;padding:0 12px!important;white-space:nowrap}
 header nav{grid-area:nav!important;margin-top:4px!important}
-.lg{height:36px!important}
+.lg{height:54px!important}.hin .bar .btn,.hin .bar summary.btn{min-height:40px!important}
 .stats{margin-left:auto!important;gap:14px!important;flex:none}
 .onb{position:static!important;flex:0 1 auto!important;min-width:0}
 .rqb{position:static!important}
@@ -559,7 +559,7 @@ header nav{grid-area:nav!important;margin-top:4px!important}
  .monly{display:block}
  header{padding:4px 8px!important}
  .hin{grid-template-areas:"top bar"!important}
- .lg{height:24px!important}.club{height:26px!important;max-width:40px}
+ .lg{height:32px!important}.club{height:26px!important;max-width:40px}
  .hin .top{gap:6px!important}
  .hin .bar{gap:4px!important}.hin .bar .btn,.hin .bar summary.btn{min-height:34px!important;padding:0 9px!important}
  .onb{padding:2px 7px 2px 6px!important;border-radius:9px!important;max-width:96px}.onb b{font-size:10.5px!important}.onb small{font-size:9.5px!important;overflow:hidden;text-overflow:ellipsis}.onb .od{width:8px!important;height:8px!important}
@@ -665,7 +665,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.13.0';
+const APPV='1.13.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
