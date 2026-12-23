@@ -608,6 +608,22 @@ h1{margin:0!important;display:flex;align-items:center}
 .onb b{display:flex!important;align-items:center;gap:5px;font-size:12.5px!important}.onb small{font-size:11px!important}.onb .od{width:8px!important;height:8px!important}
 @media(max-width:760px){.bico,.bico .lgi{height:30px;width:auto}.bico .lgi{width:30px}.bico .club{height:30px!important;max-width:60px!important}#brandName{font-size:10px;max-width:96px}.brand{max-width:100px}
  .onb{padding:2px 7px!important;max-width:84px}.onb b{font-size:10.5px!important}.onb small{font-size:9.5px!important;max-width:72px;overflow:hidden;text-overflow:ellipsis}}
+/* ===== Cabecera móvil (v1.14.1) ===== */
+body.online .top{padding-bottom:0!important}
+@media(max-width:760px){
+ header{padding:6px 10px!important}
+ .hin{display:flex!important;align-items:center!important;justify-content:space-between;gap:8px!important;min-height:52px}
+ .hin .top{flex:1 1 auto;display:flex!important;align-items:center!important;gap:8px!important;min-width:0}
+ .hin .top>div:first-child{display:flex;align-items:center}
+ .brand{max-width:84px;gap:2px}.bico{height:30px}.bico .lgi{height:30px;width:30px}.bico .club{height:30px!important;max-width:46px!important}
+ #brandName{font-size:10px!important;max-width:84px;line-height:1.05}
+ .onb{max-width:78px;padding:3px 7px!important;align-self:center}
+ .rqb{align-self:center;min-height:32px!important}
+ .hin .bar{flex:none;display:flex!important;align-items:center!important;gap:4px!important}
+ .hin .bar .btn,.hin .bar summary.btn{min-height:36px!important;min-width:36px;padding:0 9px!important;display:inline-flex!important;align-items:center;justify-content:center}
+ h1{align-items:center}
+}
+@media(max-width:380px){.onb small{display:none}.hin .bar .btn,.hin .bar summary.btn{padding:0 7px!important;min-width:32px}}
 /* ===== Aviso de peticiones ===== */
 .newrq{text-align:left;border-top:6px solid #FFC400}.newrq .nrh{display:inline-block;font-size:36px;line-height:1;margin:0 0 4px 4px;transform-origin:center;animation:nrb 1s ease-in-out 3}
 @keyframes nrb{50%{transform:scale(1.25) rotate(-8deg)}}
@@ -678,7 +694,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.14.0';
+const APPV='1.14.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1485,7 +1501,8 @@ async function buildPDF(){await libs();const{jsPDF}=window.jspdf;const doc=new j
  const fill=c=>doc.setFillColor(...c),stroke=c=>doc.setDrawColor(...c),tc=c=>doc.setTextColor(...c),font=(w,z)=>{doc.setFont('DMS',w);doc.setFontSize(z)};
  const fit=(t,w)=>{if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t+'…'};
  const logo=await logoPNG(SK.dark);let club=null;if(st.clubLogo&&/^data:image\//.test(st.clubLogo)){club=await new Promise(ok=>{const im=new Image();im.onload=()=>ok({data:st.clubLogo,r:im.height/im.width});im.onerror=()=>ok(null);im.src=st.clubLogo})}let y=0;
- function header(){fill(C.hd);doc.rect(0,0,PW,22,'F');fill(SK.acc);doc.rect(0,22,PW,1.2,'F');let lx=M;if(club){let h=16,w=h/club.r;if(w>30){w=30;h=w*club.r}doc.addImage(club.data,'PNG',lx,3+(16-h)/2,w,h,'club','FAST');lx+=w+5}doc.addImage(logo.data,'PNG',lx,(club?6:4),(club?10:14)/logo.r,club?10:14,'logo','FAST');
+ const CN=clubNm();function header(){fill(C.hd);doc.rect(0,0,PW,22,'F');fill(SK.acc);doc.rect(0,22,PW,1.2,'F');let lx=M;if(club){let h=16,w=h/club.r;if(w>30){w=30;h=w*club.r}doc.addImage(club.data,'PNG',lx,3+(16-h)/2,w,h,'club','FAST');lx+=w+4}
+  if(CN){font('bold',15);tc(SK.hdInk);doc.text(fit(CN,PW*0.42),lx,12.6)}else if(!club)doc.addImage(logo.data,'PNG',lx,4,14/logo.r,14,'logo','FAST');
   font('bold',15);tc(SK.hdInk);doc.text('Entrenos · '+weekRange(wk),PW-M,10.5,{align:'right'});
   font('normal',8.5);tc(SK.hdMut);doc.text('Temporada 2026/27 · Viernes quincenal: semana '+W.L+' · Actualizado el '+new Date().toLocaleDateString('es-ES'),PW-M,16.5,{align:'right'});y=29}
  const newPage=()=>{doc.addPage();header()};header();
@@ -1547,9 +1564,10 @@ async function sharePDF(btn){const key=wk+'|'+(focusT||'')+'|'+hist.length+'|'+J
   if(!navigator.canShare({files:[shareCache.file]})){toast('Este móvil no permite compartir archivos. Usa los dos pasos.');return}
   await navigator.share({files:[shareCache.file],text:txt})}
  catch(e){if(e&&e.name==='NotAllowedError')toast('PDF preparado. Pulsa otra vez «Compartir» para enviarlo.');else if(!e||e.name!=='AbortError')toast('No se pudo compartir. Usa los dos pasos.')}}
+function clubNm(){return ((st&&st.clubName)||(typeof ON!=='undefined'&&ON&&ON.club)||'').trim()}
 function waText(){reTM();const W=computeWeek(wk),nt=((st.wnotes||{})[wk]||'').trim(),I=incLines(W),Ch=chgLines(W),No=noLines(W),Pe=pendLines(W);
  const cap=(L,n)=>L.slice(0,n).map(l=>'• '+l).join('\n')+(L.length>n?'\n• y '+(L.length-n)+' más (ver PDF)':'');
- let t='⚽ *Entrenos · '+weekRange(wk)+'*\n📅 Viernes quincenal: semana '+W.L;
+ let t=''+(clubNm()?'🏟️ *'+clubNm()+'*\n':'')+'⚽ *Entrenos · '+weekRange(wk)+'*\n📅 Viernes quincenal: semana '+W.L;
  if(nt)t+='\n\n📢 *Avisos*\n'+nt;if(I.length)t+='\n\n🏆 *Partidos, festivos y avisos*\n'+cap(I,8);if(Ch.length)t+='\n\n🔄 *Cambios de horario*\n'+cap(Ch,12);if(Pe.length)t+='\n\n⏳ *Pendientes de asignar horario*\n'+cap(Pe,10);if(No.length)t+='\n\n❌ *Entrenos cancelados*\n'+cap(No,10);
  if(!I.length&&!Ch.length&&!No.length)t+='\n\nSemana con el horario habitual.';
  return t+'\n\n📎 Te adjunto el PDF con el horario completo.'}
@@ -1943,7 +1961,7 @@ function teamPlan(W,tid){const t=TM[tid],L=[];
   L.push({d,s:(m.s||[0])[0],ok:true,match:true,dia:fmtDay(W,d),hora:(m.s||[]).map(s=>F.slots[s].split('–')[0]).join(', '),campo:F?F.name:'',vest:'',rival:m.rival||'',note:m.note||'',obs:'PARTIDO'+(m.rival?' vs '+m.rival:'')+(m.note?' · '+m.note:'')})});
  return L.sort((a,b)=>a.d-b.d||a.s-b.s)}
 function waTeam(tid){reTM();const W=computeWeek(wk),t=TM[tid],P=teamPlan(W,tid),nt=((st.wnotes||{})[wk]||'').trim(),m=dparse(wk),f=addD(m,4),ln='━━━━━━━━━━━━━━';
- let x='⚽ *'+t.name.toUpperCase()+'*\n📅 Entrenos del '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+' al '+fmtD(f)+'\n'+ln+'\n';
+ let x=''+(clubNm()?'🏟️ *'+clubNm()+'*\n':'')+'⚽ *'+t.name.toUpperCase()+'*\n📅 Entrenos del '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+' al '+fmtD(f)+'\n'+ln+'\n';
  for(const p of P){
   if(p.match)x+='\n🏆 *'+p.dia+'* · ¡PARTIDO!'+(p.rival?'\n🆚 '+p.rival:'')+'\n🕐 '+p.hora+'\n📍 '+p.campo+(p.note?'\n📝 '+p.note:'')+'\n';
   else if(!p.ok)x+='\n❌ *'+p.dia+'* · No hay entreno\n↳ _'+p.obs+'_\n';
@@ -1960,7 +1978,7 @@ async function buildTeamPDF(tid){await libs();const{jsPDF}=window.jspdf;const do
  fill(SK.hd);doc.rect(0,0,PW,34,'F');fill(SK.acc);doc.rect(0,34,PW,1.4,'F');let lx=M;
  if(club){let h=20,w=h/club.r;if(w>34){w=34;h=w*club.r}doc.addImage(club.data,'PNG',lx,7+(20-h)/2,w,h,'club','FAST');lx+=w+6}
  doc.addImage(logo.data,'PNG',PW-M-9/logo.r,PH-14,9/logo.r,9,'logo','FAST');
- font('bold',20);tc(SK.hdInk);doc.text(t.name,lx,17);font('normal',10.5);tc(SK.hdMut);doc.text('Entrenos · '+weekRange(wk)+' · Viernes semana '+W.L,lx,25);
+ const CN=clubNm();if(CN){font('bold',10);tc(SK.hdMut);doc.text(CN.toUpperCase(),lx,10.5)}font('bold',20);tc(SK.hdInk);doc.text(t.name,lx,CN?19:17);font('normal',10.5);tc(SK.hdMut);doc.text('Entrenos · '+weekRange(wk)+' · Viernes semana '+W.L,lx,CN?26.5:25);
  let y=44;const nt=((st.wnotes||{})[wk]||'').trim();
  if(nt){font('normal',10);const L=doc.splitTextToSize(nt,PW-2*M-10),h=L.length*4.6+12;fill([247,240,229]);doc.roundedRect(M,y,PW-2*M,h,2,2,'F');fill([228,137,58]);doc.rect(M,y+1,1.4,h-2,'F');font('bold',10);tc(ink);doc.text('Notas de la semana',M+5,y+6);font('normal',10);doc.text(L,M+5,y+11.5);y+=h+6}
  const cols=[['Día',34],['Horario',30],['Campo',40],['Vestuario',28],['Observaciones',PW-2*M-132]];
