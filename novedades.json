@@ -1,0 +1,55 @@
+[
+ {
+  "version": "1.14.2",
+  "fecha": "24/12/2026",
+  "titulo": "Avisos de actualización y novedades",
+  "cambios": [
+   "Al entrar después de una actualización, la app te dice que se ha actualizado y puedes ver qué ha cambiado con «Ver novedades».",
+   "Si sale una versión nueva mientras la usas, te avisa sin cortar lo que estés haciendo y actualizas cuando quieras."
+  ]
+ },
+ {
+  "version": "1.14.1",
+  "fecha": "23/12/2026",
+  "titulo": "Cabecera y PDFs con tu club",
+  "cambios": [
+   "Cabecera del móvil centrada.",
+   "Nombre y escudo del club en los PDF y en los mensajes de WhatsApp."
+  ]
+ },
+ {
+  "version": "1.14.0",
+  "fecha": "23/12/2026",
+  "titulo": "Marca del club",
+  "cambios": [
+   "Escudo y nombre del club en la cabecera, y etiqueta online más compacta."
+  ]
+ },
+ {
+  "version": "1.13.0",
+  "fecha": "23/12/2026",
+  "titulo": "Avisos de peticiones",
+  "cambios": [
+   "Avisos de peticiones, decisiones y semana cerrada, en la app y como notificaciones en el móvil."
+  ]
+ },
+ {
+  "version": "1.12.1",
+  "fecha": "22/12/2026",
+  "titulo": "Vestuarios",
+  "cambios": [
+   "Vestuario preferido por equipo y dos vestuarios para F11.",
+   "Campo «Motivo / notas»."
+  ]
+ },
+ {
+  "version": "1.12.0",
+  "fecha": "22/12/2026",
+  "titulo": "Cambios de vestuario visibles",
+  "cambios": [
+   "Los cambios de vestuario se ven en morado.",
+   "Equipos femeninos y masculinos no comparten vestuario.",
+   "Editar un equipo en una ventana y cabecera fija en Equipos."
+  ]
+ }
+]
