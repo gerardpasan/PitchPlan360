@@ -1,5 +1,14 @@
 [
  {
+  "version": "1.14.4",
+  "fecha": "25/12/2026",
+  "titulo": "Los clubes sin uso se borran solos",
+  "cambios": [
+   "Si nadie abre un club online en 18 meses, se borra del servidor. Mientras lo uséis, se conserva todo.",
+   "Está explicado en «Privacidad», en el pie."
+  ]
+ },
+ {
   "version": "1.14.3",
   "fecha": "25/12/2026",
   "titulo": "Tu privacidad, a la vista",
