@@ -56,7 +56,7 @@ details.hlp .lbtn{margin:2px 0}
 body.ro #bImpEC,body.ro [data-ecbtn=imp]{display:none}
 </style>
 <script src="uso360.js" data-app="pitchplan360" defer></script>
-<script src="aviso360.js?v=1.18.0" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.18.0" defer></script>
+<script src="aviso360.js?v=1.18.1" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.18.1" defer></script>
 <script src="privacidad360.js" data-app="pitchplan360" data-nombre="PitchPlan360" data-resumen="Los equipos, los horarios y las semanas se guardan en tu dispositivo. Si creas un club online, el plan del club, las copias de seguridad, las peticiones de los entrenadores y el nombre de quien tiene clave de acceso se guardan en Supabase, en la Unión Europea, y solo los ve tu club. Si nadie abre el club en 18 meses, se borra del servidor. Si activas los avisos, se guarda la suscripción de notificaciones de tu navegador." defer></script>
 </head>
 <body>
@@ -726,7 +726,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.18.0';
+const APPV='1.18.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1543,10 +1543,10 @@ let waOpen=false,noteT=0;
 function loadJS(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 let libP=null;function libs(){return libP=libP||Promise.all([window.jspdf?1:loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),window.DMS?1:loadJS('pdf-fonts.js')]).catch(e=>{libP=null;throw e})}
 const fmtDay=(W,d)=>DAYS[d]+' '+dparse(W.dates[d]).getDate();
-function incLines(W){return st.inc.filter(i=>incWeek(i,W)).sort((a,b)=>(a.date||a.from).localeCompare(b.date||b.from)).map(i=>{
+function incLines(W,wa){return st.inc.filter(i=>incWeek(i,W)).sort((a,b)=>(a.date||a.from).localeCompare(b.date||b.from)).map(i=>{
  if(i.type==='off'){const a=dparse(i.from),b=dparse(i.to||i.from),t=TM[i.team];return (i.from===(i.to||i.from)?DAYS[(a.getDay()+6)%7]+' '+fmtD(a):'Del '+fmtD(a)+' al '+fmtD(b))+': '+(t?t.name:'Equipo')+' no entrena'+(i.note?' ('+i.note+')':'')}
  if(i.type==='fest'){const a=dparse(i.from),b=dparse(i.to||i.from);return (i.from===(i.to||i.from)?DAYS[(a.getDay()+6)%7]+' '+fmtD(a):'Del '+fmtD(a)+' al '+fmtD(b))+': '+(i.note||'Festivo')+' · sin entrenos'}
- const F=fld(i.f),dt=dparse(i.date);return DAYS[(dt.getDay()+6)%7]+' '+fmtD(dt)+': '+mName(i)+' · '+(F?F.name:'')+' '+(i.s||[]).map(s=>F.slots[s]).join(', ')+(i.u?' ('+i.u+' esp.)':'')+(i.note&&(i.team||i.rival)?' · '+i.note:'')})}
+ const F=fld(i.f),dt=dparse(i.date);return DAYS[(dt.getDay()+6)%7]+' '+fmtD(dt)+': '+mName(i)+' · '+(F?(wa?pdfFN(F.id,1):F.name):'')+' '+(i.s||[]).map(s=>F.slots[s]).join(', ')+(i.u?' ('+i.u+' esp.)':'')+(i.note&&(i.team||i.rival)?' · '+i.note:'')})}
 function vChg(i){if(!ACT(i)||i.extra||!TM[i.x.t]||!(TM[i.x.t].vest>0))return '';const b=fmtV((i.from&&i.from.v)||i.x.v||[]),n=fmtV(i.v||[]);return b!==n?(b||'S/V')+' → '+(n||'S/V'):''}
 function chgLines(W){return W.items.filter(i=>((i.st==='moved'||i.st==='manual')&&i.from)||(i.st!=='prop'&&vChg(i))).map(i=>{const fr=i.from||i.x,mv=i.from&&(fr.f!==i.f||fr.d!==i.d||fr.s!==i.s),vc=vChg(i);
  return TM[i.x.t].name+': '+(mv?posTxt(fr)+' → '+posTxt(i):posTxt(i))+(vc?' · vestuario '+vc:'')+(isOut(TM[i.x.t],i.d,i.s)?' · fuera de su horario':'')+(i.mot?' · Motivo: '+i.mot:'')})}
@@ -1631,7 +1631,7 @@ async function sharePDF(btn){let cp=false;const key=wk+'|'+(focusT||'')+'|'+hist
   await navigator.share({files:[shareCache.file],text:txt});if(cp)toast(PASTE)}
  catch(e){if(e&&e.name==='NotAllowedError')toast('PDF preparado. Pulsa otra vez «Compartir» para enviarlo.');else if(!e||e.name!=='AbortError')toast('No se pudo compartir. Usa los dos pasos.')}}
 function clubNm(){return ((st&&st.clubName)||(typeof ON!=='undefined'&&ON&&ON.club)||'').trim()}
-function waText(){reTM();const W=computeWeek(wk),nt=((st.wnotes||{})[wk]||'').trim(),I=incLines(W),Ch=chgLines(W),No=noLines(W),Pe=pendLines(W);
+function waText(){reTM();const W=computeWeek(wk),nt=((st.wnotes||{})[wk]||'').trim(),I=incLines(W,1),Ch=chgLines(W),No=noLines(W),Pe=pendLines(W);
  const cap=(L,n)=>L.slice(0,n).map(l=>'• '+l).join('\n')+(L.length>n?'\n• y '+(L.length-n)+' más (ver PDF)':'');
  let t=''+(clubNm()?'🏟️ *'+clubNm()+'*\n':'')+'⚽ *Entrenos · '+weekRange(wk)+'*\n📅 Viernes quincenal: semana '+W.L;
  if(nt)t+='\n\n📢 *Avisos*\n'+nt;if(I.length)t+='\n\n🏆 *Partidos, festivos y avisos*\n'+cap(I,8);if(Ch.length)t+='\n\n🔄 *Cambios de horario*\n'+cap(Ch,12);if(Pe.length)t+='\n\n⏳ *Pendientes de asignar horario*\n'+cap(Pe,10);if(No.length)t+='\n\n❌ *Entrenos cancelados*\n'+cap(No,10);
@@ -2102,14 +2102,15 @@ function teamChanges(P){const L=[];for(const p of P){
   else if(p.pend)L.push({k:'ch',t:p.dia+': horario por confirmar (previsto '+p.hora.replace('–',' a ')+' · '+p.campo+')'});
   else if(p.ch)L.push({k:'ch',t:p.dia+': '+(p.obs.startsWith('Cambio de vestuario')?'cambia el vestuario → '+(p.vest||'').replace('Vestuario ','')+p.obs.slice(19):p.hora.replace('–',' a ')+' · '+p.campo+(p.obs?' ('+p.obs+')':''))})}
  return L}
+const campoTxt=n=>{const F=st.fields.find(f=>f.name===n);return F?pdfFN(F.id,1):n};
 function waTeam(tid,o){o=o||{};reTM();const W=computeWeek(wk),t=TM[tid],P=teamPlan(W,tid),gen=(o.gen??famGen())?((st.wnotes||{})[wk]||'').trim():'',tn=o.note!==undefined?String(o.note).trim():tNote(tid),m=dparse(wk),f=addD(m,4),ln='━━━━━━━━━━━━━━',C=teamChanges(P);
  let x=''+(clubNm()?'🏟️ *'+clubNm()+'*\n':'')+'⚽ *'+t.name.toUpperCase()+'*\n📅 Entrenos del '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+' al '+fmtD(f)+'\n'+ln+'\n';
  x+='\nHola, familias 👋 Estos son los entrenos de esta semana:\n';
  if(tn)x+='\n📝 *Aviso para el equipo*\n'+tn+'\n';
  for(const p of P){
-  if(p.match)x+='\n🏆 *'+p.dia+'* · Partido'+(p.rival?' contra '+p.rival:'')+'\n🕐 '+p.hora+'\n📍 '+p.campo+(p.note?'\n📝 '+p.note:'')+'\n';
+  if(p.match)x+='\n🏆 *'+p.dia+'* · Partido'+(p.rival?' contra '+p.rival:'')+'\n🕐 '+p.hora+'\n📍 '+campoTxt(p.campo)+(p.note?'\n📝 '+p.note:'')+'\n';
   else if(!p.ok){const mo=famMot(p);x+='\n❌ *'+p.dia+'* · No hay entreno'+(mo?'\n↳ _'+mo+'_':'')+'\n'}
-  else x+='\n✅ *'+p.dia+'*'+(p.pend?' · _horario por confirmar_':'')+'\n🕐 '+p.hora.replace('–',' a ')+'\n📍 '+p.campo+(p.vest?'\n🚪 '+p.vest:'')+'\n'}
+  else x+='\n✅ *'+p.dia+'*'+(p.pend?' · _horario por confirmar_':'')+'\n🕐 '+p.hora.replace('–',' a ')+'\n📍 '+campoTxt(p.campo)+(p.vest?'\n🚪 '+p.vest:'')+'\n'}
  if(!P.length)x+='\nEsta semana no hay entrenos.\n';
  if(gen)x+='\n'+ln+'\n📢 *Avisos del club*\n'+gen+'\n';
  return x+'\n¡Nos vemos en el campo! 💪'}

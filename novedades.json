@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.18.1",
+  "fecha": "26/12/2026",
+  "titulo": "Mismo nombre de campo en WhatsApp y en el PDF",
+  "cambios": [
+   "El mensaje de WhatsApp dice «Campo césped grande», igual que el PDF, para no confundirlo con el pequeño."
+  ]
+ },
+ {
   "version": "1.18.0",
   "fecha": "26/12/2026",
   "titulo": "PDF nuevos, más claros",
