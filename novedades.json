@@ -1,5 +1,59 @@
 [
  {
+  "version": "1.17.2",
+  "fecha": "26/12/2026",
+  "titulo": "WhatsApp con texto y botón Familias",
+  "cambios": [
+   "Nuevo botón «👨‍👩‍👧 Familias» en la cabecera.",
+   "WhatsApp se abre siempre con el mensaje escrito. El PDF es opcional: marca «Adjuntar también el PDF» y pega el mensaje en el chat.",
+   "Arreglado: el aviso de novedades mostraba siempre la misma versión."
+  ]
+ },
+ {
+  "version": "1.17.1",
+  "fecha": "26/12/2026",
+  "titulo": "Mensaje a las familias más claro",
+  "cambios": [
+   "Solo los días que entrena el equipo, los días sin entreno con su motivo, los partidos y tu aviso.",
+   "El mensaje se puede cambiar antes de enviarlo."
+  ]
+ },
+ {
+  "version": "1.17.0",
+  "fecha": "26/12/2026",
+  "titulo": "Vestuarios en entrenos seguidos",
+  "cambios": [
+   "Al asignar vestuarios, la app evita dar el mismo a dos equipos que entrenan uno detrás de otro, siempre que se pueda."
+  ]
+ },
+ {
+  "version": "1.16.1",
+  "fecha": "26/12/2026",
+  "titulo": "Menú y cerrar semana",
+  "cambios": [
+   "El menú ☰ Más ya no se corta en el ordenador.",
+   "«Cerrar semana» siempre visible: si falta algo por decidir, te dice qué."
+  ]
+ },
+ {
+  "version": "1.16.0",
+  "fecha": "26/12/2026",
+  "titulo": "Registro de cambios de la semana",
+  "cambios": [
+   "«📜 Registro»: quién cambió qué, cuándo y desde qué dispositivo. Se puede deshacer el último cambio.",
+   "Aviso cuando llegan cambios hechos en otro dispositivo.",
+   "En el móvil, barra «Semana abierta» con los cambios, lo pendiente y «Cerrar»."
+  ]
+ },
+ {
+  "version": "1.15.0",
+  "fecha": "26/12/2026",
+  "titulo": "Enviar a las familias de un equipo",
+  "cambios": [
+   "Elige un equipo y envía a sus familias solo su plan de la semana, con un aviso propio."
+  ]
+ },
+ {
   "version": "1.14.4",
   "fecha": "25/12/2026",
   "titulo": "Los clubes sin uso se borran solos",
