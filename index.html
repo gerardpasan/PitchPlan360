@@ -725,7 +725,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.16.1';
+const APPV='1.17.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1028,17 +1028,22 @@ function solve(mode){
  const A=lastIss;
  toast(`Añadidos ${added.length}, movidos ${moved}${removed?', quitados '+removed:''}. `+(A.bad?(A.bad>1?A.bad+' conflictos':'1 conflicto')+' sin resolver: revisa el panel.':(A.pend?A.pend+' pendientes.':'Sin conflictos.'))+' Los cambios van marcados en naranja.');
 }
+/* vestuarios: evitar el mismo vestuario en entrenos seguidos (v1.17) */
+function slotMin(f,s){const F=fld(f),t=F&&F.slots[s],m=t&&String(t).match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/);return m?[+m[1]*60+ +m[2],+m[3]*60+ +m[4]]:null}
+function seguidos(fa,sa,fb,sb){const a=slotMin(fa,sa),b=slotMin(fb,sb);return !!(a&&b)&&(Math.abs(a[1]-b[0])<=15||Math.abs(b[1]-a[0])<=15)}
 function assignVests(touched){reTM();const vl={};
  const k=(x,w,v)=>x.d+'|'+x.s+'|'+w+'|'+v;
  const addL=x=>{if(x.exc)return;for(const w of weeks(x))for(const v of x.v)vl[k(x,w,v)]=(vl[k(x,w,v)]||0)+Math.min(U(x),2)};
  st.ses.forEach(x=>{if(!touched.has(x.id))addL(x)});
  const L=st.ses.filter(x=>touched.has(x.id)).sort((a,b)=>U(b)-U(a));
- for(const x of L){const t=TM[x.t];if(!t.vest||x.exc){if(!t.vest)x.v=[];continue}if(t.vfix&&x.v.length){addL(x);continue}
+ for(const x of L){const t=TM[x.t];if(!t.vest||x.exc){if(!t.vest)x.v=[];continue}if(t.vfix&&x.v.length){x._vd=1;addL(x);continue}
   const cnt={};st.ses.forEach(y=>{if(y.t===x.t&&!touched.has(y.id))y.v.forEach(v=>cnt[v]=(cnt[v]||0)+1)});
   const cand=[...x.v,...Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a])];for(let v=1;v<=st.nVest;v++)cand.push(v);
-  const pick=[];for(const v of cand){if(pick.length>=t.vest)break;if(pick.includes(v)||v>st.nVest)continue;
-   if(weeks(x).every(w=>(vl[k(x,w,v)]||0)+Math.min(U(x),2)<=2))pick.push(v)}
-  x.v=pick.sort((a,b)=>a-b);addL(x)}}
+  const nb=v=>st.ses.some(y=>y!==x&&!y.exc&&(!touched.has(y.id)||y._vd)&&y.d===x.d&&y.v.includes(v)&&weeks(y).some(w=>weeks(x).includes(w))&&seguidos(y.f,y.s,x.f,x.s));
+  const pick=[];for(const pass of [1,0])for(const v of cand){if(pick.length>=t.vest)break;if(pick.includes(v)||v>st.nVest)continue;
+   if(pass&&nb(v))continue;if(weeks(x).every(w=>(vl[k(x,w,v)]||0)+Math.min(U(x),2)<=2))pick.push(v)}
+  x.v=pick.sort((a,b)=>a-b);x._vd=1;addL(x)}
+ L.forEach(x=>delete x._vd)}
 
 /* ---------- export ---------- */
 function label(x){const t=TM[x.t];const v=t.vest>0?(x.v.length?' '+fmtV(x.v):' S/V'):'';return t.name.toUpperCase()+v+(isX(x)?' (sem '+(x.w||'A')+')':'')+(x.exc?' *':'')}
@@ -1125,7 +1130,8 @@ function findSpot(i,items,red,fest){const t=TM[i.x.t],u=U(i.x),act=items.filter(
 function pickVest(i,p,act){const t=TM[i.x.t];if(!t.vest||i.x.exc||t.vfix)return i.x.v.slice();const u=Math.min(U(i.x),2);
  const lv=v=>act.filter(j=>j.d===p.d&&j.s===p.s&&!j.x.exc&&j.v.includes(v)).reduce((a,j)=>a+Math.min(U(j.x),2),0),mix=v=>act.some(j=>j!==i&&j.d===p.d&&j.s===p.s&&!j.x.exc&&j.v.includes(v)&&!!TM[j.x.t].fem!==!!t.fem);
  const cand=[...(t.vpref||[]),...i.x.v];for(let v=1;v<=st.nVest;v++)cand.push(v);const pick=[];
- for(const v of cand){if(pick.length>=t.vest)break;if(!pick.includes(v)&&lv(v)+u<=2&&!mix(v))pick.push(v)}return pick.sort((a,b)=>a-b)}
+ const nb=v=>act.some(j=>j!==i&&j.d===p.d&&!j.x.exc&&j.v.includes(v)&&seguidos(j.f,j.s,p.f,p.s));
+ for(const pass of [1,0])for(const v of cand){if(pick.length>=t.vest)break;if(pass&&nb(v))continue;if(!pick.includes(v)&&lv(v)+u<=2&&!mix(v))pick.push(v)}return pick.sort((a,b)=>a-b)}
 const posTxt=p=>DAYS[p.d].slice(0,3)+' '+fld(p.f).slots[p.s].split('–')[0]+(p.f==='P'?' (peq.)':'');
 function weekRange(k){const m=dparse(k),f=addD(m,4);return 'Semana del '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+' al '+fmtD(f)+' '+f.getFullYear()}
 var wErr=new Set();
