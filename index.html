@@ -637,7 +637,7 @@ body.moving #wbar,body.noscroll #wbar{display:none}
 .fam{position:relative}.fam .ml{display:grid;gap:4px;margin:8px 0}.fam textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;resize:vertical}
 .fam .ck{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px}.fam .fmg{display:block;color:var(--mut);font-size:12px}
 .fmc{border-radius:10px;padding:10px 12px;margin:10px 0;background:#E8F4EC;font-size:14px}.fmc.has{background:#FFF1D2;border-left:4px solid #E0A43A}.fmc ul{margin:6px 0 0 18px;padding:0}.fmc li{margin:2px 0}
-.fmp summary{cursor:pointer;font-weight:600;font-size:14px;margin:6px 0}.fmw{background:#FBECE8;border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}.fmp pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.45;background:#F3F7FB;border-radius:8px;padding:10px;max-height:40vh;overflow:auto}
+.fmp textarea{font-size:14px;line-height:1.45;background:#F3F7FB;min-height:220px}.fam .lnk{border:0;background:none;color:var(--pri);font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}.fmw{background:#FBECE8;border-radius:8px;padding:8px 10px;font-size:13px;margin:6px 0}.fmp pre{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.45;background:#F3F7FB;border-radius:8px;padding:10px;max-height:40vh;overflow:auto}
 .fmb{flex-wrap:wrap}.fmb .p{flex:1 1 100%;min-height:48px}
 /* ===== Cabecera móvil (v1.14.1) ===== */
 body.online .top{padding-bottom:0!important}
@@ -725,7 +725,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.17.0';
+const APPV='1.17.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1493,22 +1493,23 @@ function openFam(tid0){$('.more').open=false;if($('#dlgFam'))$('#dlgFam').remove
  let ft=tid0&&TM[tid0]?tid0:(focusT&&TM[focusT]?focusT:'');const e=document.createElement('div');e.className='dlg';e.id='dlgFam';document.body.appendChild(e);
  const fname=()=>pdfName().replace('Entrenos ','Entrenos '+TM[ft].name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'')+' ');
  const opts=()=>({gen:famGen(),note:$('#fmN')?$('#fmN').value:undefined});
- const paint=()=>{const gn=((st.wnotes||{})[wk]||'').trim(),W=computeWeek(wk),P=ft?teamPlan(W,ft):[],C=ft?teamChanges(P):[];
+ let edited=false;const regen=()=>{const t=$('#fmP');if(!t)return;if(edited){$('.fmre').classList.remove('hide');return}t.value=waTeam(ft,opts())};
+ const paint=()=>{edited=false;const gn=((st.wnotes||{})[wk]||'').trim(),W=computeWeek(wk),P=ft?teamPlan(W,ft):[],C=ft?teamChanges(P):[];
   e.innerHTML=`<div role="dialog" aria-label="Enviar a las familias" class="fam"><button class="xb" data-fm="x" aria-label="Cerrar">×</button><h3>👨‍👩‍👧 Enviar a las familias</h3>
-  <p class="note">Solo sale el equipo elegido: sus entrenos, sus cambios y su aviso. ${esc(weekRange(wk))}.</p>${P.some(p=>p.pend)&&!isRO()?'<p class="fmw">⚠️ Este equipo tiene algún entreno por confirmar. Mejor decidirlo antes de enviar.</p>':''}
+  <p class="note">Solo sale el equipo elegido: los días que entrena, los días sin entreno con su motivo y tu aviso. ${esc(weekRange(wk))}.</p>${P.some(p=>p.pend)&&!isRO()?'<p class="fmw">⚠️ Este equipo tiene algún entreno por confirmar. Mejor decidirlo antes de enviar.</p>':''}
   <label class="ml">Equipo<select id="fmT"><option value="">Elige un equipo…</option>${st.teams.map(x=>`<option value="${esc(x.id)}"${x.id===ft?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
   ${ft?`<label class="ml">Aviso para este equipo <small>(opcional)</small><textarea id="fmN" rows="3" maxlength="1500" placeholder="Ej.: El jueves traed la equipación azul.">${esc(tNote(ft))}</textarea></label>
   <p class="note" style="margin-top:-4px">${isRO()?'Se guarda solo en este dispositivo.':'Se guarda con la semana y lo verán también los entrenadores.'}</p>
   ${gn?`<label class="ck"><input type="checkbox" id="fmG"${famGen()?' checked':''}> Añadir también los avisos generales del club <small class="fmg">«${esc(gn.length>90?gn.slice(0,90)+'…':gn)}»</small></label>`:''}
-  <div class="fmc ${C.length?'has':''}">${C.length?'<b>🔔 '+C.length+(C.length>1?' cambios':' cambio')+' esta semana</b><ul>'+C.map(c=>'<li>'+esc(c.t)+'</li>').join('')+'</ul>':(P.length?'<b>✅ Horario de siempre esta semana</b>':'<b>Sin entrenos esta semana</b>')}</div>
-  <details class="fmp"><summary>Ver el mensaje que recibirán</summary><pre id="fmP">${esc(waTeam(ft,opts()))}</pre></details>
+  <div class="fmc">${(()=>{const a=P.filter(p=>p.ok&&!p.match).length,c=P.filter(p=>!p.ok).length;return P.length?`<b>${a} entreno${a===1?'':'s'}</b>${c?` · <b>${c}</b> día${c>1?'s':''} sin entreno`:''}`:'<b>Sin entrenos esta semana</b>'})()}</div>
+  <label class="ml fmp">Mensaje propuesto <small>(puedes cambiarlo antes de enviar)</small><textarea id="fmP" rows="12">${esc(waTeam(ft,opts()))}</textarea></label><p class="note fmre hide">Has cambiado el mensaje a mano. <button class="lnk" data-fm="regen">↻ Volver a generarlo</button></p>
   <div class="eb fmb">${canFileShare()?'<button class="p" data-fm="share">📤 Enviar PDF y mensaje</button>':'<button class="p" data-fm="wa">💬 Abrir WhatsApp con el mensaje</button>'}<button data-fm="pdf">📄 Descargar PDF</button><button data-fm="copy">📋 Copiar mensaje</button></div>
   ${canFileShare()?'':'<p class="note">WhatsApp no deja que una web adjunte el PDF sola: descárgalo y adjúntalo en el chat.</p>'}`:'<p class="note">Elige el equipo para ver qué se enviará.</p>'}</div>`};
  paint();
- e.addEventListener('change',ev=>{if(ev.target.id==='fmT'){ft=ev.target.value;paint()}if(ev.target.id==='fmG'){try{localStorage.setItem('pp-famgen',ev.target.checked?'1':'0')}catch(_){}shareCache=null;$('#fmP').textContent=waTeam(ft,opts())}});
- let nT=0;e.addEventListener('input',ev=>{if(ev.target.id!=='fmN')return;$('#fmP').textContent=waTeam(ft,opts());clearTimeout(nT);nT=setTimeout(()=>{setTNote(ft,ev.target.value);shareCache=null},500)});
+ e.addEventListener('change',ev=>{if(ev.target.id==='fmT'){ft=ev.target.value;paint()}if(ev.target.id==='fmG'){try{localStorage.setItem('pp-famgen',ev.target.checked?'1':'0')}catch(_){}shareCache=null;regen()}});
+ let nT=0;e.addEventListener('input',ev=>{if(ev.target.id==='fmP'){edited=true;$('.fmre').classList.remove('hide');return}if(ev.target.id!=='fmN')return;regen();clearTimeout(nT);nT=setTimeout(()=>{setTNote(ft,ev.target.value);shareCache=null},500)});
  e.addEventListener('click',async ev=>{if(ev.target===e){e.remove();return}const b=ev.target.closest('[data-fm]');if(!b)return;const a=b.dataset.fm;
-  if(a==='x'){e.remove();return}if(!ft)return;const o=opts();if(o.note!==undefined)setTNote(ft,o.note);const txt=waTeam(ft,o),old=b.textContent;
+  if(a==='x'){e.remove();return}if(!ft)return;if(a==='regen'){edited=false;$('.fmre').classList.add('hide');regen();return}const o=opts();if(o.note!==undefined)setTNote(ft,o.note);const txt=($('#fmP')&&$('#fmP').value.trim())||waTeam(ft,o),old=b.textContent;
   if(a==='copy'){navigator.clipboard.writeText(txt).then(()=>toast('Mensaje copiado.'),()=>toast('No se pudo copiar.'));return}
   if(a==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');toast('Mensaje de '+TM[ft].name+' listo en WhatsApp.');return}
   try{b.textContent='Preparando PDF…';const buf=await buildTeamPDF(ft,o);b.textContent=old;
@@ -2090,6 +2091,7 @@ function famGen(){try{return localStorage.getItem('pp-famgen')==='1'}catch(_){re
 function tNote(tid,w){w=w||wk;if(isRO()){try{const v=localStorage.getItem('pp-fn|'+w+'|'+tid);if(v!==null)return v.trim()}catch(_){}}return (((st.tnotes||{})[w]||{})[tid]||'').trim()}
 function setTNote(tid,v){v=String(v||'').slice(0,1500);if(isRO()){try{localStorage.setItem('pp-fn|'+wk+'|'+tid,v)}catch(_){}return}
  st.tnotes=st.tnotes||{};const o=st.tnotes[wk]=st.tnotes[wk]||{};if(v.trim())o[tid]=v;else delete o[tid];if(!Object.keys(o).length)delete st.tnotes[wk];save()}
+function famMot(p){let o=String(p.obs||'');if(/^Entreno cancelado/.test(o)){const k=o.indexOf(' · ');o=k>=0?o.slice(k+3):(/por festivo/.test(o)?'Festivo':/por partido/.test(o)?'Campo ocupado por un partido':'')}if(o==='No entrena')o='';return o.replace(/^No entrena: /,'')}
 function teamChanges(P){const L=[];for(const p of P){
   if(p.match)L.push({k:'match',t:p.dia+': partido'+(p.rival?' contra '+p.rival:'')+' · '+p.hora+' · '+p.campo});
   else if(!p.ok)L.push({k:'off',t:p.dia+': no hay entreno'+(p.obs&&p.obs!=='No entrena'?' ('+p.obs+')':'')});
@@ -2098,13 +2100,12 @@ function teamChanges(P){const L=[];for(const p of P){
  return L}
 function waTeam(tid,o){o=o||{};reTM();const W=computeWeek(wk),t=TM[tid],P=teamPlan(W,tid),gen=(o.gen??famGen())?((st.wnotes||{})[wk]||'').trim():'',tn=o.note!==undefined?String(o.note).trim():tNote(tid),m=dparse(wk),f=addD(m,4),ln='━━━━━━━━━━━━━━',C=teamChanges(P);
  let x=''+(clubNm()?'🏟️ *'+clubNm()+'*\n':'')+'⚽ *'+t.name.toUpperCase()+'*\n📅 Entrenos del '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+' al '+fmtD(f)+'\n'+ln+'\n';
+ x+='\nHola, familias 👋 Estos son los entrenos de esta semana:\n';
  if(tn)x+='\n📝 *Aviso para el equipo*\n'+tn+'\n';
- x+=C.length?'\n🔔 *Cambios esta semana*\n'+C.map(c=>(c.k==='match'?'🏆 ':c.k==='off'?'❌ ':'🔄 ')+c.t).join('\n')+'\n':(P.length?'\n✅ Esta semana, horario de siempre.\n':'');
- if(P.length)x+='\n'+ln+'\n🗓️ *Plan de la semana*\n';
  for(const p of P){
-  if(p.match)x+='\n🏆 *'+p.dia+'* · ¡PARTIDO!'+(p.rival?'\n🆚 '+p.rival:'')+'\n🕐 '+p.hora+'\n📍 '+p.campo+(p.note?'\n📝 '+p.note:'')+'\n';
-  else if(!p.ok)x+='\n❌ *'+p.dia+'* · No hay entreno\n↳ _'+p.obs+'_\n';
-  else x+='\n'+(p.ch?'🔄':'✅')+' *'+p.dia+'*'+(p.pend?' · Por confirmar':p.ch?' · Cambio':'')+'\n🕐 '+p.hora.replace('–',' a ')+'\n📍 '+p.campo+(p.vest?'\n🚪 '+p.vest:'')+(p.ch&&p.obs?'\n↳ _'+p.obs+'_':'')+'\n'}
+  if(p.match)x+='\n🏆 *'+p.dia+'* · Partido'+(p.rival?' contra '+p.rival:'')+'\n🕐 '+p.hora+'\n📍 '+p.campo+(p.note?'\n📝 '+p.note:'')+'\n';
+  else if(!p.ok){const mo=famMot(p);x+='\n❌ *'+p.dia+'* · No hay entreno'+(mo?'\n↳ _'+mo+'_':'')+'\n'}
+  else x+='\n✅ *'+p.dia+'*'+(p.pend?' · _horario por confirmar_':'')+'\n🕐 '+p.hora.replace('–',' a ')+'\n📍 '+p.campo+(p.vest?'\n🚪 '+p.vest:'')+'\n'}
  if(!P.length)x+='\nEsta semana no hay entrenos.\n';
  if(gen)x+='\n'+ln+'\n📢 *Avisos del club*\n'+gen+'\n';
  return x+'\n¡Nos vemos en el campo! 💪'}
@@ -2121,20 +2122,18 @@ async function buildTeamPDF(tid,o){o=o||{};await libs();const{jsPDF}=window.jspd
  let y=44;const nt=(o.gen??famGen())?((st.wnotes||{})[wk]||'').trim():'',tn=o.note!==undefined?String(o.note).trim():tNote(tid),CHG=teamChanges(P);
  const box=(title,lines,bg,bar)=>{font('normal',10);const L=[].concat(...lines.map(l=>doc.splitTextToSize(l,PW-2*M-10))),h=L.length*4.6+12;if(y+h>PH-24){doc.addPage();y=20}fill(bg);doc.roundedRect(M,y,PW-2*M,h,2,2,'F');fill(bar);doc.rect(M,y+1,1.4,h-2,'F');font('bold',10.5);tc(ink);doc.text(title,M+5,y+6);font('normal',10);doc.text(L,M+5,y+11.5);y+=h+5};
  if(tn)box('Aviso para el equipo',[tn],[226,236,247],[47,93,140]);
- if(CHG.length)box('Cambios esta semana',CHG.map(c=>'• '+c.t),[255,241,210],[224,164,58]);
- else if(P.length){font('bold',10.5);tc([46,125,80]);doc.text('Esta semana, horario de siempre.',M,y+4);y+=9}
- if(nt)box('Avisos del club',[nt],[247,240,229],[228,137,58]);
+  if(nt)box('Avisos del club',[nt],[247,240,229],[228,137,58]);
  const cols=[['Día',34],['Horario',30],['Campo',40],['Vestuario',28],['Observaciones',PW-2*M-132]];
  fill(SK.hd);doc.roundedRect(M,y,PW-2*M,8,1.5,1.5,'F');font('bold',9.5);tc(SK.hdInk);let cx=M+3;cols.forEach(([n,w])=>{doc.text(n,cx,y+5.4);cx+=w});y+=10;
  if(!P.length){font('normal',11);tc(mut);doc.text('Sin entrenos esta semana.',M+3,y+6);y+=12}
- for(const p of P){font('normal',9.5);const ob=doc.splitTextToSize(p.obs||'',cols[4][1]-3),h=Math.max(9,ob.length*4.2+4);
-  fill(p.match?[255,231,209]:!p.ok?[251,236,232]:p.ch?[255,241,210]:SK.row);doc.roundedRect(M,y,PW-2*M,h,1.5,1.5,'F');
-  if(p.match||!p.ok||p.ch){fill(p.match?[228,137,58]:!p.ok?[181,82,59]:[224,164,58]);doc.rect(M,y,1.4,h,'F')}
+ for(const p of P){font('normal',9.5);const ob=doc.splitTextToSize(p.match?p.obs:!p.ok?famMot(p):p.pend?'Horario por confirmar':'',cols[4][1]-3),h=Math.max(9,ob.length*4.2+4);
+  fill(p.match?[255,231,209]:!p.ok?[251,236,232]:SK.row);doc.roundedRect(M,y,PW-2*M,h,1.5,1.5,'F');
+  if(p.match||!p.ok){fill(p.match?[228,137,58]:[181,82,59]);doc.rect(M,y,1.4,h,'F')}
   cx=M+3;font('bold',10);tc(ink);doc.text(p.dia,cx,y+5.8);cx+=cols[0][1];font('normal',9.5);
   if(!p.ok){tc([181,82,59]);font('bold',9.5);doc.text('No hay entreno',cx,y+5.8);font('normal',9.5);tc(mut);doc.text(p.hora,cx,y+9.6)}else{tc(ink);doc.text(p.hora,cx,y+5.8)}
   cx+=cols[1][1];tc(ink);doc.text(doc.splitTextToSize(p.campo,cols[2][1]-3),cx,y+5.8);cx+=cols[2][1];doc.text(p.vest.replace('Vestuario ',''),cx,y+5.8);cx+=cols[3][1];
   tc(p.match?[160,80,20]:mut);if(p.match)font('bold',9.5);doc.text(ob,cx,y+5.8);y+=h+2;if(y>PH-30){doc.addPage();y=20}}
- y+=4;font('normal',8);tc(mut);doc.text('Fondo amarillo: cambio respecto al horario habitual · Rojo: ese día no hay entreno · Naranja: partido',M,y);
+ y+=4;font('normal',8);tc(mut);doc.text('Rojo: ese día no hay entreno · Naranja: partido',M,y);
  const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);font('normal',7.5);tc(mut);doc.text('PitchPlan360 by GpM1978',M,PH-8)}
  return doc.output('arraybuffer')}
 window.ppBuildTeamPDF=buildTeamPDF;
