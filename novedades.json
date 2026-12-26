@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.17.4",
+  "fecha": "26/12/2026",
+  "titulo": "Pie completo en el móvil",
+  "cambios": [
+   "En el móvil, el pie vuelve a mostrar «Privacidad» y «Recorrido», junto al Manual."
+  ]
+ },
+ {
   "version": "1.17.3",
   "fecha": "26/12/2026",
   "titulo": "Novedades al día",
