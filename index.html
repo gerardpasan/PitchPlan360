@@ -129,7 +129,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
    <div class="stats" id="stats"></div>
   </div>
   <div class="bar">
-   <span id="wkCtl" style="display:contents"><button class="btn pri" id="bPdf">PDF</button><button class="btn" id="bWa" title="Enviar por WhatsApp">💬<span class="lgT">&nbsp;WhatsApp</span></button><span class="sep"></span></span><span id="optCtl" style="display:contents"><button class="btn pri" id="bFill" title="Coloca los entrenos que faltan sin mover los que ya están">Completar pendientes</button>
+   <span id="wkCtl" style="display:contents"><button class="btn pri" id="bPdf">PDF</button><button class="btn" id="bWa" title="Enviar por WhatsApp">💬<span class="lgT">&nbsp;WhatsApp</span></button><button class="btn" id="bFam" title="Enviar a las familias de un equipo">👨‍👩‍👧<span class="lgT">&nbsp;Familias</span></button><span class="sep"></span></span><span id="optCtl" style="display:contents"><button class="btn pri" id="bFill" title="Coloca los entrenos que faltan sin mover los que ya están">Completar pendientes</button>
    <select id="mode" aria-label="Modo de optimización">
     <option value="min">Reoptimizar moviendo lo mínimo</option>
     <option value="bal">Reoptimizar equilibrado</option>
@@ -142,7 +142,6 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
     <button id="bImp">Cargar horario desde Excel</button> <button id="bTplEC">Descargar plantilla de equipos y campos</button> <button id="bImpEC">Cargar equipos y campos desde Excel</button>
     <button id="bXls">Exportar a Excel</button>
     <hr>
-    <button id="bFam">👨‍👩‍👧 Enviar a las familias de un equipo</button>
     <button id="bOn">☁️ Online y equipo</button>
     <button id="bBak">💾 Guardar copia de seguridad</button>
     <button id="bRes">♻️ Restaurar copia de seguridad</button>
@@ -654,7 +653,8 @@ body.online .top{padding-bottom:0!important}
  .hin .bar .btn,.hin .bar summary.btn{min-height:36px!important;min-width:36px;padding:0 9px!important;display:inline-flex!important;align-items:center;justify-content:center}
  h1{align-items:center}
 }
-@media(max-width:380px){.onb small{display:none}.hin .bar .btn,.hin .bar summary.btn{padding:0 7px!important;min-width:32px}}
+@media(max-width:420px){.hin{gap:5px!important}.hin .top{gap:5px!important}.hin .bar{gap:3px!important}.hin .bar .btn,.hin .bar summary.btn{padding:0 6px!important;min-width:34px}.brand{max-width:70px}#brandName{max-width:70px}.onb{max-width:70px}.rqb{padding:0 7px!important}}
+@media(max-width:380px){.hin .onb small{display:none!important}.hin .bar .btn,.hin .bar summary.btn{padding:0 5px!important;min-width:32px}.hin .bar .sep{display:none}}
 /* ===== Aviso de peticiones ===== */
 .newrq{text-align:left;border-top:6px solid #FFC400}.newrq .nrh{display:inline-block;font-size:36px;line-height:1;margin:0 0 4px 4px;transform-origin:center;animation:nrb 1s ease-in-out 3}
 @keyframes nrb{50%{transform:scale(1.25) rotate(-8deg)}}
@@ -725,7 +725,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.17.1';
+const APPV='1.17.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1467,12 +1467,12 @@ async function prepShare(){const tm=tab==='w'&&focusT&&TM[focusT],key=shareKey()
  const buf=tm?await buildTeamPDF(focusT):await buildPDF();shareCache={key,file:new File([buf],tm?pdfName().replace('Entrenos ','Entrenos '+tm.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'')+' '):pdfFileName(),{type:'application/pdf'})};return shareCache.file}
 let preT=0;function prewarm(){if(!canFileShare()||tab!=='w')return;clearTimeout(preT);preT=setTimeout(()=>prepShare().catch(()=>{}),2500)}
 async function quickWa(btn){const tm=tab==='w'&&focusT&&TM[focusT],txt=tm?waTeam(focusT):waText();
- if(canFileShare()){const old=btn.innerHTML;try{const fresh=shareCache&&shareCache.key===shareKey();if(!fresh)btn.textContent='Preparando…';const f=await prepShare();btn.innerHTML=old;
-   await navigator.share({files:[f],text:txt})}
+ if(waPdf()&&canFileShare()){const cp=copyTxt(txt);const old=btn.innerHTML;try{const fresh=shareCache&&shareCache.key===shareKey();if(!fresh)btn.textContent='Preparando…';const f=await prepShare();btn.innerHTML=old;
+   await navigator.share({files:[f],text:txt});if(cp)toast(PASTE)}
   catch(e){btn.innerHTML=old;if(e&&e.name==='NotAllowedError')toast('PDF listo. Pulsa otra vez 💬 para elegir WhatsApp.');else if(!e||e.name!=='AbortError')toast('No se pudo compartir.')}return}
  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
- toast((tm?'Mensaje de '+tm.name:'Mensaje de la semana')+' listo en WhatsApp. Para adjuntar el PDF, usa el botón PDF.')}
-$('#wwa').addEventListener('change',e=>{if(e.target.id==='waT'){focusT=e.target.value;render()}});
+ toast((tm?'Mensaje de '+tm.name:'Mensaje de la semana')+' listo en WhatsApp.'+(canFileShare()?' Para enviar también el PDF, actívalo en 👨‍👩‍👧 o en ☰ → WhatsApp.':' Para adjuntar el PDF, usa el botón PDF.'))}
+$('#wwa').addEventListener('change',e=>{if(e.target.id==='waPdfC'){setWaPdf(e.target.checked);return}if(e.target.id==='waT'){focusT=e.target.value;render()}});
 $('#wwa').addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(!b)return;const a=b.dataset.wa;
  if(a==='fam'){openFam();return}if(a==='pdf')savePDF(b);if(a==='share')sharePDF(b);if(a==='close'){waOpen=false;if(sheetId==='wwa')closeSheet(true);render()}
  if(a==='copy')navigator.clipboard.writeText(focusT&&TM[focusT]?waTeam(focusT):waText()).then(()=>toast('Texto copiado.'),()=>toast('No se pudo copiar.'))});
@@ -1503,18 +1503,18 @@ function openFam(tid0){$('.more').open=false;if($('#dlgFam'))$('#dlgFam').remove
   ${gn?`<label class="ck"><input type="checkbox" id="fmG"${famGen()?' checked':''}> Añadir también los avisos generales del club <small class="fmg">«${esc(gn.length>90?gn.slice(0,90)+'…':gn)}»</small></label>`:''}
   <div class="fmc">${(()=>{const a=P.filter(p=>p.ok&&!p.match).length,c=P.filter(p=>!p.ok).length;return P.length?`<b>${a} entreno${a===1?'':'s'}</b>${c?` · <b>${c}</b> día${c>1?'s':''} sin entreno`:''}`:'<b>Sin entrenos esta semana</b>'})()}</div>
   <label class="ml fmp">Mensaje propuesto <small>(puedes cambiarlo antes de enviar)</small><textarea id="fmP" rows="12">${esc(waTeam(ft,opts()))}</textarea></label><p class="note fmre hide">Has cambiado el mensaje a mano. <button class="lnk" data-fm="regen">↻ Volver a generarlo</button></p>
-  <div class="eb fmb">${canFileShare()?'<button class="p" data-fm="share">📤 Enviar PDF y mensaje</button>':'<button class="p" data-fm="wa">💬 Abrir WhatsApp con el mensaje</button>'}<button data-fm="pdf">📄 Descargar PDF</button><button data-fm="copy">📋 Copiar mensaje</button></div>
-  ${canFileShare()?'':'<p class="note">WhatsApp no deja que una web adjunte el PDF sola: descárgalo y adjúntalo en el chat.</p>'}`:'<p class="note">Elige el equipo para ver qué se enviará.</p>'}</div>`};
+  <div class="eb fmb"><button class="p" data-fm="send">💬 Enviar por WhatsApp</button><button data-fm="pdf">📄 Descargar PDF</button><button data-fm="copy">📋 Copiar mensaje</button></div>
+  ${canFileShare()?`<label class="ck"><input type="checkbox" id="fmPdf"${waPdf()?' checked':''}> Adjuntar también el PDF <small class="fmg">Con PDF, WhatsApp solo recoge el archivo: el mensaje se copia solo y lo pegas en el chat (mantén pulsado → Pegar).</small></label>`:'<p class="note">Se abre WhatsApp con el mensaje. Si quieres el PDF, descárgalo y adjúntalo en el chat.</p>'}`:'<p class="note">Elige el equipo para ver qué se enviará.</p>'}</div>`};
  paint();
- e.addEventListener('change',ev=>{if(ev.target.id==='fmT'){ft=ev.target.value;paint()}if(ev.target.id==='fmG'){try{localStorage.setItem('pp-famgen',ev.target.checked?'1':'0')}catch(_){}shareCache=null;regen()}});
+ e.addEventListener('change',ev=>{if(ev.target.id==='fmT'){ft=ev.target.value;paint()}if(ev.target.id==='fmPdf'){setWaPdf(ev.target.checked);return}if(ev.target.id==='fmG'){try{localStorage.setItem('pp-famgen',ev.target.checked?'1':'0')}catch(_){}shareCache=null;regen()}});
  let nT=0;e.addEventListener('input',ev=>{if(ev.target.id==='fmP'){edited=true;$('.fmre').classList.remove('hide');return}if(ev.target.id!=='fmN')return;regen();clearTimeout(nT);nT=setTimeout(()=>{setTNote(ft,ev.target.value);shareCache=null},500)});
  e.addEventListener('click',async ev=>{if(ev.target===e){e.remove();return}const b=ev.target.closest('[data-fm]');if(!b)return;const a=b.dataset.fm;
-  if(a==='x'){e.remove();return}if(!ft)return;if(a==='regen'){edited=false;$('.fmre').classList.add('hide');regen();return}const o=opts();if(o.note!==undefined)setTNote(ft,o.note);const txt=($('#fmP')&&$('#fmP').value.trim())||waTeam(ft,o),old=b.textContent;
+  if(a==='x'){e.remove();return}if(!ft)return;if(a==='regen'){edited=false;$('.fmre').classList.add('hide');regen();return}const o=opts();if(o.note!==undefined)setTNote(ft,o.note);const txt=($('#fmP')&&$('#fmP').value.trim())||waTeam(ft,o),old=b.textContent;const sendPdf=a==='send'&&waPdf()&&canFileShare();const cp=sendPdf&&copyTxt(txt);
   if(a==='copy'){navigator.clipboard.writeText(txt).then(()=>toast('Mensaje copiado.'),()=>toast('No se pudo copiar.'));return}
-  if(a==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');toast('Mensaje de '+TM[ft].name+' listo en WhatsApp.');return}
+  if(a==='wa'||(a==='send'&&!sendPdf)){window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');toast('Mensaje de '+TM[ft].name+' listo en WhatsApp.');return}
   try{b.textContent='Preparando PDF…';const buf=await buildTeamPDF(ft,o);b.textContent=old;
    if(a==='pdf'){const dl=await saver();await dl.save({filename:fname(),data:new Uint8Array(buf)});toast('PDF de '+TM[ft].name+' descargado.')}
-   if(a==='share'){await navigator.share({files:[new File([buf],fname(),{type:'application/pdf'})],text:txt})}}
+   if(sendPdf){await navigator.share({files:[new File([buf],fname(),{type:'application/pdf'})],text:txt});if(cp)toast(PASTE)}}
   catch(er){b.textContent=old;if(er&&er.name==='NotAllowedError')toast('PDF listo. Pulsa otra vez «Enviar».');else if(!er||(er.name!=='AbortError'&&er.code!=='declined'))toast('No se pudo crear o compartir el PDF.')}})}
 $('#bFam').addEventListener('click',()=>openFam());
 $('#bClubN').addEventListener('click',()=>{$('.more').open=false;const e=document.createElement('div');e.className='dlg';e.innerHTML=`<div role="dialog" aria-label="Nombre del club"><h3>🏷️ Nombre del club</h3><p class="note">Sale en la cabecera, debajo del escudo. «PitchPlan360» se sigue viendo en el pie.</p><label class="ml">Nombre<input type="text" id="cnI" maxlength="40" value="${esc(st.clubName||(ON&&ON.club)||'')}" placeholder="Ej.: SD La Salle"></label><div class="eb"><button class="p" data-cn="ok">Guardar</button><button data-cn="x">Cancelar</button></div></div>`;document.body.appendChild(e);
@@ -1625,10 +1625,10 @@ async function savePDF(btn){const dl=await saver();
  catch(e){if(!e||e.code!=='declined')toast('No se pudo crear el PDF'+(e&&e.code?' ('+e.code+')':'')+'.')}
  finally{if(btn)btn.textContent=old}}
 let shareCache=null;
-async function sharePDF(btn){const key=wk+'|'+(focusT||'')+'|'+hist.length+'|'+JSON.stringify((st.wov||{})[wk]||{}).length,txt=focusT&&TM[focusT]?waTeam(focusT):waText();
+async function sharePDF(btn){let cp=false;const key=wk+'|'+(focusT||'')+'|'+hist.length+'|'+JSON.stringify((st.wov||{})[wk]||{}).length,txt=focusT&&TM[focusT]?waTeam(focusT):waText();cp=copyTxt(txt);
  try{if(!shareCache||shareCache.key!==key){const old=btn.textContent;btn.textContent='Preparando PDF…';const buf=focusT&&TM[focusT]&&tab==='w'?await buildTeamPDF(focusT):await buildPDF();btn.textContent=old;shareCache={key,file:new File([buf],pdfFileName(),{type:'application/pdf'})}}
   if(!navigator.canShare({files:[shareCache.file]})){toast('Este móvil no permite compartir archivos. Usa los dos pasos.');return}
-  await navigator.share({files:[shareCache.file],text:txt})}
+  await navigator.share({files:[shareCache.file],text:txt});if(cp)toast(PASTE)}
  catch(e){if(e&&e.name==='NotAllowedError')toast('PDF preparado. Pulsa otra vez «Compartir» para enviarlo.');else if(!e||e.name!=='AbortError')toast('No se pudo compartir. Usa los dos pasos.')}}
 function clubNm(){return ((st&&st.clubName)||(typeof ON!=='undefined'&&ON&&ON.club)||'').trim()}
 function waText(){reTM();const W=computeWeek(wk),nt=((st.wnotes||{})[wk]||'').trim(),I=incLines(W),Ch=chgLines(W),No=noLines(W),Pe=pendLines(W);
@@ -1640,7 +1640,7 @@ function waText(){reTM();const W=computeWeek(wk),nt=((st.wnotes||{})[wk]||'').tr
 function renderWa(){const e=$('#wwa');if(!waOpen){e.classList.add('hide');return}e.classList.remove('hide');const tm=focusT&&TM[focusT],t=tm?waTeam(focusT):waText();
  e.innerHTML=`<button class="xb" data-wa="close" aria-label="Cerrar">×</button><h3>Enviar por WhatsApp</h3>
  <label class="ml" style="margin:0 0 8px">¿Qué plan envías?<select id="waT"><option value="">Toda la semana (todos los equipos)</option>${st.teams.map(x=>`<option value="${esc(x.id)}"${x.id===focusT?' selected':''}>Solo ${esc(x.name)}</option>`).join('')}</select></label>
- ${navigator.canShare&&!window.claude?`<div class="eb" style="margin:0 0 8px"><button class="p" data-wa="share" style="width:100%;min-height:50px">📤 Compartir PDF y mensaje (elige WhatsApp)</button></div><p class="note" style="margin:0 0 8px">O hazlo en dos pasos:</p>`:''}
+ ${canFileShare()?`<label class="ck" style="display:flex;gap:8px;margin:0 0 8px"><input type="checkbox" id="waPdfC"${waPdf()?' checked':''}> El botón 💬 adjunta también el PDF (el mensaje se copia y lo pegas en WhatsApp)</label><div class="eb" style="margin:0 0 8px"><button class="p" data-wa="share" style="width:100%;min-height:50px">📤 Compartir PDF (y copiar el mensaje)</button></div><p class="note" style="margin:0 0 8px">O hazlo en dos pasos:</p>`:''}
  <div class="wst"><b>1</b><div>Descarga el PDF${tm?' de '+esc(tm.name):' de la semana'}.<div class="eb" style="margin-top:6px"><button class="p" data-wa="pdf">Descargar PDF</button></div></div></div>
  <div class="wst"><b>2</b><div>Abre WhatsApp con el resumen, elige el chat o grupo y adjunta el PDF.<div class="eb" style="margin-top:6px"><a class="wab" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Abrir WhatsApp</a><button data-wa="copy">Copiar texto</button></div></div></div>
  <div class="eb" style="margin:4px 0 8px"><button data-wa="fam">👨‍👩‍👧 Enviar solo a las familias de un equipo…</button></div>
@@ -2087,6 +2087,10 @@ function renderWbar(W){let b=$('#wbar');const on=W&&isM()&&!isRO()&&tab==='w'&&!
  b.innerHTML=`<button class="wbi" data-wb="chg"><b>Semana abierta</b><small>${chg} cambio${chg===1?'':'s'}${und?' · <em>'+und+' por decidir</em>':''}</small></button><button data-wb="log">📜${nl?' '+nl:''}</button><button class="wbc${und?' cwoff':''}" data-wb="close">✓ Cerrar</button>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-log]')){e.preventDefault();openLog()}});
 /* ---------- envío a un equipo (familias) v1.15 ---------- */
+function copyTxt(t){try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>{});return true}}catch(_){}return false}
+const PASTE='El texto está copiado: en el chat de WhatsApp mantén pulsado el cuadro de escribir y elige «Pegar».';
+function waPdf(){try{return localStorage.getItem('pp-wapdf')==='1'}catch(_){return false}}
+function setWaPdf(v){try{localStorage.setItem('pp-wapdf',v?'1':'0')}catch(_){}}
 function famGen(){try{return localStorage.getItem('pp-famgen')==='1'}catch(_){return false}}
 function tNote(tid,w){w=w||wk;if(isRO()){try{const v=localStorage.getItem('pp-fn|'+w+'|'+tid);if(v!==null)return v.trim()}catch(_){}}return (((st.tnotes||{})[w]||{})[tid]||'').trim()}
 function setTNote(tid,v){v=String(v||'').slice(0,1500);if(isRO()){try{localStorage.setItem('pp-fn|'+wk+'|'+tid,v)}catch(_){}return}
