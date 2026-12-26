@@ -56,7 +56,7 @@ details.hlp .lbtn{margin:2px 0}
 body.ro #bImpEC,body.ro [data-ecbtn=imp]{display:none}
 </style>
 <script src="uso360.js" data-app="pitchplan360" defer></script>
-<script src="aviso360.js?v=1.18.1" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.18.1" defer></script>
+<script src="aviso360.js?v=1.18.2" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.18.2" defer></script>
 <script src="privacidad360.js" data-app="pitchplan360" data-nombre="PitchPlan360" data-resumen="Los equipos, los horarios y las semanas se guardan en tu dispositivo. Si creas un club online, el plan del club, las copias de seguridad, las peticiones de los entrenadores y el nombre de quien tiene clave de acceso se guardan en Supabase, en la Unión Europea, y solo los ve tu club. Si nadie abre el club en 18 meses, se borra del servidor. Si activas los avisos, se guarda la suscripción de notificaciones de tu navegador." defer></script>
 </head>
 <body>
@@ -726,7 +726,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.18.1';
+const APPV='1.18.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1550,7 +1550,6 @@ function incLines(W,wa){return st.inc.filter(i=>incWeek(i,W)).sort((a,b)=>(a.dat
 function vChg(i){if(!ACT(i)||i.extra||!TM[i.x.t]||!(TM[i.x.t].vest>0))return '';const b=fmtV((i.from&&i.from.v)||i.x.v||[]),n=fmtV(i.v||[]);return b!==n?(b||'S/V')+' → '+(n||'S/V'):''}
 function chgLines(W){return W.items.filter(i=>((i.st==='moved'||i.st==='manual')&&i.from)||(i.st!=='prop'&&vChg(i))).map(i=>{const fr=i.from||i.x,mv=i.from&&(fr.f!==i.f||fr.d!==i.d||fr.s!==i.s),vc=vChg(i);
  return TM[i.x.t].name+': '+(mv?posTxt(fr)+' → '+posTxt(i):posTxt(i))+(vc?' · vestuario '+vc:'')+(isOut(TM[i.x.t],i.d,i.s)?' · fuera de su horario':'')+(i.mot?' · Motivo: '+i.mot:'')})}
-function pendLines(W){return W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).map(i=>TM[i.x.t].name+' · su hora: '+posTxt(i.from)+' ('+(i.fe?'festivo':'partido')+') · '+(i.st==='prop'?'propuesta sin confirmar: '+posTxt(i):'sin hueco todavía'))}
 function noLines(W){const L=[],fe={};W.items.forEach(i=>{if(i.st==='fest'){(fe[i.d]=fe[i.d]||[]).push(TM[i.x.t].name);return}
  if(i.st==='cancel')L.push(TM[i.x.t].name+' · '+posTxt(i.from||i.x)+' · Motivo: '+(i.mot||((i.why&&i.why!=='No entrena')?i.why:'sin indicar')));
  else if(i.st==='match'||i.st==='off')L.push(TM[i.x.t].name+' · '+posTxt(i.from||i.x)+' · Motivo: '+(i.mot||(i.st==='match'?i.why:(i.why&&i.why!=='No entrena'?i.why:'sin indicar'))))});
@@ -1631,10 +1630,10 @@ async function sharePDF(btn){let cp=false;const key=wk+'|'+(focusT||'')+'|'+hist
   await navigator.share({files:[shareCache.file],text:txt});if(cp)toast(PASTE)}
  catch(e){if(e&&e.name==='NotAllowedError')toast('PDF preparado. Pulsa otra vez «Compartir» para enviarlo.');else if(!e||e.name!=='AbortError')toast('No se pudo compartir. Usa los dos pasos.')}}
 function clubNm(){return ((st&&st.clubName)||(typeof ON!=='undefined'&&ON&&ON.club)||'').trim()}
-function waText(){reTM();const W=computeWeek(wk),nt=((st.wnotes||{})[wk]||'').trim(),I=incLines(W,1),Ch=chgLines(W),No=noLines(W),Pe=pendLines(W);
+function waText(){reTM();const W=computeWeek(wk),nt=((st.wnotes||{})[wk]||'').trim(),I=incLines(W,1),R=pdfRows(W),ln=r=>r.n+': '+r.b+(r.m?' · '+r.m:''),Ch=R.filter(r=>r.k==='ch').map(ln),No=R.filter(r=>r.k==='no').map(ln);
  const cap=(L,n)=>L.slice(0,n).map(l=>'• '+l).join('\n')+(L.length>n?'\n• y '+(L.length-n)+' más (ver PDF)':'');
  let t=''+(clubNm()?'🏟️ *'+clubNm()+'*\n':'')+'⚽ *Entrenos · '+weekRange(wk)+'*\n📅 Viernes quincenal: semana '+W.L;
- if(nt)t+='\n\n📢 *Avisos*\n'+nt;if(I.length)t+='\n\n🏆 *Partidos, festivos y avisos*\n'+cap(I,8);if(Ch.length)t+='\n\n🔄 *Cambios de horario*\n'+cap(Ch,12);if(Pe.length)t+='\n\n⏳ *Pendientes de asignar horario*\n'+cap(Pe,10);if(No.length)t+='\n\n❌ *Entrenos cancelados*\n'+cap(No,10);
+ if(nt)t+='\n\n📢 *Avisos*\n'+nt;if(I.length)t+='\n\n🏆 *Partidos, festivos y avisos*\n'+cap(I,8);if(Ch.length)t+='\n\n🔄 *Horarios que cambian*\n'+cap(Ch,12);if(No.length)t+='\n\n❌ *No entrenan*\n'+cap(No,12);
  if(!I.length&&!Ch.length&&!No.length)t+='\n\nSemana con el horario habitual.';
  return t+'\n\n📎 Te adjunto el PDF con el horario completo.'}
 function renderWa(){const e=$('#wwa');if(!waOpen){e.classList.add('hide');return}e.classList.remove('hide');const tm=focusT&&TM[focusT],t=tm?waTeam(focusT):waText();
@@ -2102,8 +2101,12 @@ function teamChanges(P){const L=[];for(const p of P){
   else if(p.pend)L.push({k:'ch',t:p.dia+': horario por confirmar (previsto '+p.hora.replace('–',' a ')+' · '+p.campo+')'});
   else if(p.ch)L.push({k:'ch',t:p.dia+': '+(p.obs.startsWith('Cambio de vestuario')?'cambia el vestuario → '+(p.vest||'').replace('Vestuario ','')+p.obs.slice(19):p.hora.replace('–',' a ')+' · '+p.campo+(p.obs?' ('+p.obs+')':''))})}
  return L}
+/* Plan para las familias (WhatsApp y PDF): el partido sustituye al entreno de ese día y, si un entreno pasa a otro día, el que queda libre sale como «No hay entreno». */
+function famPlan(W,tid){let P=teamPlan(W,tid);P=P.filter(p=>!(!p.ok&&/^Juega partido/.test(p.obs)&&P.some(q=>q.match&&q.d===p.d)));
+ for(let d=0;d<5;d++){if(P.some(p=>p.d===d))continue;const g=W.items.find(i=>i.x.t===tid&&pdfGone(i,d));if(g)P.push({d,s:0,ok:false,dia:fmtDay(W,d),hora:'',campo:'',vest:'',obs:W.fest[d]?'Festivo'+(W.fest[d].note?' ('+W.fest[d].note+')':''):g.mot||''})}
+ return P.sort((a,b)=>a.d-b.d||a.s-b.s)}
 const campoTxt=n=>{const F=st.fields.find(f=>f.name===n);return F?pdfFN(F.id,1):n};
-function waTeam(tid,o){o=o||{};reTM();const W=computeWeek(wk),t=TM[tid],P=teamPlan(W,tid),gen=(o.gen??famGen())?((st.wnotes||{})[wk]||'').trim():'',tn=o.note!==undefined?String(o.note).trim():tNote(tid),m=dparse(wk),f=addD(m,4),ln='━━━━━━━━━━━━━━',C=teamChanges(P);
+function waTeam(tid,o){o=o||{};reTM();const W=computeWeek(wk),t=TM[tid],P=famPlan(W,tid),gen=(o.gen??famGen())?((st.wnotes||{})[wk]||'').trim():'',tn=o.note!==undefined?String(o.note).trim():tNote(tid),m=dparse(wk),f=addD(m,4),ln='━━━━━━━━━━━━━━',C=teamChanges(P);
  let x=''+(clubNm()?'🏟️ *'+clubNm()+'*\n':'')+'⚽ *'+t.name.toUpperCase()+'*\n📅 Entrenos del '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+' al '+fmtD(f)+'\n'+ln+'\n';
  x+='\nHola, familias 👋 Estos son los entrenos de esta semana:\n';
  if(tn)x+='\n📝 *Aviso para el equipo*\n'+tn+'\n';
@@ -2114,13 +2117,12 @@ function waTeam(tid,o){o=o||{};reTM();const W=computeWeek(wk),t=TM[tid],P=teamPl
  if(!P.length)x+='\nEsta semana no hay entrenos.\n';
  if(gen)x+='\n'+ln+'\n📢 *Avisos del club*\n'+gen+'\n';
  return x+'\n¡Nos vemos en el campo! 💪'}
-async function buildTeamPDF(tid,o){o=o||{};const D=await pdfKit('portrait');reTM();const W=computeWeek(wk),t=TM[tid],P=teamPlan(W,tid),SK=D.SK,M=D.M,w=D.PW-2*M,CN=clubNm(),bot=D.PH-12;let y=47;
+async function buildTeamPDF(tid,o){o=o||{};const D=await pdfKit('portrait');reTM();const W=computeWeek(wk),t=TM[tid],P=famPlan(W,tid),SK=D.SK,M=D.M,w=D.PW-2*M,CN=clubNm(),bot=D.PH-12;let y=47;
  D.box(0,0,D.PW,38,SK.hd,0);D.box(0,38,D.PW,1.6,SK.acc,0);const lx=M+D.logo(M,7,34,24),hw=D.PW-M-lx;if(CN)D.t(D.fit(CN,hw,12,1),lx,11,12,SK.mut,1);D.t(D.fit(t.name,hw,28,1),lx,23,28,SK.ink,1);D.t('Entrenos · '+weekRange(wk),lx,32,14,SK.ink);
  const room=h=>{if(y+h>bot){D.doc.addPage();y=16}};
  const note=(tit,s)=>{let L=D.sp(s,w-10,13);while(L.length){room(24);const n=Math.max(1,Math.floor((bot-y-12)/5.3)),Q=L.splice(0,n),h=Q.length*5.3+11.5;D.box(M,y,w,h,PX.ma,2);D.t(tit,M+5,y+7,12,PX.mad,1);D.t(Q,M+5,y+13.5,13);y+=h+5}};
  const nt=(o.gen??famGen())?((st.wnotes||{})[wk]||'').trim():'',tn=o.note!==undefined?String(o.note).trim():tNote(tid);if(tn)note('Aviso para el equipo',tn);if(nt)note('Avisos del club',nt);
- for(let d=0;d<5;d++){const L=P.filter(p=>p.d===d&&!(!p.ok&&/^Juega partido/.test(p.obs)&&P.some(q=>q.match&&q.d===d))),[dn,dd]=fmtDay(W,d).split(' ');
-  if(!L.length){const g=W.items.find(i=>i.x.t===tid&&pdfGone(i,d));if(g&&!W.fest[d])L.push({ok:false,obs:g.mot||''})}
+ for(let d=0;d<5;d++){const L=P.filter(p=>p.d===d),[dn,dd]=fmtDay(W,d).split(' ');
   if(!L.length){room(13);D.box(M,y,w,13,PX.zeb,2);D.t(dn+' '+dd,M+5,y+8.6,13,PX.mut,1);D.t(W.fest[d]?'Festivo':'Sin entreno',M+52,y+8.6,12,PX.mut);y+=16;continue}
   for(const p of L){const ch=p.ok&&!p.match&&p.ch,F=st.fields.find(f=>f.name===p.campo),c=p.match?[PX.ma,PX.mad]:!p.ok?[PX.no,PX.nod]:ch?[PX.ch,PX.chd]:PX.fl[0],x=M+52,mo=p.ok?'':famMot(p);
    let ex=p.match?[p.rival?'Contra '+p.rival:'',p.note||''].filter(Boolean).join(' · '):p.pend?'Horario por confirmar':ch?(k=>k.length>1?'Motivo: '+k.slice(1).join(' · '):/^Entreno extra/.test(p.obs)?'Entreno extra':/^Cambio de vestuario/.test(p.obs)?'Cambio de vestuario':'')(p.obs.split(' · ')):'';

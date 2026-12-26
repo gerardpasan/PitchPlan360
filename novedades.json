@@ -1,5 +1,15 @@
 [
  {
+  "version": "1.18.2",
+  "fecha": "26/12/2026",
+  "titulo": "WhatsApp dice lo mismo que el PDF",
+  "cambios": [
+   "Si un entreno pasa a otro día, el mensaje avisa de que el día habitual no hay entreno.",
+   "El día de partido solo sale el partido.",
+   "El mensaje de toda la semana ya no muestra el horario anterior."
+  ]
+ },
+ {
   "version": "1.18.1",
   "fecha": "26/12/2026",
   "titulo": "Mismo nombre de campo en WhatsApp y en el PDF",
