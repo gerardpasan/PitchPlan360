@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.17.3",
+  "fecha": "26/12/2026",
+  "titulo": "Novedades al día",
+  "cambios": [
+   "Arreglado: la ventana de novedades podía enseñar una versión antigua guardada en el móvil."
+  ]
+ },
+ {
   "version": "1.17.2",
   "fecha": "26/12/2026",
   "titulo": "WhatsApp con texto y botón Familias",

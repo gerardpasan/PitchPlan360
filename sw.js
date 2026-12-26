@@ -1,14 +1,14 @@
 // PitchPlan360 – funcionamiento sin conexión
 // Cambia VERSION cada vez que subas una versión nueva de la app.
-const VERSION = 'pitchplan360-v1.17.2-1';
+const VERSION = 'pitchplan360-v1.17.3';
 const SHELL = [
   './',
   './index.html',
   './pdf-fonts.js',
   './uso360.js',
-  './aviso360.js?v=1.17.2',
+  './aviso360.js?v=1.17.3',
   './privacidad360.js',
-  './novedades.json',
+  './novedades.json?v=1.17.3',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
@@ -16,7 +16,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -35,10 +35,16 @@ self.addEventListener('fetch', e => {
   // La página: primero la red (para coger siempre la última versión), si no hay conexión, la copia guardada.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return r; })
         .catch(() => caches.match('./index.html'))
     );
+    return;
+  }
+
+  // Novedades: siempre de la red; sin conexión, la copia guardada.
+  if (url.origin === location.origin && url.pathname.endsWith('/novedades.json')) {
+    e.respondWith(fetch(req).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || Response.error())));
     return;
   }
 

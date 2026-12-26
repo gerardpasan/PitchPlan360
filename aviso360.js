@@ -109,7 +109,7 @@
     raiz().appendChild(fondo);
     ok.focus();
 
-    fetch('novedades.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (lista) {
+    fetch('novedades.json' + (ver ? '?v=' + encodeURIComponent(ver) : ''), { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (lista) {
       if (!Array.isArray(lista) || !lista.length) throw 0;
       lista = lista.filter(function (n) { return n && n.version; });
       cuerpo.textContent = '';
