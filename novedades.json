@@ -1,5 +1,15 @@
 [
  {
+  "version": "1.18.0",
+  "fecha": "26/12/2026",
+  "titulo": "PDF nuevos, más claros",
+  "cambios": [
+   "PDF de la semana por equipos: una fila por equipo con la hora, el campo y el vestuario de cada día.",
+   "Otra hoja dice qué cambia esta semana y por qué, sin el horario anterior.",
+   "PDF para las familias con un bloque grande por día."
+  ]
+ },
+ {
   "version": "1.17.4",
   "fecha": "26/12/2026",
   "titulo": "Pie completo en el móvil",

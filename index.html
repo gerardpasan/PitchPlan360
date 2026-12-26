@@ -56,7 +56,7 @@ details.hlp .lbtn{margin:2px 0}
 body.ro #bImpEC,body.ro [data-ecbtn=imp]{display:none}
 </style>
 <script src="uso360.js" data-app="pitchplan360" defer></script>
-<script src="aviso360.js?v=1.17.4" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.17.4" defer></script>
+<script src="aviso360.js?v=1.18.0" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.18.0" defer></script>
 <script src="privacidad360.js" data-app="pitchplan360" data-nombre="PitchPlan360" data-resumen="Los equipos, los horarios y las semanas se guardan en tu dispositivo. Si creas un club online, el plan del club, las copias de seguridad, las peticiones de los entrenadores y el nombre de quien tiene clave de acceso se guardan en Supabase, en la Unión Europea, y solo los ve tu club. Si nadie abre el club en 18 meses, se borra del servidor. Si activas los avisos, se guarda la suscripción de notificaciones de tu navegador." defer></script>
 </head>
 <body>
@@ -726,7 +726,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.17.4';
+const APPV='1.18.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -1542,11 +1542,6 @@ winc.addEventListener('click',e=>{const ty=e.target.closest('[data-itype]');if(t
 let waOpen=false,noteT=0;
 function loadJS(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 let libP=null;function libs(){return libP=libP||Promise.all([window.jspdf?1:loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),window.DMS?1:loadJS('pdf-fonts.js')]).catch(e=>{libP=null;throw e})}
-function hslRgb(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0),f(8),f(4)].map(v=>Math.round(v*255))}
-async function logoPNG(dark){const svg=document.querySelector('.lg');let t=svg.outerHTML.replace(/style="fill:var\(--lgInk\)"/g,'fill="'+(dark?'#FFFFFF':'#4A453E')+'"').replace(/style="fill:var\(--lgSoft\)"/g,'fill="'+(dark?'#FFD84D':'#A8A091')+'"').replace(/style="fill:var\(--lgTag\)"/g,'fill="'+(dark?'#B9CCE3':'#8F887C')+'"');
- if(!/xmlns=/.test(t))t=t.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');const vb=svg.viewBox.baseVal,r=vb.height/vb.width;
- const img=new Image();await new Promise((ok,ko)=>{img.onload=ok;img.onerror=ko;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)});
- const c=document.createElement('canvas');c.width=640;c.height=Math.round(640*r);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return{data:c.toDataURL('image/png'),r}}
 const fmtDay=(W,d)=>DAYS[d]+' '+dparse(W.dates[d]).getDate();
 function incLines(W){return st.inc.filter(i=>incWeek(i,W)).sort((a,b)=>(a.date||a.from).localeCompare(b.date||b.from)).map(i=>{
  if(i.type==='off'){const a=dparse(i.from),b=dparse(i.to||i.from),t=TM[i.team];return (i.from===(i.to||i.from)?DAYS[(a.getDay()+6)%7]+' '+fmtD(a):'Del '+fmtD(a)+' al '+fmtD(b))+': '+(t?t.name:'Equipo')+' no entrena'+(i.note?' ('+i.note+')':'')}
@@ -1560,63 +1555,67 @@ function noLines(W){const L=[],fe={};W.items.forEach(i=>{if(i.st==='fest'){(fe[i
  if(i.st==='cancel')L.push(TM[i.x.t].name+' · '+posTxt(i.from||i.x)+' · Motivo: '+(i.mot||((i.why&&i.why!=='No entrena')?i.why:'sin indicar')));
  else if(i.st==='match'||i.st==='off')L.push(TM[i.x.t].name+' · '+posTxt(i.from||i.x)+' · Motivo: '+(i.mot||(i.st==='match'?i.why:(i.why&&i.why!=='No entrena'?i.why:'sin indicar'))))});
  Object.keys(fe).forEach(d=>L.push(fmtDay(W,d)+' (festivo): '+fe[d].join(', ')));return L}
-async function buildPDF(){await libs();const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+/* PDF (v1.18): semana por equipos y hoja de un equipo. Solo lo que vale esta semana, sin el horario anterior. */
+const PX={ink:[22,36,58],mut:[96,110,130],line:[205,214,226],navy:[14,58,107],white:[255,255,255],ch:[255,226,196],chd:[196,92,10],no:[250,226,222],nod:[176,48,36],ma:[255,240,184],mad:[122,88,0],zeb:[244,247,250],
+ fl:[[[226,241,229],[38,112,62]],[[224,236,250],[24,86,158]],[[237,229,248],[96,60,150]],[[222,241,240],[14,104,104]],[[240,236,228],[98,84,52]]]};
+const pdfFC=f=>PX.fl[Math.max(0,st.fields.findIndex(x=>x.id===f))%PX.fl.length];
+function pdfFN(f,full){const F=fld(f);if(!F)return '';const pq=st.fields.length===2&&st.fields.some(a=>st.fields.some(b=>a!==b&&b.name.toLowerCase()===(a.name+' pequeño').toLowerCase()));
+ if(pq){const p=/pequeño$/i.test(F.name);return full?(p?F.name:F.name+' grande'):(p?'Pequeño':'Grande')}
+ return full?F.name:(F.name.replace(/^(campo|pista)\s+(de\s+)?/i,'').replace(/^./,c=>c.toUpperCase())||F.name)}
+const pdfH=(f,s)=>{const F=fld(f);return F&&F.slots[s]?F.slots[s].split('–')[0]:''};
+async function pdfKit(o){await libs();const{jsPDF}=window.jspdf,doc=new jsPDF({orientation:o,unit:'mm',format:'a4'});
  doc.addFileToVFS('DMS-R.ttf',DMS.r);doc.addFont('DMS-R.ttf','DMS','normal');doc.addFileToVFS('DMS-B.ttf',DMS.b);doc.addFont('DMS-B.ttf','DMS','bold');
- reTM();const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept),PW=297,PH=210,M=10;
- const SK={clasico:{hd:[14,58,107],hdInk:[255,255,255],hdMut:[185,204,227],pitch:[14,58,107],thk:[255,255,255],pitch2:[255,216,77],acc:[255,196,0],dark:1},deportivo:{hd:[255,255,255],hdInk:[22,36,58],hdMut:[90,106,128],pitch:[29,91,175],thk:[255,255,255],pitch2:[255,244,204],acc:[255,196,0]},suave:{hd:[226,236,247],hdInk:[36,54,77],hdMut:[107,122,142],pitch:[211,226,242],thk:[31,58,95],pitch2:[255,242,198],acc:[233,199,90]}}[st.skin||'clasico'];
- const C={vch:[123,63,196],ink:[36,54,77],mut:[107,122,142],line:[216,227,238],hd:SK.hd,pitch:SK.pitch,pitch2:SK.pitch2,chg:[255,231,209],chgb:[228,137,58],man:[124,111,176],bad:[181,82,59],sand:[191,169,126],sel:[232,89,12],fe:[234,230,223],white:[255,255,255]};
- const fill=c=>doc.setFillColor(...c),stroke=c=>doc.setDrawColor(...c),tc=c=>doc.setTextColor(...c),font=(w,z)=>{doc.setFont('DMS',w);doc.setFontSize(z)};
- const fit=(t,w)=>{if(doc.getTextWidth(t)<=w)return t;while(t.length>1&&doc.getTextWidth(t+'…')>w)t=t.slice(0,-1);return t+'…'};
- const logo=await logoPNG(SK.dark);let club=null;if(st.clubLogo&&/^data:image\//.test(st.clubLogo)){club=await new Promise(ok=>{const im=new Image();im.onload=()=>ok({data:st.clubLogo,r:im.height/im.width});im.onerror=()=>ok(null);im.src=st.clubLogo})}let y=0;
- const CN=clubNm();function header(){fill(C.hd);doc.rect(0,0,PW,22,'F');fill(SK.acc);doc.rect(0,22,PW,1.2,'F');let lx=M;if(club){let h=16,w=h/club.r;if(w>30){w=30;h=w*club.r}doc.addImage(club.data,'PNG',lx,3+(16-h)/2,w,h,'club','FAST');lx+=w+4}
-  if(CN){font('bold',15);tc(SK.hdInk);doc.text(fit(CN,PW*0.42),lx,12.6)}else if(!club)doc.addImage(logo.data,'PNG',lx,4,14/logo.r,14,'logo','FAST');
-  font('bold',15);tc(SK.hdInk);doc.text('Entrenos · '+weekRange(wk),PW-M,10.5,{align:'right'});
-  font('normal',8.5);tc(SK.hdMut);doc.text('Temporada 2026/27 · Viernes quincenal: semana '+W.L+' · Actualizado el '+new Date().toLocaleDateString('es-ES'),PW-M,16.5,{align:'right'});y=29}
- const newPage=()=>{doc.addPage();header()};header();
- const nt=((st.wnotes||{})[wk]||'').trim();
- if(nt){font('normal',9.5);const L=doc.splitTextToSize(nt,PW-2*M-10),h=L.length*4.4+11;fill([247,240,229]);stroke(C.sand);doc.setLineWidth(.35);doc.roundedRect(M,y,PW-2*M,h,2,2,'FD');
-  fill(C.sand);doc.rect(M,y+1,1.4,h-2,'F');font('bold',9.5);tc(C.ink);doc.text('Notas de la semana',M+5,y+5.8);font('normal',9.5);doc.text(L,M+5,y+10.6);y+=h+5}
- const tw=24,cw=(PW-2*M-tw)/5,CH=4.8;
- for(const F of st.fields){
-  const items=(d,s)=>W.items.filter(i=>ACT(i)&&i.f===F.id&&i.d===d&&i.s===s);
-  const rh=F.slots.map((_,s)=>Math.max(10,Math.max(...[0,1,2,3,4].map(d=>W.fest[d]?0:items(d,s).length+(W.mnote[F.id+'|'+d+'|'+s]?.8:0)))*(CH+.7)+6));
-  const H=8+7+rh.reduce((a,b)=>a+b,0);if(y+H>PH-12)newPage();
-  font('bold',12);tc(C.ink);doc.text(F.name,M,y+4.5);const nw=doc.getTextWidth(F.name);font('normal',8);tc(C.mut);doc.text(F.cap+' espacios de F8 · un F11 ocupa 2',M+nw+3,y+4.5);y+=8;
-  fill(C.pitch2);doc.roundedRect(M,y,tw-1.2,6,1,1,'F');font('bold',8);tc(C.ink);doc.text('Horario',M+(tw-1.2)/2,y+4.1,{align:'center'});
-  for(let d=0;d<5;d++){const x=M+tw+d*cw;fill(W.fest[d]?[201,211,222]:C.pitch);doc.roundedRect(x,y,cw-1.2,6,1,1,'F');tc(W.fest[d]?C.ink:SK.thk);doc.text(fmtDay(W,d)+(W.fest[d]?' · Festivo':''),x+(cw-1.2)/2,y+4.1,{align:'center'})}
-  y+=7;const y0=y,tot=rh.reduce((a,b)=>a+b,0);
-  for(let d=0;d<5;d++)if(W.fest[d]){const x=M+tw+d*cw;fill(C.fe);doc.roundedRect(x,y0,cw-1.2,tot-1,1.2,1.2,'F');font('bold',9);tc(C.mut);doc.text(fit(W.fest[d].note||'Festivo',cw-6),x+(cw-1.2)/2,y0+tot/2-1,{align:'center'});font('normal',7.5);doc.text('Sin entrenos',x+(cw-1.2)/2,y0+tot/2+3.5,{align:'center'})}
-  F.slots.forEach((sl,s)=>{const h=rh[s];fill(C.pitch2);doc.roundedRect(M,y,tw-1.2,h-1,1,1,'F');font('bold',8);tc(C.ink);doc.text(sl,M+(tw-1.2)/2,y+h/2+.8,{align:'center'});
-   for(let d=0;d<5;d++){if(W.fest[d])continue;const x=M+tw+d*cw,key=F.id+'|'+d+'|'+s,L=items(d,s),red=W.red[key]||0,ld=red+L.filter(i=>!i.x.exc).reduce((a,i)=>a+U(i.x),0),over=ld>F.cap+1e-9;
-    fill(C.white);stroke(over?C.bad:C.line);doc.setLineWidth(over?.6:.25);doc.roundedRect(x,y,cw-1.2,h-1,1.2,1.2,'FD');
-    if(st.blocked[F.id+'-'+d+'-'+s]){font('normal',7);tc(C.mut);doc.text('No disponible',x+2,y+4)}
-    let cy=y+1.6;
-    if(W.mnote[key]){fill(C.bad);doc.rect(x,y,cw-1.2,.9,'F');font('bold',7);tc(C.bad);doc.text(fit('Partido: '+W.mnote[key].map(mName).join(' · ')+(red<F.cap?' ('+fmtN(red)+' esp.)':''),cw-4),x+1.8,cy+2.6);cy+=4}
-    for(const i of L){const t=TM[i.x.t],hu=hue(t),ch=i.st!=='base';fill(ch?C.chg:hslRgb(hu,30,95));doc.roundedRect(x+1.2,cy,cw-3.6,CH,.8,.8,'F');if(i.st==='prop'){stroke(C.chgb);doc.setLineWidth(.3);doc.setLineDashPattern([.8,.6],0);doc.roundedRect(x+1.2,cy,cw-3.6,CH,.8,.8,'S');doc.setLineDashPattern([],0)}fill(ch?C.chgb:hslRgb(hu,30,62));doc.rect(x+1.2,cy,1.1,CH,'F');
-     const v=t.vest>0?(i.v.length?fmtV(i.v):'S/V'):'';font('bold',7);const vw=v?doc.getTextWidth(v)+2:0;
-     const tags=[];if(isX(i.x))tags.push(['Sem '+(i.x.w||'A'),C.ink]);if(i.st==='moved')tags.push(['automático',C.chgb]);if(i.st==='manual')tags.push(['manual',C.man]);if(i.st==='extra')tags.push(['extra',C.man]);if(i.st==='prop')tags.push(['propuesta',C.chgb]);if(isOut(t,i.d,i.s))tags.push(['fuera horario',C.sel]);if(i.x.exc)tags.push(['exc.',C.mut]);
-     font('normal',5.6);let tgw=tags.reduce((a,[s])=>a+doc.getTextWidth(s)+2.6,0);
-     font('bold',7.4);tc(C.ink);const nm=fit(t.name,cw-8-vw-tgw);doc.text(nm,x+3.4,cy+3.4);let tx=x+3.4+doc.getTextWidth(nm)+1.2;
-     font('normal',5.6);for(const[s,c]of tags){const w=doc.getTextWidth(s)+1.8;fill(c);doc.roundedRect(tx,cy+1,w,2.9,.6,.6,'F');tc(C.white);doc.text(s,tx+.9,cy+3.05);tx+=w+.8}
-     if(v){font('bold',7);if(vChg(i)){const w2=doc.getTextWidth(v)+1.8;fill(C.vch);doc.roundedRect(x+cw-3.4-w2+.9,cy+.9,w2,3.3,.7,.7,'F');tc(C.white)}else tc(C.bad);doc.text(v,x+cw-3.4,cy+3.4,{align:'right'})}cy+=CH+.7}
-    font('normal',6);tc(over?C.bad:C.mut);doc.text(fmtN(ld)+'/'+F.cap,x+cw-2.6,y+h-2.3,{align:'right'})}
-   y+=h});y+=5}
- const sec=[['Conflictos sin resolver',CF.map(c=>c.txt+' · '+c.sub)],['Partidos, festivos y avisos',incLines(W)],['Cambios respecto al horario tipo',chgLines(W)],['Pendientes de asignar horario',pendLines(W)],['Entrenos cancelados',noLines(W)]].filter(x=>x[1].length);
- if(!sec.length)sec.push(['Resumen',['Semana igual que el horario tipo: sin partidos, festivos ni cambios.']]);
- const colW=(PW-2*M-8)/2;let col=0,cy0=y,colY=[y,y];
- const need=L=>{font('normal',8.5);return 7+L.reduce((a,l)=>a+doc.splitTextToSize(l,colW-5).length*3.9+.8,0)};
- if(y+30>PH-12){newPage();colY=[y,y]}
- for(const[tit,L]of sec){let c=colY[0]<=colY[1]?0:1;if(colY[c]+Math.min(need(L),22)>PH-12){if(colY[1-c]+Math.min(need(L),22)<=PH-12)c=1-c;else{newPage();colY=[y,y];c=0}}
-  let x=M+c*(colW+8),yy=colY[c];font('bold',10);tc(tit.startsWith('Conflictos')||tit.startsWith('Pendientes')?C.bad:C.ink);doc.text(tit,x,yy+4);fill(C.sand);doc.rect(x,yy+5.6,18,.6,'F');yy+=9;font('normal',8.5);tc(C.ink);
-  for(const l of L){const ls=doc.splitTextToSize(l,colW-5);if(yy+ls.length*3.9>PH-12){newPage();colY=[y,y];c=0;x=M;yy=y}fill(C.pitch);doc.circle(x+1.2,yy-1.1,.6,'F');doc.text(ls,x+3.5,yy);yy+=ls.length*3.9+.8}
-  colY[c]=yy+4}
- y=Math.max(...colY);if(y+12>PH-10){newPage()}
- font('normal',7);let lx=M;tc(C.mut);const leg=Object.keys(CATS).map(c=>[c,CATS[c]]).concat([['Femenino',FEMH]]);
- for(const[n,h]of leg){fill(hslRgb(h,30,62));doc.roundedRect(lx,y+.4,3,3,.5,.5,'F');doc.text(n,lx+4.2,y+3);lx+=doc.getTextWidth(n)+9}
- fill(C.chg);stroke(C.chgb);doc.setLineWidth(.3);doc.roundedRect(lx+2,y+.4,3,3,.5,.5,'FD');doc.text('Cambio respecto al horario tipo',lx+6.2,y+3);lx+=doc.getTextWidth('Cambio respecto al horario tipo')+12;
- doc.text('Número rojo = vestuario · morado = vestuario cambiado · S/V = sin vestuario · Sem A/B = viernes quincenal',lx,y+3);
- const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);font('normal',7);tc(C.mut);doc.text('PitchPlan360 by GpM1978',M,PH-5);doc.text('Página '+p+' de '+n,PW-M,PH-5,{align:'right'})}
- return doc.output('arraybuffer')}
+ let club=null;if(st.clubLogo&&/^data:image\//.test(st.clubLogo))club=await new Promise(ok=>{const im=new Image();im.onload=()=>ok({data:st.clubLogo,r:im.height/im.width});im.onerror=()=>ok(null);im.src=st.clubLogo});
+ const SK={clasico:{hd:[14,58,107],ink:[255,255,255],mut:[195,211,232],acc:[255,196,0]},deportivo:{hd:[255,255,255],ink:[22,36,58],mut:[90,106,128],acc:[255,196,0]},suave:{hd:[226,236,247],ink:[36,54,77],mut:[90,106,128],acc:[233,199,90]}}[st.skin]||{hd:[14,58,107],ink:[255,255,255],mut:[195,211,232],acc:[255,196,0]};
+ const f=(z,b)=>{doc.setFont('DMS',b?'bold':'normal');doc.setFontSize(z)},l=o==='landscape';
+ const D={doc,SK,PW:l?297:210,PH:l?210:297,M:l?10:14,
+ box:(x,y,w,h,c,r)=>{doc.setFillColor(...c);r===0?doc.rect(x,y,w,h,'F'):doc.roundedRect(x,y,w,h,r||1.2,r||1.2,'F')},
+ w:(s,z,b)=>{f(z,b);return doc.getTextWidth(s)},
+ t:(s,x,y,z,c,b,al)=>{f(z,b);doc.setTextColor(...(c||PX.ink));doc.text(s,x,y,al?{align:al}:undefined);return doc.getTextWidth(Array.isArray(s)?s[0]||'':s)},
+ fit:(s,w,z,b)=>{s=String(s);if(D.w(s,z,b)<=w)return s;while(s.length>1&&D.w(s+'…',z,b)>w)s=s.slice(0,-1);return s+'…'},
+ sp:(s,w,z,b)=>{f(z,b);return doc.splitTextToSize(String(s),w)},
+ logo:(x,y,mw,mh)=>{if(!club)return 0;let h=mh,w=h/club.r;if(w>mw){w=mw;h=w*club.r}doc.addImage(club.data,'PNG',x,y+(mh-h)/2,w,h,'club','FAST');return w+4},
+ vest:(v,x,y,ch,z)=>{const s=fmtV(v);if(!s)return 0;const w=D.w(s,z,1)+3;D.box(x-w,y-z*.36-.6,w,z*.36+1.9,ch?PX.chd:PX.navy,.9);D.t(s,x-w/2,y,z,PX.white,1,'center');return w},
+ foot:()=>{const n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);D.t('PitchPlan360 by GpM1978',D.M,D.PH-4.5,7,PX.mut);if(n>1)D.t('Página '+p+' de '+n,D.PW-D.M,D.PH-4.5,7,PX.mut,0,'right')}return doc.output('arraybuffer')}};return D}
+const pdfGone=(i,d)=>i.from&&i.from.d===d&&!i.extra&&ACT(i)&&i.d!==d;
+function pdfRows(W){const R=[];W.items.forEach(i=>{const n=TM[i.x.t].name,fr=i.from||i.x;if(i.st==='fest')return;const gone=!W.fest[fr.d]&&!W.items.some(j=>j.x.t===i.x.t&&ACT(j)&&j.d===fr.d);
+ if(!ACT(i)){if(!W.fest[fr.d])R.push({n,b:DAYS[fr.d]+' · '+(i.st==='noprop'||i.st==='pending'?'Por decidir':i.st==='match'?'Juega partido':'No hay entreno'),m:i.st==='match'?i.why.replace(/^Juega partido( vs )?/,(_,r)=>r?'Contra ':''):i.mot||(i.why||'').replace(/^No entrena(: )?/,'').replace(/^Entreno cancelado( por )?/,(_,r)=>r?'Por ':''),k:'no',d:fr.d});return}
+ if(i.st==='base')return;const v=fmtV(i.v),P=DAYS[i.d]+' '+pdfH(i.f,i.s)+' · '+pdfFN(i.f)+(v?' · Vest. '+v:''),same=fr.d===i.d&&fr.f===i.f&&fr.s===i.s;
+ if(pdfGone(i,fr.d)&&gone)R.push({n,b:DAYS[fr.d]+' · No hay entreno',m:i.mot||'',k:'no',d:fr.d});
+ R.push({n,b:P+(i.st==='prop'?' · por confirmar':''),m:i.mot||(i.extra?'Entreno extra':same?(vChg(i)?'Cambio de vestuario':''):''),k:'ch',d:i.d})});
+ return R.sort((a,b)=>a.d-b.d||a.n.localeCompare(b.n,'es'))}
+async function buildPDF(){const D=await pdfKit('landscape');reTM();const W=computeWeek(wk),SK=D.SK,CN=clubNm(),w=D.PW-2*D.M,ND=Math.min(54,Math.max(36,...st.teams.map(t=>D.w(t.name,9.5,1)+4))),cw=(w-ND)/5;let y=0;
+ const head=()=>{D.box(0,0,D.PW,18,SK.hd,0);D.box(0,18,D.PW,1.2,SK.acc,0);const lx=D.M+D.logo(D.M,2,26,14);D.t(D.fit(CN||'Entrenos por equipo',D.PW*.5,17,1),lx,11.8,17,SK.ink,1);D.t('Entrenos · '+weekRange(wk),D.PW-D.M,8,11,SK.ink,1,'right');D.t('Actualizado el '+new Date().toLocaleDateString('es-ES'),D.PW-D.M,13.6,8.5,SK.mut,0,'right');y=24};
+ const days=()=>{D.t('Equipo',D.M+1,y+5,10.5,PX.ink,1);for(let d=0;d<5;d++){D.box(D.M+ND+d*cw,y,cw-1,7,W.fest[d]?PX.nod:PX.navy);D.t(fmtDay(W,d)+(W.fest[d]?' · Festivo':''),D.M+ND+d*cw+(cw-1)/2,y+5,10.5,PX.white,1,'center')}y+=8};
+ const T=st.teams.filter(t=>W.items.some(i=>i.x.t===t.id)||st.inc.some(i=>i.type==='match'&&i.team===t.id&&W.dates.includes(i.date)));
+ const ley=()=>{let x=D.M;const pr=W.items.some(i=>i.st==='prop'),ky=D.PH-13.5;for(const[c,s]of st.fields.map(F=>[pdfFC(F.id)[0],pdfFN(F.id,1)]).concat([[PX.ch,'Cambia esta semana'+(pr?' (¿? = por confirmar)':'')],[PX.no,'No hay entreno'],[PX.ma,'Partido'],[PX.navy,'Vestuario']])){D.box(x,ky,4,4,c,.7);x+=5.5+D.t(s,x+5.5,ky+3.2,8.5,PX.mut)+6}};
+ head();days();ley();const av=D.PH-y-17,rh=Math.max(5.4,Math.min(8,av/Math.max(1,T.length))),end=D.PH-16.5;let cat=null;
+ if(!T.length)D.t('Esta semana no hay entrenos.',D.M+1,y+8,12,PX.mut);
+ for(const t of T){if(y+rh>end){D.doc.addPage();head();days();cat=null;ley()}
+  if(cat!==null&&t.cat!==cat){D.doc.setDrawColor(...PX.mut);D.doc.setLineWidth(.3);D.doc.line(D.M,y-.35,D.PW-D.M-1,y-.35)}cat=t.cat;
+  const by=y+rh/2+1.25;D.t(D.fit(t.name,ND-3,9.5,1),D.M+1,by,9.5,PX.ink,1);
+  for(let d=0;d<5;d++){const x=D.M+ND+d*cw,mine=W.items.filter(i=>i.x.t===t.id),C=[],tag=(s,c,k)=>C.push({s,c,k});
+   if(W.fest[d]){D.box(x,y+.2,cw-1,rh-.8,PX.zeb,.8);D.t('Sin entreno',x+2,by,8.5,PX.mut);continue}
+   st.inc.filter(m=>m.type==='match'&&m.team===t.id&&m.date===W.dates[d]).forEach(m=>tag('PARTIDO '+pdfH(m.f,(m.s||[0])[0])+' · '+pdfFN(m.f),PX.ma,PX.mad));
+   mine.filter(i=>ACT(i)&&i.d===d).sort((a,b)=>pdfH(a.f,a.s).localeCompare(pdfH(b.f,b.s))).forEach(i=>C.push({i}));
+   if(!C.length){const l=mine.filter(i=>!ACT(i)&&(i.from||i.x).d===d);if(l.some(i=>i.st==='noprop'||i.st==='pending'))tag('POR DECIDIR',PX.no,PX.nod);else if(l.length||mine.some(i=>pdfGone(i,d)))tag('NO HAY ENTRENO',PX.no,PX.nod)}
+   if(!C.length){D.t('–',x+(cw-1)/2,by,9,PX.line,0,'center');continue}
+   const pw=cw/C.length;C.forEach((c,k)=>{const q=x+k*pw,bw=pw-1;
+    if(c.s){D.box(q,y+.2,bw,rh-.8,c.c,.8);D.t(D.fit(c.s,bw-3.5,8.5,1),q+2,by,8.5,c.k,1);return}
+    const i=c.i,ch=i.st!=='base',fc=pdfFC(i.f);D.box(q,y+.2,bw,rh-.8,ch?PX.ch:fc[0],.8);const hw=D.t(pdfH(i.f,i.s),q+2,by,10,ch?PX.chd:PX.ink,1),vw=t.vest>0?D.vest(i.v,q+bw-1.2,by,vChg(i),8):0,rest=bw-hw-vw-6.5;
+    const s=(i.st==='prop'?'¿? ':'')+pdfFN(i.f);if(rest>7)D.t(D.fit(s,rest,8.5),q+4.5+hw,by,8.5,ch?PX.chd:fc[1])})}
+  y+=rh}
+ const R=pdfRows(W),nt=((st.wnotes||{})[wk]||'').trim(),B=[];
+ if(nt)B.push(['Aviso',nt]);
+ st.inc.filter(i=>i.type==='fest'&&incWeek(i,W)).forEach(i=>{const a=dparse(i.from),b=dparse(i.to||i.from);B.push(['Festivo',(i.from===(i.to||i.from)?DAYS[(a.getDay()+6)%7]+' '+fmtD(a):'Del '+fmtD(a)+' al '+fmtD(b))+' · '+(i.note||'Festivo')+' · Sin entrenos'])});
+ st.inc.filter(i=>i.type==='match'&&W.dates.includes(i.date)).sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{const F=fld(m.f);B.push(['Partido',DAYS[W.dates.indexOf(m.date)]+' '+(F?(m.s||[]).map(s=>F.slots[s]).join(', '):'')+' · '+mName(m)+' · '+pdfFN(m.f,1)+(m.note&&(m.team||m.rival)?' · '+m.note:'')])});
+ if(R.length||B.length){const bot=D.PH-11,c=[.24,.42,.34].map(k=>k*w);D.doc.addPage();head();D.t('Qué cambia esta semana',D.M,y+5,14,PX.ink,1);y+=9;
+  for(const[a,s]of B){let L=D.sp(s,w-28,10),first=1;while(L.length){let n=Math.floor((bot-y-4)/4.1);if(n<1){D.doc.addPage();head();continue}const P=L.splice(0,n),h=P.length*4.1+3.9;D.box(D.M,y,w,h,PX.ma);if(first)D.t(a,D.M+4,y+5.3,10,PX.mad,1);D.t(P,D.M+22,y+5.3,10);y+=h+2;first=0}}
+  const H=()=>{let x=D.M;D.box(x,y,w,7,PX.navy);['Equipo','Esta semana','Motivo'].forEach((h,k)=>{D.t(h,x+3,y+4.9,9.5,PX.white,1);x+=c[k]});y+=8};
+  if(R.length){if(y+18>bot){D.doc.addPage();head()}H()}
+  for(const r of R){const L=D.sp(r.m,c[2]-5,9.5),h=Math.max(8,L.length*4.2+3.8);if(y+h>bot){D.doc.addPage();head();H()}
+   const no=r.k==='no';D.box(D.M,y,w,h,no?PX.no:PX.ch);D.t(D.fit(r.n,c[0]-5,10.5,1),D.M+3,y+5.4,10.5,PX.ink,1);D.t(D.fit(r.b,c[1]-5,10.5,1),D.M+c[0]+3,y+5.4,10.5,no?PX.nod:PX.chd,1);D.t(L,D.M+c[0]+c[1]+3,y+5.4,9.5);y+=h+1}}
+ return D.foot()}
 window.ppBuildPDF=buildPDF;
 const pdfName=()=>{const m=dparse(wk),f=addD(m,4);return 'Entrenos semana '+m.getDate()+(m.getMonth()!==f.getMonth()?' '+MES[m.getMonth()]:'')+'-'+f.getDate()+' '+MES[f.getMonth()]+' '+f.getFullYear()+'.pdf'};
 function pdfFileName(){const tm=tab==='w'&&focusT&&TM[focusT];return tm?pdfName().replace('Entrenos ','Entrenos '+tm.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'')+' '):pdfName()}
@@ -2114,33 +2113,22 @@ function waTeam(tid,o){o=o||{};reTM();const W=computeWeek(wk),t=TM[tid],P=teamPl
  if(!P.length)x+='\nEsta semana no hay entrenos.\n';
  if(gen)x+='\n'+ln+'\n📢 *Avisos del club*\n'+gen+'\n';
  return x+'\n¡Nos vemos en el campo! 💪'}
-async function buildTeamPDF(tid,o){o=o||{};await libs();const{jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
- doc.addFileToVFS('DMS-R.ttf',DMS.r);doc.addFont('DMS-R.ttf','DMS','normal');doc.addFileToVFS('DMS-B.ttf',DMS.b);doc.addFont('DMS-B.ttf','DMS','bold');
- reTM();const W=computeWeek(wk),t=TM[tid],P=teamPlan(W,tid),PW=210,PH=297,M=14;
- const SK={clasico:{hd:[14,58,107],hdInk:[255,255,255],hdMut:[185,204,227],acc:[255,196,0],dark:1,row:[211,226,242]},deportivo:{hd:[255,255,255],hdInk:[22,36,58],hdMut:[90,106,128],acc:[255,196,0],row:[221,232,247]},suave:{hd:[226,236,247],hdInk:[36,54,77],hdMut:[107,122,142],acc:[233,199,90],row:[226,236,247]}}[st.skin||'clasico'];
- const ink=[36,54,77],mut=[107,122,142],fill=c=>doc.setFillColor(...c),tc=c=>doc.setTextColor(...c),font=(w,z)=>{doc.setFont('DMS',w);doc.setFontSize(z)};
- const logo=await logoPNG(false);let club=null;if(st.clubLogo&&/^data:image\//.test(st.clubLogo))club=await new Promise(ok=>{const im=new Image();im.onload=()=>ok({data:st.clubLogo,r:im.height/im.width});im.onerror=()=>ok(null);im.src=st.clubLogo});
- fill(SK.hd);doc.rect(0,0,PW,34,'F');fill(SK.acc);doc.rect(0,34,PW,1.4,'F');let lx=M;
- if(club){let h=20,w=h/club.r;if(w>34){w=34;h=w*club.r}doc.addImage(club.data,'PNG',lx,7+(20-h)/2,w,h,'club','FAST');lx+=w+6}
- doc.addImage(logo.data,'PNG',PW-M-9/logo.r,PH-14,9/logo.r,9,'logo','FAST');
- const CN=clubNm();if(CN){font('bold',10);tc(SK.hdMut);doc.text(CN.toUpperCase(),lx,10.5)}font('bold',20);tc(SK.hdInk);doc.text(t.name,lx,CN?19:17);font('normal',10.5);tc(SK.hdMut);doc.text('Entrenos · '+weekRange(wk)+' · Viernes semana '+W.L,lx,CN?26.5:25);
- let y=44;const nt=(o.gen??famGen())?((st.wnotes||{})[wk]||'').trim():'',tn=o.note!==undefined?String(o.note).trim():tNote(tid),CHG=teamChanges(P);
- const box=(title,lines,bg,bar)=>{font('normal',10);const L=[].concat(...lines.map(l=>doc.splitTextToSize(l,PW-2*M-10))),h=L.length*4.6+12;if(y+h>PH-24){doc.addPage();y=20}fill(bg);doc.roundedRect(M,y,PW-2*M,h,2,2,'F');fill(bar);doc.rect(M,y+1,1.4,h-2,'F');font('bold',10.5);tc(ink);doc.text(title,M+5,y+6);font('normal',10);doc.text(L,M+5,y+11.5);y+=h+5};
- if(tn)box('Aviso para el equipo',[tn],[226,236,247],[47,93,140]);
-  if(nt)box('Avisos del club',[nt],[247,240,229],[228,137,58]);
- const cols=[['Día',34],['Horario',30],['Campo',40],['Vestuario',28],['Observaciones',PW-2*M-132]];
- fill(SK.hd);doc.roundedRect(M,y,PW-2*M,8,1.5,1.5,'F');font('bold',9.5);tc(SK.hdInk);let cx=M+3;cols.forEach(([n,w])=>{doc.text(n,cx,y+5.4);cx+=w});y+=10;
- if(!P.length){font('normal',11);tc(mut);doc.text('Sin entrenos esta semana.',M+3,y+6);y+=12}
- for(const p of P){font('normal',9.5);const ob=doc.splitTextToSize(p.match?p.obs:!p.ok?famMot(p):p.pend?'Horario por confirmar':'',cols[4][1]-3),h=Math.max(9,ob.length*4.2+4);
-  fill(p.match?[255,231,209]:!p.ok?[251,236,232]:SK.row);doc.roundedRect(M,y,PW-2*M,h,1.5,1.5,'F');
-  if(p.match||!p.ok){fill(p.match?[228,137,58]:[181,82,59]);doc.rect(M,y,1.4,h,'F')}
-  cx=M+3;font('bold',10);tc(ink);doc.text(p.dia,cx,y+5.8);cx+=cols[0][1];font('normal',9.5);
-  if(!p.ok){tc([181,82,59]);font('bold',9.5);doc.text('No hay entreno',cx,y+5.8);font('normal',9.5);tc(mut);doc.text(p.hora,cx,y+9.6)}else{tc(ink);doc.text(p.hora,cx,y+5.8)}
-  cx+=cols[1][1];tc(ink);doc.text(doc.splitTextToSize(p.campo,cols[2][1]-3),cx,y+5.8);cx+=cols[2][1];doc.text(p.vest.replace('Vestuario ',''),cx,y+5.8);cx+=cols[3][1];
-  tc(p.match?[160,80,20]:mut);if(p.match)font('bold',9.5);doc.text(ob,cx,y+5.8);y+=h+2;if(y>PH-30){doc.addPage();y=20}}
- y+=4;font('normal',8);tc(mut);doc.text('Rojo: ese día no hay entreno · Naranja: partido',M,y);
- const n=doc.getNumberOfPages();for(let k=1;k<=n;k++){doc.setPage(k);font('normal',7.5);tc(mut);doc.text('PitchPlan360 by GpM1978',M,PH-8)}
- return doc.output('arraybuffer')}
+async function buildTeamPDF(tid,o){o=o||{};const D=await pdfKit('portrait');reTM();const W=computeWeek(wk),t=TM[tid],P=teamPlan(W,tid),SK=D.SK,M=D.M,w=D.PW-2*M,CN=clubNm(),bot=D.PH-12;let y=47;
+ D.box(0,0,D.PW,38,SK.hd,0);D.box(0,38,D.PW,1.6,SK.acc,0);const lx=M+D.logo(M,7,34,24),hw=D.PW-M-lx;if(CN)D.t(D.fit(CN,hw,12,1),lx,11,12,SK.mut,1);D.t(D.fit(t.name,hw,28,1),lx,23,28,SK.ink,1);D.t('Entrenos · '+weekRange(wk),lx,32,14,SK.ink);
+ const room=h=>{if(y+h>bot){D.doc.addPage();y=16}};
+ const note=(tit,s)=>{let L=D.sp(s,w-10,13);while(L.length){room(24);const n=Math.max(1,Math.floor((bot-y-12)/5.3)),Q=L.splice(0,n),h=Q.length*5.3+11.5;D.box(M,y,w,h,PX.ma,2);D.t(tit,M+5,y+7,12,PX.mad,1);D.t(Q,M+5,y+13.5,13);y+=h+5}};
+ const nt=(o.gen??famGen())?((st.wnotes||{})[wk]||'').trim():'',tn=o.note!==undefined?String(o.note).trim():tNote(tid);if(tn)note('Aviso para el equipo',tn);if(nt)note('Avisos del club',nt);
+ for(let d=0;d<5;d++){const L=P.filter(p=>p.d===d&&!(!p.ok&&/^Juega partido/.test(p.obs)&&P.some(q=>q.match&&q.d===d))),[dn,dd]=fmtDay(W,d).split(' ');
+  if(!L.length){const g=W.items.find(i=>i.x.t===tid&&pdfGone(i,d));if(g&&!W.fest[d])L.push({ok:false,obs:g.mot||''})}
+  if(!L.length){room(13);D.box(M,y,w,13,PX.zeb,2);D.t(dn+' '+dd,M+5,y+8.6,13,PX.mut,1);D.t(W.fest[d]?'Festivo':'Sin entreno',M+52,y+8.6,12,PX.mut);y+=16;continue}
+  for(const p of L){const ch=p.ok&&!p.match&&p.ch,F=st.fields.find(f=>f.name===p.campo),c=p.match?[PX.ma,PX.mad]:!p.ok?[PX.no,PX.nod]:ch?[PX.ch,PX.chd]:PX.fl[0],x=M+52,mo=p.ok?'':famMot(p);
+   let ex=p.match?[p.rival?'Contra '+p.rival:'',p.note||''].filter(Boolean).join(' · '):p.pend?'Horario por confirmar':ch?(k=>k.length>1?'Motivo: '+k.slice(1).join(' · '):/^Entreno extra/.test(p.obs)?'Entreno extra':/^Cambio de vestuario/.test(p.obs)?'Cambio de vestuario':'')(p.obs.split(' · ')):'';
+   const E=(p.ok?ex:mo)?D.sp(p.ok?ex:mo,w-58,p.ok?11:12).slice(0,4):[],h=p.ok?25.5+E.length*5:Math.max(20,15+E.length*5.4);room(h);
+   D.box(M,y,w,h,c[0],2);D.box(M,y,46,h,c[1],2);D.t(dn,M+23,y+h/2-1,14,PX.white,1,'center');D.t(dd,M+23,y+h/2+7.5,20,PX.white,1,'center');
+   if(!p.ok){D.t('No hay entreno',x,y+(E.length?9.5:12),17,PX.nod,1);if(E.length)D.t(E,x,y+16,12);y+=h+3;continue}
+   const tg=p.match?'PARTIDO':ch?'CAMBIO':'';D.t(D.fit(p.hora.replace('–',' a '),w-56-(tg?24:0),22,1),x,y+11.5,22,PX.ink,1);if(tg)D.t(tg,M+w-5,y+10,12,c[1],1,'right');
+   const fw=D.t(D.fit(F?pdfFN(F.id,1):p.campo,p.vest?76:120,14),x,y+20,14);if(p.vest)D.t(D.fit(p.vest,w-60-fw,14,1),x+Math.max(66,fw+6),y+20,14,PX.ink,1);if(E.length)D.t(E,x,y+26.5,11,c[1]);y+=h+3}}
+ return D.foot()}
 window.ppBuildTeamPDF=buildTeamPDF;
 /* ---------- cerrar semana, leyenda ---------- */
 function isClosed(){return !!((st.wclosed||{})[wk])}
