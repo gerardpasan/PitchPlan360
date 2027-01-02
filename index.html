@@ -56,7 +56,7 @@ details.hlp .lbtn{margin:2px 0}
 body.ro #bImpEC,body.ro [data-ecbtn=imp]{display:none}
 </style>
 <script src="uso360.js" data-app="pitchplan360" defer></script>
-<script src="aviso360.js?v=1.19.1" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.19.1" defer></script>
+<script src="aviso360.js?v=1.19.2" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.19.2" defer></script>
 <script src="atras360.js" data-capas="[&quot;.dlg&quot;, &quot;details.more[open]&quot;, &quot;#hiPop&quot;]" defer></script>
 <script src="privacidad360.js" data-app="pitchplan360" data-nombre="PitchPlan360" data-resumen="Los equipos, los horarios y las semanas se guardan en tu dispositivo. Si creas un club online, el plan del club, las copias de seguridad, las peticiones de los entrenadores y el nombre de quien tiene clave de acceso se guardan en Supabase, en la Unión Europea, y solo los ve tu club. Si nadie abre el club en 18 meses, se borra del servidor. Si activas los avisos, se guarda la suscripción de notificaciones de tu navegador." defer></script>
 </head>
@@ -733,7 +733,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.19.1';
+const APPV='1.19.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -799,6 +799,7 @@ function reTM(){TM=Object.fromEntries(st.teams.map(t=>[t.id,t]));st.ses=st.ses.f
 
 function snap(){if(typeof isRO==='function'&&isRO())return;if(pv)pv=null;try{logPre()}catch(_){}hist.push(JSON.stringify(st));if(hist.length>60)hist.shift();$('#bUndo').disabled=false;edited=true}
 function commit(){save();render()}
+function quietSave(){try{if(PV)return}catch(_){}try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}}
 function save(){if(typeof isRO==='function'&&isRO())return;
  try{logPost()}catch(_){}
  try{localStorage.setItem(KEY,JSON.stringify(st));if(!db){const e=document.getElementById('save');if(e)e.textContent='Guardado en este dispositivo'}}catch(e){}
@@ -1118,7 +1119,7 @@ function pinOk(i,p,items,red,fest){const F=fld(p.f);if(!F||fest[p.d]||st.blocked
  if(items.some(j=>j!==i&&j.x.t===i.x.t&&ACT(j)&&j.d===p.d))return false;
  const key=p.f+'|'+p.d+'|'+p.s,l=(red[key]||0)+items.filter(j=>j!==i&&ACT(j)&&j.f===p.f&&j.d===p.d&&j.s===p.s&&!j.x.exc).reduce((a,j)=>a+U(j.x),0);
  return i.x.exc?(red[key]||0)<F.cap:l+U(i.x)<=F.cap+1e-9}
-function keepPins(W){if(!W.newPins||!Object.keys(W.newPins).length||isClosed()||(typeof isRO==='function'&&isRO()))return;st.wprop=st.wprop||{};Object.assign(st.wprop[wk]=st.wprop[wk]||{},W.newPins);save()}
+function keepPins(W){if(!W.newPins||!Object.keys(W.newPins).length||isClosed()||(typeof isRO==='function'&&isRO()))return;st.wprop=st.wprop||{};Object.assign(st.wprop[wk]=st.wprop[wk]||{},W.newPins);quietSave()}
 function unpin(id){if(st.wprop&&st.wprop[wk]){delete st.wprop[wk][id];if(!Object.keys(st.wprop[wk]).length)delete st.wprop[wk]}}
 function findSpot(i,items,red,fest){const t=TM[i.x.t],u=U(i.x),act=items.filter(j=>j!==i&&ACT(j));
  const mine=new Set(items.filter(j=>j!==i&&j.x.t===t.id&&(ACT(j)||j.st==='pending'||j.st==='match'||j.st==='off')).map(j=>j.st==='pending'||j.st==='match'||j.st==='off'?j.from.d:j.d)),coach=(t.coach||'').trim().toLowerCase();
@@ -2392,21 +2393,23 @@ async function onlineInit(){onLoad();let tok=null;const m=location.hash.match(/[
   catch(e){toast(e.pp==='PP_BADKEY'?'Ese enlace ya no es válido. Pide uno nuevo al organizador.':'No se pudo conectar. Revisa tu conexión.');if(!ON)return}}
  if(!ON)return;applyRO();
  try{const o=await rpc('pp_open',{p_token:ON.token});onOk();
-  if(ON.dirty&&o.rev===ON.rev)onPush();else if(ON.dirty&&o.rev!==ON.rev)onConflict(o);else if(o.rev!==ON.rev||isRO())takeRemote(o,o.rev!==ON.rev?'Calendario actualizado con los últimos cambios'+(o.updated_by?' de '+o.updated_by:'')+'.':'');}
+  if(ON.dirty&&o.rev!==ON.rev&&ownSave(o)){ON.rev=o.rev;onStore()}if(ON.dirty&&o.rev===ON.rev)onPush();else if(ON.dirty&&o.rev!==ON.rev)onConflict(o);else if(o.rev!==ON.rev||isRO())takeRemote(o,o.rev!==ON.rev?'Calendario actualizado con los últimos cambios'+(o.updated_by?' de '+o.updated_by:'')+'.':'');}
  catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();toast('Tu acceso online ha sido anulado. Sigues con la copia de este dispositivo.');return}onErr='x';onStatus()}
  startPoll()}
 function startPoll(){clearInterval(onT);onT=setInterval(onPoll,20000);setTimeout(onPoll,1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)onPoll()})}
-async function onPoll(){if(!ON||onBusy||document.hidden)return;try{const p=await rpc('pp_poll',{p_token:ON.token});onOk();if(!isRO()){const old=ON.reqs||0;ON.reqs=p.reqs||0;onStore();rqBadge();titleBadge();if(ON.reqs>old)reqAlert(ON.reqs-old);else if(ON.reqs&&!onPoll._shown)reqAlert(0);onPoll._shown=1}else checkMine();
-  if(p.rev!==ON.rev){if(ON.dirty){const o=await rpc('pp_open',{p_token:ON.token});onConflict(o)}else{const o=await rpc('pp_open',{p_token:ON.token});takeRemote(o,'Calendario actualizado'+(o.updated_by?': cambios de '+o.updated_by:'')+'.')}}
+async function onPoll(){if(!ON||onBusy||document.hidden)return;const r0=ON.rev;try{const p=await rpc('pp_poll',{p_token:ON.token});onOk();if(onBusy||ON.rev!==r0)return;if(!isRO()){const old=ON.reqs||0;ON.reqs=p.reqs||0;onStore();rqBadge();titleBadge();if(ON.reqs>old)reqAlert(ON.reqs-old);else if(ON.reqs&&!onPoll._shown)reqAlert(0);onPoll._shown=1}else checkMine();
+  if(p.rev!==ON.rev){const o=await rpc('pp_open',{p_token:ON.token});if(onBusy||ON.rev!==r0)return;if(ownSave(o)){ON.rev=o.rev;onStore();if(ON.dirty)onPush()}else if(ON.dirty)onConflict(o);else takeRemote(o,'Calendario actualizado'+(o.updated_by?': cambios de '+o.updated_by:'')+'.')}
   else if(ON.dirty)onPush();onStatus()}
  catch(e){if(e.pp==='PP_BADKEY'){ON=null;onStore();applyRO();clearInterval(onT);toast('Tu acceso online ha sido anulado.');return}onErr='x';onStatus()}}
 function onSaved(){if(pendReq&&!movW&&!addT)closePendReq();if(!ON||isRO()||onLoading)return;ON.dirty=true;onStore();onStatus();clearTimeout(onSaved._t);onSaved._t=setTimeout(onPush,1500)}
 var onLoading=false;
-async function onPush(force){if(!ON||isRO()||onBusy)return;onBusy=true;try{const r=await rpc('pp_save',{p_token:ON.token,p_data:st,p_base_rev:force?null:ON.rev});onOk();
-  if(r.ok){ON.rev=r.rev;ON.dirty=false;onStore()}else if(r.conflict){onBusy=false;const o=await rpc('pp_open',{p_token:ON.token});onConflict(o);return}}
+const DEVID=(()=>{try{let d=localStorage.getItem('pp-devid');if(!d){d=Math.random().toString(36).slice(2,11);localStorage.setItem('pp-devid',d)}return d}catch(_){return 'x'+Math.random().toString(36).slice(2,9)}})();
+const ownSave=o=>!!(o&&o.data&&o.data._sv&&o.data._sv.dev===DEVID);
+async function onPush(force){if(!ON||isRO()||onBusy)return;onBusy=true;try{st._sv={dev:DEVID,at:Date.now()};const r=await rpc('pp_save',{p_token:ON.token,p_data:st,p_base_rev:force?null:ON.rev});onOk();
+  if(r.ok){ON.rev=r.rev;ON.dirty=false;onStore()}else if(r.conflict){onBusy=false;const o=await rpc('pp_open',{p_token:ON.token});if(ownSave(o)){ON.rev=o.rev;onStore();onBusy=false;return onPush()}onConflict(o);return}}
  catch(e){if(e.pp==='PP_READONLY'){ON.role='reader';onStore();applyRO()}onErr='x'}finally{onBusy=false;onStatus()}}
 function onConflict(o){if($('#dlgCf'))return;const el=document.createElement('div');el.className='dlg';el.id='dlgCf';
- el.innerHTML=`<div role="dialog" aria-label="Cambios a la vez"><h3>Otra persona ha guardado cambios</h3><p><b>${esc(o.updated_by||'Otro organizador')}</b> ha guardado el calendario mientras tú también hacías cambios.</p><div class="eb col"><button class="p" data-cf="theirs">Cargar sus cambios (pierdo mis últimos cambios)</button><button data-cf="mine">Guardar los míos encima (se pierden los suyos)</button></div><p class="note">Si dudas, carga los suyos y repite tu cambio: es lo más seguro.</p></div>`;
+ el.innerHTML=`<div role="dialog" aria-label="Cambios a la vez"><h3>${o.updated_by&&ON&&o.updated_by===ON.me?'Has guardado cambios desde otro dispositivo':'Otra persona ha guardado cambios'}</h3><p>${o.updated_by&&ON&&o.updated_by===ON.me?'Tu otro dispositivo (con tu mismo enlace) ha guardado el calendario mientras aquí también había cambios sin subir.':'<b>'+esc(o.updated_by||'Otro organizador')+'</b> ha guardado el calendario mientras tú también hacías cambios.'}</p><div class="eb col"><button class="p" data-cf="theirs">Cargar sus cambios (pierdo mis últimos cambios)</button><button data-cf="mine">Guardar los míos encima (se pierden los suyos)</button></div><p class="note">Si dudas, carga los suyos y repite tu cambio: es lo más seguro.</p></div>`;
  document.body.appendChild(el);el.addEventListener('click',ev=>{const b=ev.target.closest('[data-cf]');if(!b)return;el.remove();if(b.dataset.cf==='theirs')takeRemote(o,'Cargados los cambios de '+(o.updated_by||'otro organizador')+'.');else onPush(true)})}
 /* ---- diálogo Online y equipo ---- */
 async function openOnline(){$('.more').open=false;let e=$('#dlgOn');if(!e){e=document.createElement('div');e.id='dlgOn';e.className='dlg';document.body.appendChild(e);e.addEventListener('click',onDlgClick)}

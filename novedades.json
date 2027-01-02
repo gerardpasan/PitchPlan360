@@ -1,5 +1,15 @@
 [
  {
+  "version": "1.19.2",
+  "fecha": "02/01/2027",
+  "titulo": "Online sin avisos falsos",
+  "cambios": [
+   "Arreglado: con el calendario abierto en el móvil y en el ordenador salía «otra persona ha guardado cambios» aunque solo trabajaras tú.",
+   "La app ya no sube cambios por solo mirar una semana, y reconoce sus propias copias en el servidor.",
+   "Si de verdad hay cambios a la vez, el aviso dice si vienen de otro dispositivo tuyo o de otra persona."
+  ]
+ },
+ {
   "version": "1.19.1",
   "fecha": "02/01/2027",
   "titulo": "Mover equipos más fácil y PDF de planning",
