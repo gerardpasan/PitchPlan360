@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.19.3",
+  "fecha": "02/01/2027",
+  "titulo": "Cerrar semana arriba",
+  "cambios": [
+   "En el móvil desaparece la barra flotante de abajo: «✓ Cerrar» está arriba, junto al selector de equipo. El registro sigue en el botón ⋯."
+  ]
+ },
+ {
   "version": "1.19.2",
   "fecha": "02/01/2027",
   "titulo": "Online sin avisos falsos",

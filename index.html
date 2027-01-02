@@ -56,7 +56,7 @@ details.hlp .lbtn{margin:2px 0}
 body.ro #bImpEC,body.ro [data-ecbtn=imp]{display:none}
 </style>
 <script src="uso360.js" data-app="pitchplan360" defer></script>
-<script src="aviso360.js?v=1.19.2" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.19.2" defer></script>
+<script src="aviso360.js?v=1.19.3" data-app="pitchplan360" data-nombre="PitchPlan360" data-version="1.19.3" defer></script>
 <script src="atras360.js" data-capas="[&quot;.dlg&quot;, &quot;details.more[open]&quot;, &quot;#hiPop&quot;]" defer></script>
 <script src="privacidad360.js" data-app="pitchplan360" data-nombre="PitchPlan360" data-resumen="Los equipos, los horarios y las semanas se guardan en tu dispositivo. Si creas un club online, el plan del club, las copias de seguridad, las peticiones de los entrenadores y el nombre de quien tiene clave de acceso se guardan en Supabase, en la Unión Europea, y solo los ve tu club. Si nadie abre el club en 18 meses, se borra del servidor. Si activas los avisos, se guarda la suscripción de notificaciones de tu navegador." defer></script>
 </head>
@@ -623,6 +623,7 @@ h1{margin:0!important;display:flex;align-items:center}
 @media(max-width:760px){.bico,.bico .lgi{height:30px;width:auto}.bico .lgi{width:30px}.bico .club{height:30px!important;max-width:60px!important}#brandName{font-size:10px;max-width:96px}.brand{max-width:100px}
  .onb{padding:2px 7px!important;max-width:84px}.onb b{font-size:10.5px!important}.onb small{font-size:9.5px!important;max-width:72px;overflow:hidden;text-overflow:ellipsis}}
 /* ===== Mover más fácil e impacto de incidencias (v1.19) ===== */
+.wact.mw .wr1 .cwm{flex:none;white-space:nowrap;padding:0 12px;min-height:40px;font-weight:700}
 .more2{margin-top:8px}.more2>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--mut);padding:4px 0}
 #wed .lnk,.imp .lnk{border:0;background:none;color:var(--pri);font:inherit;font-weight:600;cursor:pointer;padding:0;text-decoration:underline}
 #wed .mvok .p{flex:1 1 auto;min-height:46px}
@@ -733,7 +734,7 @@ body.moving .g td.src,body.moving .mrow.src{opacity:1}
 
 <script>
 {
-const APPV='1.19.2';
+const APPV='1.19.3';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'],DS=['L','M','X','J','V'];
@@ -2066,7 +2067,7 @@ function weekActions(W){if(isClosed())return `<div class="wact"><select id="wTea
  const tsel=`<select id="wTeam" class="wsel" aria-label="Ver un equipo"><option value="">Todos los equipos</option>${st.teams.map(t=>`<option value="${esc(t.id)}"${t.id===focusT?' selected':''}>${esc(t.name)}</option>`).join('')}</select>`;
  const full=`${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button><button data-addx="1">+ Entreno extra</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button><button data-log="1" class="wlogb">📜 Registro${((st.wlog||{})[wk]||[]).length?' <b>'+((st.wlog||{})[wk]||[]).length+'</b>':''}</button><button class="cw${CF+und?' cwoff':''}" data-closew="1"${CF+und?` title="Antes hay que decidir ${CF+und} entreno${CF+und>1?'s':''}"`:''}>✓ Cerrar semana</button>`;
- if(isM())return `<div class="wact mw"><div class="wr1">${tsel}<button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${isRO()?'<button class="rqgo" data-req="1">✉️ Peticiones y cambios</button>':''}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''}</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:''})():''}<div class="wh" hidden>${full}</div></div>`;
+ if(isM())return `<div class="wact mw"><div class="wr1">${tsel}${isRO()?'':`<button class="cw cwm${CF+und?' cwoff':''}" data-closew="1"${CF+und?` title="Antes hay que decidir ${CF+und}"`:''}>✓ Cerrar</button>`}<button data-mm="more" aria-label="Más acciones de la semana">⋯</button></div>${isRO()?'<button class="rqgo" data-req="1">✉️ Peticiones y cambios</button>':''}<div class="w4">${CF+und?`<button class="wa-r" data-sh="wchg">Revisar <b>${CF+und}</b></button>`:`<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>`}<button class="wa-i" data-mm="inc">＋ Incidencia${inc?` <b>${inc}</b>`:''}</button><button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button></div>${!isRO()?(()=>{const c=wkChanges(wk);return c.n?`<div class="wtip"><span>✏️ ${c.n} cambio${c.n>1?'s':''}</span><button data-reset="1">↩ Volver al horario tipo</button></div>`:''})():''}<div class="wh" hidden>${full}</div></div>`;
  return `<div class="wact">${tsel}${isRO()?'<button class="rqgo" data-req="1">✉️ Peticiones y cambios</button>':''}${CF+und?`<button class="wa-r" data-sh="wchg">Por revisar <b>${CF+und}</b></button>`:''}<button class="wa-m" data-sh="wchg">Cambios <b>${chg}</b></button>
  <button data-sh="wnote">Notas${nt?' <i class="dot"></i>':''}</button><button data-inc="match">+ Partido</button><button data-inc="fest">+ Festivo</button><button data-inc="off">+ No entrena</button><button data-addx="1">+ Entreno extra</button>${inc?`<button data-sh="winc">Incidencias <b>${inc}</b></button>`:''}<button data-reset="1"${hasWeekChanges()?'':' disabled title="Esta semana ya es igual que el horario tipo"'}>↩ Volver al horario tipo</button><button data-copyw="1">⧉ Copiar de otra semana</button><button data-log="1" class="wlogb">📜 Registro${((st.wlog||{})[wk]||[]).length?' <b>'+((st.wlog||{})[wk]||[]).length+'</b>':''}</button><button class="cw${CF+und?' cwoff':''}" data-closew="1"${CF+und?` title="Antes hay que decidir ${CF+und} entreno${CF+und>1?'s':''}"`:''}>✓ Cerrar semana</button></div>`}
 function mmOpen(k){const W=computeWeek(wk),CF=weekConflicts(W).filter(c=>!c.kept).length,und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length,inc=st.inc.filter(i=>incWeek(i,W)).length;
@@ -2154,7 +2155,7 @@ function openLog(){$('.more').open=false;if(sheetId)closeSheet(true);if($('#dlgC
  paint();e.addEventListener('change',ev=>{if(ev.target.id==='clT'){ft=ev.target.value;paint()}});
  e.addEventListener('click',ev=>{if(ev.target===e){e.remove();return}const b=ev.target.closest('[data-cl]');if(!b)return;if(b.dataset.cl==='x'){e.remove();return}
   if(b.dataset.cl==='undo'){logUndo();paint()}})}
-function renderWbar(W){let b=$('#wbar');const on=W&&isM()&&!isRO()&&tab==='w'&&!isClosed()&&!movW&&!addT;document.body.classList.toggle('haswbar',!!on);if(!on){if(b)b.remove();return}
+function renderWbar(W){let b=$('#wbar');const on=false;document.body.classList.toggle('haswbar',!!on);if(!on){if(b)b.remove();return}
  if(!b){b=document.createElement('div');b.id='wbar';document.body.appendChild(b);b.addEventListener('click',ev=>{const x=ev.target.closest('[data-wb]');if(!x)return;const a=x.dataset.wb;if(a==='log')openLog();if(a==='close')closeWeek();if(a==='chg'){const t=document.querySelector('.wact [data-sh="wchg"]');if(t)t.click()}})}
  const und=W.items.filter(i=>i.aff&&(i.st==='prop'||i.st==='noprop')).length+weekConflicts(W).filter(c=>!c.kept).length,chg=wkChanges(wk).n,nl=((st.wlog||{})[wk]||[]).length;
  b.innerHTML=`<button class="wbi" data-wb="chg"><b>Semana abierta</b><small>${chg} cambio${chg===1?'':'s'}${und?' · <em>'+und+' por decidir</em>':''}</small></button><button data-wb="log">📜${nl?' '+nl:''}</button><button class="wbc${und?' cwoff':''}" data-wb="close">✓ Cerrar</button>`}
