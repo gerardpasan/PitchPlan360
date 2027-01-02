@@ -1,5 +1,19 @@
 [
  {
+  "version": "1.19.1",
+  "fecha": "02/01/2027",
+  "titulo": "Mover equipos más fácil y PDF de planning",
+  "cambios": [
+   "Al mover un equipo o añadir un entreno extra, la app te propone el vestuario y lo puedes cambiar en ese momento.",
+   "La app aprende qué vestuarios usa cada equipo cada semana y los propone la próxima vez.",
+   "«Cambiar vestuario» en los choques ya funciona: lo cambia al momento y te dice a cuál.",
+   "Al añadir un partido, festivo o «no entrena», ves qué entrenos cambian y aceptas todas las propuestas de una vez.",
+   "Menos botones: mover se confirma con un solo botón y las opciones menos usadas están en «Más opciones». En el ordenador también puedes arrastrar el equipo y se marcan en verde las franjas libres.",
+   "Vuelve el PDF de la semana con la vista de planning por día y campo, con el escudo del club.",
+   "El mensaje de WhatsApp de la semana presenta la planificación y resume lo importante."
+  ]
+ },
+ {
   "version": "1.18.4",
   "fecha": "27/12/2026",
   "titulo": "Más fácil de usar",
